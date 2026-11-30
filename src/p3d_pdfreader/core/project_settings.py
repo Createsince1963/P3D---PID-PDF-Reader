@@ -19,7 +19,8 @@ from typing import Any
 META_KEY = "tool_settings"
 FORMAT_VERSION = 1
 FILES = ("paths.json", "tag_patterns.json", "data_link.json", "table_views.json")
-STATE_KEYS = ("data_link_fields", "read_pipe_lines", "tags_scan_fields", "redline_review_layer", "review_options",
+STATE_KEYS = ("data_link_fields", "read_pipe_lines", "tags_scan_fields", "redline_review_layer", "pdf_emsr_columns", "pdf_audit_columns",
+              "review_options",
               "project_mode", "tag_edit")
 BACKUP_DAYS = 5                       # je Tag der erste ueberschriebene Stand, die letzten Tage bleiben erhalten
 STATE_FILE = "state.json"

@@ -10,13 +10,17 @@ Launcher texts are English (owner 2026-11-16), like the launcher it is rebuilt f
 """
 from __future__ import annotations
 
+import importlib.util
 import io
+import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tarfile
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QPointF, QProcess, QProcessEnvironment, QRectF, QSettings, QSize, Qt, QThread, Signal
@@ -280,6 +284,87 @@ class FuncWorker(QObject):
         self.finished.emit(result)
 
 
+# ---- current project for the portable copy: <target>\data\projects\<name>.db ------------------------------------------
+def _current_project(data_dir: Path) -> Path | None:
+    """Project database the app has open (config/state.json of the data folder); None = no project."""
+    try:
+        value = json.loads((data_dir / "config" / "state.json").read_text(encoding="utf-8")).get("project_db")
+    except (OSError, ValueError, AttributeError):
+        return None
+    if not value:
+        return None
+    path = Path(value)
+    if not path.is_file():
+        path = data_dir / "projects" / path.name
+    return path.resolve() if path.is_file() else None
+
+
+def _project_target(dest: Path, project: Path) -> Path:
+    return dest / "data" / "projects" / project.name
+
+
+def _settings_module(src: Path):
+    """core/project_settings.py loaded by file (standard library only): the launcher does not import the application."""
+    spec = importlib.util.spec_from_file_location("_launcher_project_settings",
+                                                  src / "src" / PACKAGE / "core" / "project_settings.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _copy_project(src: Path, dest: Path, project: Path, replace: bool) -> list[str]:
+    """Copy the project database into the portable copy; returns the log lines. An existing database on the target is
+    only replaced if `replace` (and is backed up first). On a target without own settings the settings stored in the
+    project are written too and the project is preselected, so the copy starts with it."""
+    target = _project_target(dest, project)
+    lines = []
+    if target.is_file() and not replace:
+        lines.append(f"kept    {target}  (project already on the target - not replaced)")
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = target.with_name(target.name + ".part")
+        part.unlink(missing_ok=True)
+        source = sqlite3.connect(project.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
+        try:
+            out = sqlite3.connect(str(part))
+            try:
+                source.backup(out)                   # consistent snapshot, also while the app has the project open
+            finally:
+                out.close()
+        finally:
+            source.close()
+        if target.is_file():
+            backup = target.with_name(f"{target.name}.bak-{datetime.now():%Y-%m-%d_%H-%M-%S}")
+            shutil.copy2(target, backup)
+            lines.append(f"backup  {backup}")
+        os.replace(part, target)
+        lines.append(f"copied  {target}  (project database)")
+
+    settings = _settings_module(src)
+    config = dest / "data" / "config"
+    state_file = config / settings.STATE_FILE
+    if any((config / n).is_file() for n in (*settings.FILES, settings.STATE_FILE)):
+        lines.append("note    the target has own settings - left unchanged")
+        return lines
+    con = sqlite3.connect(str(target))
+    try:
+        row = con.execute("select value from pdf_meta where key=?", (settings.META_KEY,)).fetchone()
+    except sqlite3.OperationalError:                 # no pdf_meta table: no stored settings
+        row = None
+    finally:
+        con.close()
+    bundle = json.loads(row[0]) if row else {}
+    config.mkdir(parents=True, exist_ok=True)
+    if bundle:
+        settings.apply(config, bundle)
+    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.is_file() else {}
+    state["project_db"] = str(target.resolve())
+    state.setdefault("project_mode", True)
+    state_file.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    lines.append("set     project preselected on the target" + (", its settings applied" if bundle else ""))
+    return lines
+
+
 class CopyWorker(QObject):
     """Portable copy in a background thread. A file that already exists on the target is only replaced when the workspace
     file is NEWER; same age or a newer file on the target is kept. Copying again therefore only writes what changed."""
@@ -287,9 +372,11 @@ class CopyWorker(QObject):
     fileCopied = Signal(str)
     finished = Signal(dict)
 
-    def __init__(self, src: Path, dest: Path, python: Path | None = None, company: str = ""):
+    def __init__(self, src: Path, dest: Path, python: Path | None = None, company: str = "",
+                 project: Path | None = None, replace_project: bool = False):
         super().__init__()
         self.src, self.dest, self.python = src, dest, python
+        self.project, self.replace_project = project, replace_project
         self.company = company.strip().strip('"')         # Firmen-PC-Python -> Ziel\Launcher\python_company.txt
         self._cancel = False
 
@@ -371,6 +458,11 @@ class CopyWorker(QObject):
                     self.fileCopied.emit(f"{HERE.name}\\{COMPANY_FILE.name}  (Firmen-PC-Python: {self.company})")
             except OSError as error:
                 summary["failed"].append((COMPANY_FILE.name, str(error)))
+            if self.project is not None:
+                try:
+                    summary["project"] = _copy_project(self.src, self.dest, self.project, self.replace_project)
+                except (OSError, ValueError, sqlite3.Error) as error:
+                    summary["failed"].append((self.project.name, str(error)))
         self.finished.emit(summary)
 
     def _python_version(self) -> str:
@@ -418,7 +510,8 @@ The app creates its data folder "data" in this copy on first start: settings and
 review entries (data\\reviews), projects (data\\projects), exports and logs. Another location: set P3D_PDFREADER_HOME.
 
 Not in this copy on purpose: the data of the source computer (settings, reviews, projects, exports, logs), tests,
-tools, build files. A project file (.db) can be copied separately and opened in the app (Projekt wählen > Projekt öffnen).
+tools, build files. Exception: with "Include current project" the launcher also copies the project database to
+data\\projects. Otherwise copy the .db file yourself and open it in the app (Projekt wählen > Projekt öffnen).
 """
         (self.dest / "INSTALL.txt").write_text(text, encoding="utf-8")
         return f"Python {py or '?'}"
@@ -558,6 +651,11 @@ class LauncherWindow(QWidget):
         portable_row.addWidget(portable_browse)
         portable_body = QVBoxLayout()
         portable_body.addLayout(portable_row)
+        self.portable_project = QCheckBox("Include current project (definitions, settings)")
+        self.portable_project.setToolTip(
+            "Also copies the project database the app has open to data\\projects of the copy. A new copy starts with it. "
+            "An existing project on the target is only replaced after a question (backup first).")
+        portable_body.addWidget(self.portable_project)
         self.b_copy = _button("Copy project here ...", icon="copy", tip=(
             "Copies only the files needed to run the program: the .py files of src and main_gui_kit, the program's runtime "
             "data (assets, help, config\\p3d_mapping.json), this launcher, requirements.txt and "
@@ -660,6 +758,7 @@ class LauncherWindow(QWidget):
         if company and Path(str(company)).is_file():
             self.python_company.setText(str(company))
         self.portable_target.setText(str(s.value("portableTarget", "") or ""))
+        self.portable_project.setChecked(s.value("portableProject", False, type=bool))
         self.version_combo.setCurrentIndex(max(0, self.version_combo.findData(str(s.value("appVersion", "") or ""))))
         if s.value("hsSsid"):
             self.hs_ssid.setText(str(s.value("hsSsid")))
@@ -669,6 +768,7 @@ class LauncherWindow(QWidget):
         self.hs_keep.setChecked(s.value("hsKeepOn", True, type=bool))
         self.web_port.setText(str(s.value("webPort", WEB_PORT) or WEB_PORT))
         self.web_network.setChecked(s.value("webNetwork", True, type=bool))
+        self.web_https.setChecked(s.value("webHttps", False, type=bool))
         self.remote_host.setText(str(s.value("remoteHost", "") or ""))
         geometry = s.value("geometry")
         if geometry is not None:
@@ -680,6 +780,7 @@ class LauncherWindow(QWidget):
         s.setValue("pythonCompany", self.python_company.text())
         self._write_company_file()
         s.setValue("portableTarget", self.portable_target.text())
+        s.setValue("portableProject", self.portable_project.isChecked())
         s.setValue("appVersion", self._selected_version())
         s.setValue("hsSsid", self.hs_ssid.text().strip())
         s.setValue("hsPassword", self.hs_pass.text().strip())
@@ -687,6 +788,7 @@ class LauncherWindow(QWidget):
         s.setValue("hsKeepOn", self.hs_keep.isChecked())
         s.setValue("webPort", self.web_port.text().strip())
         s.setValue("webNetwork", self.web_network.isChecked())
+        s.setValue("webHttps", self.web_https.isChecked())
         s.setValue("remoteHost", self.remote_host.text().strip())
         s.setValue("geometry", self.saveGeometry())
 
@@ -921,6 +1023,12 @@ class LauncherWindow(QWidget):
                                     "Off: 127.0.0.1 - only this PC.")
         self.web_network.setChecked(True)
         row.addWidget(self.web_network, 1)
+        self.web_https = QCheckBox("HTTPS")
+        self.web_https.setToolTip("On: encrypted, https://<this PC>:<port>/. Uses server.crt + server.key from "
+                                  "config\\https in the data folder, else creates a self-signed certificate\n"
+                                  "(browsers warn until it is trusted). The certificate details appear in the log.\n"
+                                  "Off: http://.")
+        row.addWidget(self.web_https)
         body.addLayout(row)
         buttons = QHBoxLayout()
         b_start = _button("Start web server", ButtonKind.PRIMARY,
@@ -1042,8 +1150,10 @@ class LauncherWindow(QWidget):
             return
         host = "0.0.0.0" if self.web_network.isChecked() else "127.0.0.1"
         label = "Web server"
-        proc = self._spawn(str(python), ["-m", WEB_PACKAGE, "--host", host, "--port", self._web_port()], label,
-                           cwd=ROOT, env=self._app_env(ROOT))
+        args = ["-m", WEB_PACKAGE, "--host", host, "--port", self._web_port()]
+        if self.web_https.isChecked():
+            args.append("--https")
+        proc = self._spawn(str(python), args, label, cwd=ROOT, env=self._app_env(ROOT))
         proc.finished.connect(lambda code, _status: self._job_finished(code, label))
         self.web_process = proc
 
@@ -1057,7 +1167,8 @@ class LauncherWindow(QWidget):
 
     def _open_web(self) -> None:
         import webbrowser
-        webbrowser.open(f"http://localhost:{self._web_port()}/")
+        scheme = "https" if self.web_https.isChecked() else "http"
+        webbrowser.open(f"{scheme}://localhost:{self._web_port()}/")
 
     # ---- hotspot: this laptop's own Wi-Fi (Windows mobile hotspot, hotspot.py) --------------------
     def _hotspot_card(self) -> QVBoxLayout:
@@ -1203,6 +1314,19 @@ class LauncherWindow(QWidget):
         if dest.resolve() == ROOT or ROOT in dest.resolve().parents:      # compared after resolve() (subst drive)
             self._log(f"Target is inside the workspace itself - choose another folder: {dest}")
             return
+        project, replace = None, False
+        if self.portable_project.isChecked():
+            project = _current_project(self._data_dir())
+            if project is None:
+                self._log("No current project found - open it in the app first, or untick 'Include current project'.")
+                return
+            if _project_target(dest, project).is_file():
+                answer = QMessageBox.question(
+                    self, "Project on the target", f"The target already has '{project.name}'.\n\n"
+                    "Replace it with the project of this PC? Changes made on the target are then only in the backup.\n"
+                    "No = keep the project on the target (program files are copied anyway).",
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+                replace = answer == QMessageBox.Yes
         self._save_settings()
         self._log("=" * 72)
         self._log(f"Job: Portable copy -> {dest}")
@@ -1212,7 +1336,7 @@ class LauncherWindow(QWidget):
         self.copy_status.setText("Counting files ...")
         self.copy_status.show()
         self.b_copy.setText("Cancel copy")
-        worker = CopyWorker(ROOT, dest, self._python_path(), self.python_company.text())
+        worker = CopyWorker(ROOT, dest, self._python_path(), self.python_company.text(), project, replace)
         thread = QThread(self)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
@@ -1261,6 +1385,8 @@ class LauncherWindow(QWidget):
             state, title, text = "OK", "Portable copy finished", f"{counts}\n\nTarget: {dest}\n\nStart it there with \"Start copy ...\"."
             self.copy_bar.setValue(1000)
         self.copy_status.setText(f"{state}: {counts}")
+        for line in summary.get("project", []):
+            self._log(f"  {line}")
         if summary.get("install"):
             self._log(f"  written INSTALL.txt  ({summary['install']})")
         self._log(f"Result: Portable copy | {state} | {counts}")

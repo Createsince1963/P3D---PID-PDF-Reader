@@ -122,6 +122,9 @@ def export_name(table: QTableView, title: str) -> str:
 
 
 def export_table_view(table: QTableView, title: str = "Tabelle") -> None:
+    from . import admin_ui
+    if admin_ui.blocked(table, "export"):
+        return
     headers, rows = visible_table(table)
     if not headers:
         return

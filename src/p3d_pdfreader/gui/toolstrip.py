@@ -8,11 +8,12 @@ from __future__ import annotations
 from typing import Callable
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QToolButton
+from PySide6.QtWidgets import QFrame, QLabel, QToolButton
 
 from main_gui_kit.theme import LIGHT
 
 from . import appearance, icons
+from .flow_layout import FlowLayout
 
 icons.GLYPHS.update({
     "zoom_in": "⊕", "zoom_out": "⊖", "fit": "⤢", "prev": "◀", "next": "▶", "monitor": "⧉", "dock": "⊟",
@@ -42,7 +43,7 @@ class ToolStrip(QFrame):
         super().__init__(parent)
         self.setObjectName("ToolStrip")
         self.setStyleSheet(_qss())
-        self._layout = QHBoxLayout(self)
+        self._layout = FlowLayout(self)                # bricht um, statt das Fenster zu verbreitern
         self._layout.setContentsMargins(4, 3, 4, 3)
         self._layout.setSpacing(4)
         if caption:
@@ -70,8 +71,15 @@ class ToolStrip(QFrame):
     def separator(self) -> None:
         line = QFrame()
         line.setFrameShape(QFrame.VLine)
+        line.setFixedWidth(3)
         line.setStyleSheet(f"color: {LIGHT.border};")
         self._layout.addWidget(line)
 
     def stretch(self) -> None:
         self._layout.addStretch(1)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        needed = self._layout.heightForWidth(self.width())      # in Splittern wird die Umbruchhoehe sonst nicht beachtet
+        if needed != self.minimumHeight():
+            self.setFixedHeight(needed)

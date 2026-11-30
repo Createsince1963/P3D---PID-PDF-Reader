@@ -637,13 +637,21 @@
    "en": "Start review",
    "fr": "Lancer la revue"
   },
+  "Assis-\ntent": {
+   "en": "Wizard",
+   "fr": "Assis-\ntant"
+  },
+  "Assistent: führt Schritt für Schritt durch den Arbeitsablauf": {
+   "en": "Wizard: guides you step by step through the workflow",
+   "fr": "Assistant : vous guide pas à pas dans le déroulement du travail"
+  },
   "Pfade verwalten": {
    "en": "Manage paths",
    "fr": "Gérer les chemins"
   },
-  "PDF-Quellordner (werden beim Scan durchsucht, inkl. Unterordner)": {
-   "en": "PDF source folders (searched when scanning, including subfolders)",
-   "fr": "Dossiers source PDF (analysés avec leurs sous-dossiers)"
+  "PDF-Quellordner (Haken = wird beim Scan durchsucht, inkl. Unterordner)": {
+   "en": "PDF source folders (checked = searched when scanning, including subfolders)",
+   "fr": "Dossiers source PDF (cochés = analysés avec leurs sous-dossiers)"
   },
   "Hinzufügen": {
    "en": "Add",

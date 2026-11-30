@@ -25,6 +25,7 @@ class FastSortProxy(MultiColumnFilterProxy):
         self._want: tuple[int, Qt.SortOrder] | None = None      # vom Nutzer/Kopf gewuenschte Sortierung
         self._gen = 0                                           # zaehlt Aenderungen der Quelldaten
         self._sorted_gen = -1                                   # Stand der Daten bei der letzten Sortierung
+        self.row_test = None                                    # zusaetzlicher Zeilenfilter (PDF-Namensfilter)
 
     def sort(self, column: int, order: Qt.SortOrder = Qt.AscendingOrder) -> None:
         """Wie ``QSortFilterProxyModel.sort``, aber ohne Neusortierung, wenn sie nichts aendern wuerde (der Kit ruft
@@ -63,6 +64,13 @@ class FastSortProxy(MultiColumnFilterProxy):
         if not presorted and column >= 0 and self.sortColumn() != column:
             super().sort(column, order)            # nach einem uebersprungenen Modell wieder sortieren
         self._sorted_gen = self._gen
+
+    def filterAcceptsRow(self, source_row: int, source_parent: QModelIndex) -> bool:  # noqa: N802
+        if self.row_test is not None:
+            model = self.sourceModel()
+            if isinstance(model, TableDataModel) and not self.row_test(model.rows[source_row]):
+                return False
+        return super().filterAcceptsRow(source_row, source_parent)
 
     def _drop_keys(self, *_args) -> None:
         self._keys.clear()

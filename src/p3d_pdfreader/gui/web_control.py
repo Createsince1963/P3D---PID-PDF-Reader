@@ -2,9 +2,11 @@
 
 Der Server laeuft als **eigener Prozess** (``python -m p3d_pdfreader --web`` bzw. ``<EXE> --web``), nicht als Thread:
 PyMuPDF ist nicht threadsicher, und die App rendert selbst mit PyMuPDF. Laeuft auf dem Port schon ein Server (Launcher,
-``start_web_server.bat``), wird er genutzt statt ein zweiter gestartet."""
+``start_web_server.bat``), wird er genutzt statt ein zweiter gestartet. HTTP oder HTTPS waehlt der Nutzer; die Wahl
+steht in ``config\\web.json``."""
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
@@ -28,14 +30,46 @@ def port_open(port: int = WEB_PORT) -> bool:
         return False
 
 
-def addresses(port: int = WEB_PORT) -> list[str]:
+def server_scheme(port: int = WEB_PORT) -> str:
+    """Protokoll eines laufenden Servers: antwortet er auf eine Klartext-Anfrage nicht mit HTTP, ist es HTTPS."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=2) as s:
+            s.sendall(b"HEAD / HTTP/1.0\r\n\r\n")
+            return "http" if s.recv(5) == b"HTTP/" else "https"
+    except TimeoutError:
+        return "http"
+    except OSError:
+        return "https"
+
+
+def _settings_file():
+    return paths.config_dir() / "web.json"
+
+
+def https_wanted() -> bool:
+    try:
+        return json.loads(_settings_file().read_text(encoding="utf-8")).get("https") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def set_https(on: bool) -> None:
+    try:
+        _settings_file().write_text(json.dumps({"https": bool(on)}), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def addresses(port: int = WEB_PORT, scheme: str = "http") -> list[str]:
     from ..web.server import lan_addresses
-    return lan_addresses(port)
+    return lan_addresses(port, scheme)
 
 
 class WebServerControl:
-    def __init__(self, port: int = WEB_PORT) -> None:
+    def __init__(self, port: int = WEB_PORT, https: bool = False) -> None:
         self.port = port
+        self.https = https
+        self.scheme = "https" if https else "http"       # tatsaechliches Protokoll (auch eines fremden Servers)
         self.proc: subprocess.Popen | None = None
 
     @property
@@ -47,10 +81,12 @@ class WebServerControl:
         if self.own_running:
             return "started"
         if port_open(self.port):
+            self.scheme = server_scheme(self.port)
             return "external"
+        self.scheme = "https" if self.https else "http"
         frozen = getattr(sys, "frozen", False)
         cmd = [sys.executable] + ([] if frozen else ["-m", "p3d_pdfreader"]) + \
-              ["--web", "--host", "0.0.0.0", "--port", str(self.port)]
+              ["--web", "--host", "0.0.0.0", "--port", str(self.port)] + (["--https"] if self.https else [])
         env = dict(os.environ)
         if not frozen:
             root = paths.tool_root()
@@ -82,4 +118,6 @@ class WebServerControl:
         self.proc = None
 
     def open_browser(self) -> None:
-        webbrowser.open(f"http://localhost:{self.port}/")
+        if not self.own_running:
+            self.scheme = server_scheme(self.port)
+        webbrowser.open(f"{self.scheme}://localhost:{self.port}/")

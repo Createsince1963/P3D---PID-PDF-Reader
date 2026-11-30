@@ -13,11 +13,11 @@ from main_gui_kit.theme import LIGHT
 
 from .extract import PdfResult, Tag
 from .review import positions
-from .review_store import FIELDS
+from .review_store import FIELDS, shown_review
 
-HEADERS = ["Pos.", "Seite", "Typ", "Tag", *FIELDS, "Datenbank (Multi Tag)"]
+HEADERS = ["Pos.", "Seite", "Typ", "Tag", *FIELDS, "Datenbank / Bemerkung"]
 WIDTHS = [48, 34, 62, 100, 66, 70, 70, 150, 50, 52, 52, 360]     # Anteile, werden auf die Blattbreite verteilt
-DB_HEAD = "Datenbank (Multi Tag)"
+DB_HEAD = "Datenbank / Bemerkung"
 PIXEL = 0.6                 # PDF-Punkte je Bildschirm-Pixel der Spaltenbreite
 PAGE = (1191.0, 842.0)      # A3 quer; viele Spalten: groesseres Blatt im gleichen Seitenverhaeltnis
 MARGIN = 28.0
@@ -45,7 +45,7 @@ class Table:
 
 
 def build(result: PdfResult, tags: list[Tag], store=None, notes: dict | None = None,
-          view: View | None = None) -> Table:
+          view: View | None = None, checker=None) -> Table:
     """``notes`` = {(Typ, Tag): [Datenbankzeilen]} aus dem Multi-Tag-Befund."""
     notes = notes or {}
     found: dict[tuple, list] = {}
@@ -54,7 +54,7 @@ def build(result: PdfResult, tags: list[Tag], store=None, notes: dict | None = N
     cells = view.cells() if view is not None else {}
     out = []
     for key, hits in sorted(found.items(), key=lambda kv: kv[1][0].pos):
-        values = store.values(*key) if store is not None else [""] * len(FIELDS)
+        values = shown_review(store.values(*key), checker, *key) if store is not None else [""] * len(FIELDS)
         if not any(values) and key not in notes:
             continue
         numbers = ", ".join(str(p.pos) for p in hits)

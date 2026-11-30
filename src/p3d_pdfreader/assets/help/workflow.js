@@ -7,19 +7,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_overview.png",
-    "w": 3086,
+    "w": 2300,
     "h": 1180,
     "caption": "Hauptfenster mit Beispiel-PDFs",
     "marks": [
      {
       "rect": [
-       0.26,
+       0.35,
        4.07,
-       19.38,
+       20.09,
        1.61
       ],
       "pin": [
-       0.26,
+       0.35,
        4.07
       ],
       "title": "Menüband: Projekt",
@@ -27,13 +27,13 @@ const WF = [
      },
      {
       "rect": [
-       19.93,
+       20.83,
        4.07,
-       10.08,
+       11.09,
        1.61
       ],
       "pin": [
-       19.93,
+       20.83,
        4.07
       ],
       "title": "Menüband: 1 Einlesen",
@@ -41,13 +41,13 @@ const WF = [
      },
      {
       "rect": [
-       30.3,
+       32.3,
        4.07,
-       12.09,
+       13.09,
        1.61
       ],
       "pin": [
-       30.3,
+       32.3,
        4.07
       ],
       "title": "Menüband: 2 Ansicht",
@@ -55,13 +55,13 @@ const WF = [
      },
      {
       "rect": [
-       42.68,
+       45.78,
        4.07,
-       24.95,
+       28.17,
        1.61
       ],
       "pin": [
-       42.68,
+       45.78,
        4.07
       ],
       "title": "Menüband: 3 Prüfen",
@@ -69,13 +69,13 @@ const WF = [
      },
      {
       "rect": [
-       67.92,
+       74.35,
        4.07,
-       9.62,
+       10.78,
        1.61
       ],
       "pin": [
-       67.92,
+       74.35,
        4.07
       ],
       "title": "Menüband: 4 Review / Redline",
@@ -83,13 +83,13 @@ const WF = [
      },
      {
       "rect": [
-       77.84,
+       85.52,
        4.07,
-       6.35,
+       6.13,
        1.61
       ],
       "pin": [
-       77.84,
+       85.52,
        4.07
       ],
       "title": "Menüband: 5 Export",
@@ -97,41 +97,41 @@ const WF = [
      },
      {
       "rect": [
-       84.48,
+       92.04,
        4.07,
-       7.78,
+       4.09,
        1.61
       ],
       "pin": [
-       84.48,
-       4.07
-      ],
-      "title": "Menüband: Web",
-      "text": "Web-Server für Kollegen, Offline-Bericht."
-     },
-     {
-      "rect": [
-       92.55,
-       4.07,
-       6.77,
-       1.61
-      ],
-      "pin": [
-       92.55,
+       92.04,
        4.07
       ],
       "title": "Menüband: Hilfe",
-      "text": "Dieses Handbuch, Info und Sprache."
+      "text": "Dieses Handbuch, Info und Sprache (Standard: Englisch)."
      },
      {
       "rect": [
-       0.03,
+       96.52,
+       4.07,
+       1.96,
+       1.61
+      ],
+      "pin": [
+       96.52,
+       4.07
+      ],
+      "title": "Menüband: Admin",
+      "text": "Passwortgeschützt: Lizenz, Zugriff, Sperren, Web-Server."
+     },
+     {
+      "rect": [
+       0.04,
        14.49,
-       99.94,
+       99.91,
        3.64
       ],
       "pin": [
-       0.03,
+       0.04,
        14.49
       ],
       "title": "Kopfband",
@@ -139,13 +139,13 @@ const WF = [
      },
      {
       "rect": [
-       0.36,
+       0.48,
        18.81,
-       99.29,
+       99.04,
        28.73
       ],
       "pin": [
-       2.9,
+       3.02,
        18.81
       ],
       "title": "Tabelle 1 – Dateien",
@@ -153,13 +153,13 @@ const WF = [
      },
      {
       "rect": [
-       0.36,
+       0.48,
        47.97,
-       65.17,
+       49.43,
        49.75
       ],
       "pin": [
-       0.36,
+       0.48,
        47.97
       ],
       "title": "Tabelle 2 – Tags der gewählten PDF",
@@ -167,13 +167,13 @@ const WF = [
      },
      {
       "rect": [
-       65.68,
+       50.13,
        47.97,
-       33.96,
+       49.39,
        49.75
       ],
       "pin": [
-       65.68,
+       50.13,
        47.97
       ],
       "title": "PDF-Viewer",
@@ -190,19 +190,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_project.png",
-    "w": 616,
+    "w": 482,
     "h": 104,
     "caption": "Menüband, Gruppe „Projekt“",
     "marks": [
      {
       "rect": [
-       1.62,
+       10.79,
        26.92,
-       10.36,
+       9.54,
        65.38
       ],
       "pin": [
-       1.62,
+       10.79,
        26.92
       ],
       "title": "Projekt wählen",
@@ -210,13 +210,13 @@ const WF = [
      },
      {
       "rect": [
-       12.3,
+       20.75,
        26.92,
-       18.61,
+       13.9,
        65.38
       ],
       "pin": [
-       12.3,
+       20.75,
        26.92
       ],
       "title": "Projektmodus an/aus",
@@ -224,13 +224,13 @@ const WF = [
      },
      {
       "rect": [
-       31.23,
+       35.06,
        26.92,
-       18.93,
+       16.6,
        65.38
       ],
       "pin": [
-       31.23,
+       35.06,
        26.92
       ],
       "title": "Rohrleitungen an/aus",
@@ -238,13 +238,13 @@ const WF = [
      },
      {
       "rect": [
-       50.49,
+       52.07,
        26.92,
-       15.86,
+       16.8,
        65.38
       ],
       "pin": [
-       50.49,
+       52.07,
        26.92
       ],
       "title": "Projektdefinitionen …",
@@ -252,13 +252,13 @@ const WF = [
      },
      {
       "rect": [
-       66.67,
+       69.29,
        26.92,
-       10.36,
+       8.3,
        65.38
       ],
       "pin": [
-       66.67,
+       69.29,
        26.92
       ],
       "title": "Pfade",
@@ -266,13 +266,13 @@ const WF = [
      },
      {
       "rect": [
-       77.35,
+       78.01,
        26.92,
-       10.36,
+       9.54,
        65.38
       ],
       "pin": [
-       77.35,
+       78.01,
        26.92
       ],
       "title": "Tag-Muster",
@@ -280,13 +280,13 @@ const WF = [
      },
      {
       "rect": [
-       88.03,
+       87.97,
        26.92,
-       10.36,
+       9.96,
        65.38
       ],
       "pin": [
-       88.03,
+       87.97,
        26.92
       ],
       "title": "Einstellungen",
@@ -332,19 +332,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_read.png",
-    "w": 331,
+    "w": 275,
     "h": 104,
     "caption": "Menüband, Gruppe „1 Einlesen“",
     "marks": [
      {
       "rect": [
-       3.02,
+       3.64,
        26.92,
-       25.68,
+       25.45,
        65.38
       ],
       "pin": [
-       3.02,
+       3.64,
        26.92
       ],
       "title": "Quellordner scannen",
@@ -352,13 +352,13 @@ const WF = [
      },
      {
       "rect": [
-       29.31,
+       29.82,
        26.92,
-       20.54,
+       20.0,
        65.38
       ],
       "pin": [
-       29.31,
+       29.82,
        26.92
       ],
       "title": "Ordner öffnen …",
@@ -366,13 +366,13 @@ const WF = [
      },
      {
       "rect": [
-       50.45,
+       50.55,
        26.92,
-       20.54,
+       20.0,
        65.38
       ],
       "pin": [
-       50.45,
+       50.55,
        26.92
       ],
       "title": "Dateien öffnen …",
@@ -380,13 +380,13 @@ const WF = [
      },
      {
       "rect": [
-       71.6,
+       71.27,
        26.92,
-       25.38,
+       25.09,
        65.38
       ],
       "pin": [
-       71.6,
+       71.27,
        26.92
       ],
       "title": "Liste importieren",
@@ -396,19 +396,19 @@ const WF = [
    },
    {
     "img": "img/wf_files.png",
-    "w": 3072,
+    "w": 2286,
     "h": 347,
     "caption": "Tabelle 1 – Dateien nach dem Einlesen",
     "marks": [
      {
       "rect": [
-       13.22,
+       26.73,
        2.31,
-       13.9,
+       13.56,
        7.78
       ],
       "pin": [
-       13.22,
+       26.73,
        2.31
       ],
       "title": "Blattfilter",
@@ -416,13 +416,13 @@ const WF = [
      },
      {
       "rect": [
-       2.08,
+       2.8,
        2.59,
-       3.81,
+       5.12,
        7.2
       ],
       "pin": [
-       2.08,
+       2.8,
        2.59
       ],
       "title": "Alle markieren",
@@ -430,13 +430,13 @@ const WF = [
      },
      {
       "rect": [
-       6.02,
+       8.09,
        2.59,
-       4.59,
+       6.17,
        7.2
       ],
       "pin": [
-       6.02,
+       8.09,
        2.59
       ],
       "title": "Review markierte …",
@@ -444,41 +444,41 @@ const WF = [
      },
      {
       "rect": [
-       1.11,
-       12.97,
-       98.7,
+       1.49,
+       12.39,
+       98.25,
        21.61
       ],
       "pin": [
-       8.74,
-       12.97
+       11.67,
+       12.39
       ],
       "title": "Spaltenkopf mit Filterzeile",
       "text": "Klick sortiert, Feld darunter filtert, Doppelklick im Feld wählt Werte. Rechtsklick: Spaltenmenü."
      },
      {
       "rect": [
-       1.11,
-       34.58,
-       98.7,
+       1.49,
+       34.01,
+       98.25,
        20.46
       ],
       "pin": [
-       1.11,
-       34.58
+       1.49,
+       34.01
       ],
       "title": "PDF wählen",
       "text": "Zeile anklicken: Tag-Tabelle und Viewer zeigen diese PDF. Mehrere mit Strg- oder Umschalt-Klick markieren."
      },
      {
       "rect": [
-       0.13,
+       0.17,
        91.07,
-       13.22,
+       21.22,
        7.78
       ],
       "pin": [
-       0.13,
+       0.17,
        91.07
       ],
       "title": "Tabellenansicht",
@@ -486,13 +486,13 @@ const WF = [
      },
      {
       "rect": [
-       13.48,
+       21.57,
        91.07,
-       16.15,
+       21.7,
        7.78
       ],
       "pin": [
-       13.48,
+       21.57,
        91.07
       ],
       "title": "Filter der Tag-Tabelle",
@@ -678,48 +678,48 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_link_fields.png",
-    "w": 3072,
-    "h": 582,
+    "w": 2286,
+    "h": 607,
     "caption": "Datenlink-Felder gesetzt: Köpfe dunkelgrün, Listenspalten angefügt",
     "marks": [
      {
       "rect": [
-       7.81,
-       7.73,
-       6.02,
-       12.89
+       13.6,
+       7.08,
+       8.49,
+       12.36
       ],
       "pin": [
-       7.81,
-       7.73
+       13.6,
+       7.08
       ],
       "title": "Datenlink-Feld Tabelle 1",
       "text": "Rechtsklick auf „Zeichnungsnr.“ › „als Datenlink-Feld setzen“ – der Kopf wird dunkelgrün."
      },
      {
       "rect": [
-       4.62,
-       72.85,
-       6.18,
-       12.89
+       6.21,
+       73.97,
+       8.31,
+       12.36
       ],
       "pin": [
-       4.62,
-       72.85
+       6.21,
+       73.97
       ],
       "title": "Datenlink-Feld Tabelle 2",
       "text": "Rechtsklick auf „Tag“ › „als Datenlink-Feld setzen“."
      },
      {
       "rect": [
-       16.24,
-       72.85,
-       29.98,
-       12.89
+       21.83,
+       73.97,
+       27.47,
+       12.36
       ],
       "pin": [
-       16.24,
-       72.85
+       21.83,
+       73.97
       ],
       "title": "Spalten aus der Liste",
       "text": "„Datenlink-Treffer“ (0 = Tag fehlt in der Liste) und alle übergebenen Spalten der Liste; gleichnamige mit „ (Liste)“. Spalten bei Bedarf über Rechtsklick › Spalten … nach vorne holen."
@@ -728,48 +728,48 @@ const WF = [
    },
    {
     "img": "img/wf_link_menu.png",
-    "w": 237,
-    "h": 150,
+    "w": 261,
+    "h": 196,
     "caption": "Rechtsklick auf einen Spaltenkopf (Ausschnitt mit den Datenlink-Einträgen)",
     "marks": [
      {
       "rect": [
-       1.27,
-       2.0,
-       97.05,
-       15.33
+       1.15,
+       1.53,
+       97.32,
+       11.73
       ],
       "pin": [
-       1.27,
-       2.0
+       1.15,
+       1.53
       ],
       "title": "Datenlink-Feld entfernen",
       "text": "Erscheint auf dem gesetzten Feld."
      },
      {
       "rect": [
-       1.27,
-       34.67,
-       97.05,
-       15.33
+       1.15,
+       25.0,
+       97.32,
+       11.73
       ],
       "pin": [
-       1.27,
-       34.67
+       1.15,
+       25.0
       ],
       "title": "Als Datenlink-Feld setzen",
       "text": "Auf einer anderen Grundspalte: macht sie zum Datenlink-Feld."
      },
      {
       "rect": [
-       1.27,
-       17.33,
-       97.05,
-       15.33
+       1.15,
+       13.27,
+       97.32,
+       11.73
       ],
       "pin": [
-       13.08,
-       17.33
+       11.88,
+       13.27
       ],
       "title": "Datenlink: Importtabelle …",
       "text": "Öffnet die Importtabelle im Kachel-Editor."
@@ -785,19 +785,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_listcheck.png",
-    "w": 2019,
+    "w": 1145,
     "h": 520,
     "caption": "Leisten der Tag-Tabelle: Abgleich mit der Importliste",
     "marks": [
      {
       "rect": [
-       46.9,
+       82.71,
        1.54,
-       5.7,
+       10.04,
        4.81
       ],
       "pin": [
-       46.9,
+       82.71,
        1.54
       ],
       "title": "Importspalten",
@@ -805,42 +805,42 @@ const WF = [
      },
      {
       "rect": [
-       52.8,
-       1.54,
-       4.95,
+       0.79,
+       7.12,
+       8.73,
        4.81
       ],
       "pin": [
-       52.8,
-       1.54
+       0.79,
+       7.12
       ],
       "title": "Importliste",
       "text": "Link aufheben, Liste neu einlesen, bearbeiten, entfernen."
      },
      {
       "rect": [
-       57.95,
-       1.54,
-       4.46,
+       9.87,
+       7.12,
+       7.86,
        4.81
       ],
       "pin": [
-       57.95,
-       1.54
+       9.87,
+       7.12
       ],
       "title": "Abgleich",
       "text": "Richtung wählen: PDF → Liste, Liste → PDF oder beide. Fehlendes = „n.a.“."
      },
      {
       "rect": [
-       24.72,
-       15.38,
-       7.13,
+       43.58,
+       20.19,
+       12.58,
        14.42
       ],
       "pin": [
-       24.72,
-       15.38
+       43.58,
+       20.19
       ],
       "title": "Datenlink-Treffer",
       "text": "0 = Tag fehlt in der Liste. Der Bindestrich zwischen Kürzel und Nummer zählt nicht (FV-501 passt zu FV501)."
@@ -849,19 +849,19 @@ const WF = [
    },
    {
     "img": "img/wf_listcheck_ribbon.png",
-    "w": 790,
+    "w": 668,
     "h": 104,
     "caption": "Menüband, Gruppe „3 Prüfen“",
     "marks": [
      {
       "rect": [
-       57.22,
+       58.38,
        26.92,
-       10.0,
+       9.58,
        65.38
       ],
       "pin": [
-       57.22,
+       58.38,
        26.92
       ],
       "title": "Review Importliste",
@@ -871,7 +871,7 @@ const WF = [
    },
    {
     "img": "img/wf_listcheck_sheet.png",
-    "w": 1297,
+    "w": 1300,
     "h": 520,
     "caption": "Blatt „Review Importliste“",
     "marks": [
@@ -914,19 +914,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_types_ribbon.png",
-    "w": 790,
+    "w": 668,
     "h": 104,
     "caption": "Menüband, Gruppe „3 Prüfen“",
     "marks": [
      {
       "rect": [
-       1.27,
+       1.5,
        26.92,
-       11.14,
+       13.17,
        65.38
       ],
       "pin": [
-       1.27,
+       1.5,
        26.92
       ],
       "title": "Prüftypen",
@@ -1007,19 +1007,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_check_ribbon.png",
-    "w": 1172,
+    "w": 978,
     "h": 104,
     "caption": "Menüband, Gruppen „2 Ansicht“ und „3 Prüfen“",
     "marks": [
      {
       "rect": [
-       6.83,
+       6.75,
        26.92,
-       5.8,
+       5.52,
        65.38
       ],
       "pin": [
-       6.83,
+       6.75,
        26.92
       ],
       "title": "Alle Tags",
@@ -1027,13 +1027,13 @@ const WF = [
      },
      {
       "rect": [
-       12.8,
+       12.47,
        26.92,
-       6.57,
+       6.34,
        65.38
       ],
       "pin": [
-       12.8,
+       12.47,
        26.92
       ],
       "title": "Viewer 2. Monitor",
@@ -1041,13 +1041,13 @@ const WF = [
      },
      {
       "rect": [
-       47.78,
+       48.36,
        26.92,
-       6.48,
+       6.24,
        65.38
       ],
       "pin": [
-       47.78,
+       48.36,
        26.92
       ],
       "title": "Fundstelle weiter",
@@ -1055,13 +1055,13 @@ const WF = [
      },
      {
       "rect": [
-       54.44,
+       54.81,
        26.92,
-       7.94,
+       7.87,
        65.38
       ],
       "pin": [
-       54.44,
+       54.81,
        26.92
       ],
       "title": "Nur doppelte Tags",
@@ -1069,13 +1069,13 @@ const WF = [
      },
      {
       "rect": [
-       62.54,
+       62.88,
        26.92,
-       8.45,
+       8.49,
        65.38
       ],
       "pin": [
-       62.54,
+       62.88,
        26.92
       ],
       "title": "Nur Projektabweichungen",
@@ -1083,13 +1083,13 @@ const WF = [
      },
      {
       "rect": [
-       86.01,
+       86.2,
        26.92,
-       6.74,
+       6.54,
        65.38
       ],
       "pin": [
-       86.01,
+       86.2,
        26.92
       ],
       "title": "Tabelle bearbeiten",
@@ -1097,13 +1097,13 @@ const WF = [
      },
      {
       "rect": [
-       92.92,
+       92.94,
        26.92,
-       6.23,
+       6.03,
        65.38
       ],
       "pin": [
-       92.92,
+       92.94,
        26.92
       ],
       "title": "Review speichern",
@@ -1113,19 +1113,19 @@ const WF = [
    },
    {
     "img": "img/wf_check.png",
-    "w": 3072,
+    "w": 2286,
     "h": 595,
     "caption": "Tag-Tabelle mit Leiste und PDF-Viewer",
     "marks": [
      {
       "rect": [
-       1.56,
+       2.1,
        1.34,
-       5.86,
+       7.87,
        4.2
       ],
       "pin": [
-       1.56,
+       2.1,
        1.34
       ],
       "title": "Aus PDF-Scan übernehmen",
@@ -1133,13 +1133,13 @@ const WF = [
      },
      {
       "rect": [
-       7.55,
+       10.15,
        1.34,
-       3.26,
+       4.37,
        4.2
       ],
       "pin": [
-       7.55,
+       10.15,
        1.34
       ],
       "title": "Autofill OK",
@@ -1147,13 +1147,13 @@ const WF = [
      },
      {
       "rect": [
-       10.94,
+       14.7,
        1.34,
-       3.22,
+       4.33,
        4.2
       ],
       "pin": [
-       10.94,
+       14.7,
        1.34
       ],
       "title": "Bearbeiten",
@@ -1161,13 +1161,13 @@ const WF = [
      },
      {
       "rect": [
-       14.29,
+       19.2,
        1.34,
-       3.09,
+       4.16,
        4.2
       ],
       "pin": [
-       14.29,
+       19.2,
        1.34
       ],
       "title": "Speichern",
@@ -1175,13 +1175,13 @@ const WF = [
      },
      {
       "rect": [
-       17.74,
+       23.84,
        1.34,
-       3.65,
+       4.9,
        4.2
       ],
       "pin": [
-       17.74,
+       23.84,
        1.34
       ],
       "title": "Nur doppelte",
@@ -1189,13 +1189,13 @@ const WF = [
      },
      {
       "rect": [
-       26.24,
+       35.26,
        1.34,
-       4.46,
+       5.99,
        4.2
       ],
       "pin": [
-       26.24,
+       35.26,
        1.34
       ],
       "title": "Filter zurücksetzen",
@@ -1203,69 +1203,69 @@ const WF = [
      },
      {
       "rect": [
-       42.71,
-       1.34,
-       3.16,
+       11.15,
+       6.22,
+       4.24,
        4.2
       ],
       "pin": [
-       42.71,
-       1.34
+       26.43,
+       6.22
       ],
       "title": "Fundstelle",
       "text": "Zur nächsten Fundstelle springen (◀ zurück)."
      },
      {
       "rect": [
-       46.22,
-       1.34,
-       2.34,
+       15.88,
+       6.22,
+       3.15,
        4.2
       ],
       "pin": [
-       46.22,
-       1.34
+       31.15,
+       6.22
       ],
       "title": "Excel",
       "text": "Tag-Tabelle als Excel sichern (mit Listenspalten)."
      },
      {
       "rect": [
-       48.7,
-       1.34,
-       2.99,
+       19.2,
+       6.22,
+       4.02,
        4.2
       ],
       "pin": [
-       51.24,
-       1.34
+       39.57,
+       6.22
       ],
       "title": "Vorschau",
       "text": "Excel-Export vorher ansehen."
      },
      {
       "rect": [
-       1.11,
-       26.05,
-       64.03,
+       1.49,
+       30.25,
+       47.81,
        11.93
       ],
       "pin": [
-       1.11,
-       26.05
+       1.49,
+       30.25
       ],
       "title": "Tag anklicken",
       "text": "Markiert den Tag im Viewer und zoomt hin; gelbe Zeilen = doppelte Tags."
      },
      {
       "rect": [
-       65.76,
+       50.13,
        0.67,
-       34.11,
-       5.55
+       49.69,
+       5.21
       ],
       "pin": [
-       65.76,
+       50.13,
        0.67
       ],
       "title": "Viewer-Leiste",
@@ -1273,14 +1273,14 @@ const WF = [
      },
      {
       "rect": [
-       65.76,
-       13.11,
-       34.11,
-       86.22
+       50.13,
+       12.44,
+       49.69,
+       86.89
       ],
       "pin": [
-       70.85,
-       13.11
+       50.13,
+       12.44
       ],
       "title": "PDF-Ansicht",
       "text": "Rahmen grün = korrekt, rot = fehlerhaft, gelb = doppelt. Mausrad zoomt, Doppelklick passt ein."
@@ -1296,48 +1296,48 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_twotag.png",
-    "w": 2019,
+    "w": 1145,
     "h": 520,
     "caption": "2TAG eingeschaltet",
     "marks": [
      {
       "rect": [
-       3.52,
-       8.65,
-       3.62,
+       6.2,
+       13.85,
+       6.38,
        4.81
       ],
       "pin": [
-       3.52,
-       8.65
+       6.2,
+       13.85
       ],
       "title": "2TAG einschalten",
       "text": "Plant 3D schreibt doppelt angelegte Tags mit „?“ am Ende in die Datenbank. Mit 2TAG werden auch diese Zeilen verknüpft."
      },
      {
       "rect": [
-       7.03,
-       29.81,
-       9.36,
+       12.4,
+       34.62,
+       16.51,
        4.23
       ],
       "pin": [
-       7.03,
-       29.81
+       12.4,
+       34.62
       ],
       "title": "Hellgelbe Tag-Zelle",
       "text": "„Multi Tag Eintrag in Projekt“: der Tooltip nennt die andere PID. Zählt unter „Nur Abweichungen“."
      },
      {
       "rect": [
-       24.72,
-       15.38,
-       7.13,
+       43.58,
+       20.19,
+       12.58,
        14.42
       ],
       "pin": [
-       24.72,
-       15.38
+       43.58,
+       20.19
       ],
       "title": "Treffer",
       "text": "Zeigt beide Listenzeilen (mit und ohne „?“)."
@@ -1353,34 +1353,34 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_multitag_bar.png",
-    "w": 2019,
+    "w": 1145,
     "h": 150,
     "caption": "Leiste „Multi Tag“ über der Tag-Tabelle",
     "marks": [
      {
       "rect": [
-       7.33,
-       30.0,
-       5.79,
+       12.93,
+       48.0,
+       10.22,
        16.67
       ],
       "pin": [
-       7.33,
-       30.0
+       12.93,
+       48.0
       ],
       "title": "Multi-Tag-PDF",
       "text": "Kopie der PDF (gewählte oder alle) mit rotem Eintrag je doppeltem Tag."
      },
      {
       "rect": [
-       13.32,
-       30.0,
-       5.65,
+       23.49,
+       48.0,
+       9.96,
        16.67
       ],
       "pin": [
-       13.32,
-       30.0
+       23.49,
+       48.0
       ],
       "title": "Reviewtabelle",
       "text": "Hängt Seiten mit allen Reviewpunkten an (Spalten wie in der Tag-Tabelle)."
@@ -1389,47 +1389,47 @@ const WF = [
    },
    {
     "img": "img/wf_multitag_viewer.png",
-    "w": 1056,
+    "w": 1144,
     "h": 595,
     "caption": "PDF-Viewer mit „Kommentare bearbeiten“",
     "marks": [
      {
       "rect": [
-       6.72,
-       7.56,
-       15.62,
+       6.21,
+       7.23,
+       14.42,
        4.2
       ],
       "pin": [
-       6.72,
-       7.56
+       6.21,
+       7.23
       ],
       "title": "Kommentare bearbeiten",
       "text": "Zeigt die roten Einträge über der PDF."
      },
      {
       "rect": [
-       36.36,
-       30.42,
-       27.46,
-       13.78
+       37.41,
+       25.38,
+       25.35,
+       13.61
       ],
       "pin": [
-       36.36,
-       30.42
+       37.41,
+       25.38
       ],
       "title": "Eintrag ziehen",
       "text": "Mit der Maus verschieben; Rechtsklick setzt die Position zurück. Gilt für die Multi-Tag-PDF."
      },
      {
       "rect": [
-       33.62,
+       31.03,
        1.34,
-       10.13,
+       9.35,
        4.2
       ],
       "pin": [
-       33.62,
+       31.03,
        1.34
       ],
       "title": "Monochrom",
@@ -1446,19 +1446,19 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_review_ribbon.png",
-    "w": 317,
+    "w": 268,
     "h": 104,
     "caption": "Menüband, Gruppe „4 Review / Redline“",
     "marks": [
      {
       "rect": [
-       3.15,
+       3.73,
        26.92,
-       33.12,
+       32.84,
        65.38
       ],
       "pin": [
-       3.15,
+       3.73,
        26.92
       ],
       "title": "Review Auswahl/Bulk …",
@@ -1466,13 +1466,13 @@ const WF = [
      },
      {
       "rect": [
-       36.91,
+       37.31,
        26.92,
-       29.65,
+       29.1,
        65.38
       ],
       "pin": [
-       36.91,
+       37.31,
        26.92
       ],
       "title": "Redline-PDF gewählte PDF",
@@ -1480,13 +1480,13 @@ const WF = [
      },
      {
       "rect": [
-       67.19,
+       67.16,
        26.92,
-       29.65,
+       29.1,
        65.38
       ],
       "pin": [
-       67.19,
+       67.16,
        26.92
       ],
       "title": "Review-Excel gewählte PDF",
@@ -1497,19 +1497,19 @@ const WF = [
    {
     "img": "img/wf_review_dialog.png",
     "w": 560,
-    "h": 333,
+    "h": 440,
     "caption": "Review Auswahl/Bulk …",
     "marks": [
      {
       "rect": [
        1.96,
-       3.3,
+       15.91,
        96.07,
-       28.23
+       26.82
       ],
       "pin": [
        1.96,
-       3.3
+       15.91
       ],
       "title": "PDFs",
       "text": "Markierte oder alle gescannten PDFs."
@@ -1517,13 +1517,13 @@ const WF = [
      {
       "rect": [
        3.75,
-       39.94,
+       49.09,
        92.5,
-       5.41
+       4.09
       ],
       "pin": [
        3.75,
-       39.94
+       49.09
       ],
       "title": "Redline-PDF je PDF",
       "text": "Farben wie im Viewer."
@@ -1531,13 +1531,13 @@ const WF = [
      {
       "rect": [
        3.75,
-       47.15,
+       54.55,
        92.5,
-       5.41
+       4.09
       ],
       "pin": [
        8.75,
-       47.15
+       54.55
       ],
       "title": "Multi-Tag-PDF je PDF",
       "text": "Roter Eintrag über jedem doppelten Tag (braucht Datenlink 2)."
@@ -1545,13 +1545,13 @@ const WF = [
      {
       "rect": [
        3.75,
-       54.35,
+       65.45,
        92.5,
-       5.41
+       4.09
       ],
       "pin": [
        3.75,
-       54.35
+       65.45
       ],
       "title": "Review-Excel je PDF",
       "text": "Pos.-Nr., Kommentar, Prüfstatus, Bemerkung."
@@ -1559,13 +1559,13 @@ const WF = [
      {
       "rect": [
        3.75,
-       61.56,
+       70.91,
        92.5,
-       5.41
+       4.09
       ],
       "pin": [
        8.75,
-       61.56
+       70.91
       ],
       "title": "Review-Excel gesamt",
       "text": "Eine Mappe über alle gewählten PDFs."
@@ -1573,13 +1573,13 @@ const WF = [
      {
       "rect": [
        13.75,
-       75.98,
+       81.82,
        65.71,
-       8.11
+       6.14
       ],
       "pin": [
        13.75,
-       75.98
+       81.82
       ],
       "title": "Zielordner",
       "text": "Wohin geschrieben wird; optional Unterordner mit Zeitstempel."
@@ -1587,13 +1587,13 @@ const WF = [
      {
       "rect": [
        1.96,
-       88.89,
+       91.59,
        96.07,
-       7.81
+       5.91
       ],
       "pin": [
        1.96,
-       88.89
+       91.59
       ],
       "title": "Review starten",
       "text": "Erzeugt die Ausgaben; die Original-PDFs bleiben unverändert."
@@ -1609,34 +1609,34 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_preview_bar.png",
-    "w": 2019,
+    "w": 1145,
     "h": 150,
     "caption": "Leiste der Tag-Tabelle",
     "marks": [
      {
       "rect": [
-       74.1,
-       5.33,
-       4.56,
+       38.34,
+       24.67,
+       8.03,
        16.67
       ],
       "pin": [
-       74.1,
-       5.33
+       38.34,
+       24.67
       ],
       "title": "Vorschau",
       "text": "Zeigt den Excel-Export vorher an."
      },
      {
       "rect": [
-       70.33,
-       5.33,
-       3.57,
+       31.7,
+       24.67,
+       6.29,
        16.67
       ],
       "pin": [
-       70.33,
-       5.33
+       31.7,
+       24.67
       ],
       "title": "Excel",
       "text": "Direkt sichern, ohne Vorschau."
@@ -1684,23 +1684,23 @@ const WF = [
  {
   "id": "export",
   "title": "Exportieren und weitergeben",
-  "intro": "Gesamtlisten exportieren oder die Ergebnisse über Web-Server bzw. Offline-Bericht teilen. Jede Tabelle hat zusätzlich das Excel-Symbol in ihrer Ecke.",
+  "intro": "Gesamtlisten exportieren oder die Ergebnisse über Web-Server bzw. Offline-Bericht (Admin) teilen. Jede Tabelle hat zusätzlich das Excel-Symbol in ihrer Ecke.",
   "figs": [
    {
     "img": "img/wf_export.png",
-    "w": 683,
+    "w": 318,
     "h": 104,
-    "caption": "Menüband, Gruppen „5 Export“, „Web“, „Hilfe“",
+    "caption": "Menüband, Gruppen „5 Export“, „Hilfe“, „Admin“",
     "marks": [
      {
       "rect": [
-       1.46,
+       3.14,
        26.92,
-       9.37,
+       14.78,
        65.38
       ],
       "pin": [
-       1.46,
+       3.14,
        26.92
       ],
       "title": "Export Excel …",
@@ -1708,13 +1708,13 @@ const WF = [
      },
      {
       "rect": [
-       11.13,
+       18.55,
        26.92,
-       9.37,
+       13.52,
        65.38
       ],
       "pin": [
-       11.13,
+       18.55,
        26.92
       ],
       "title": "Export CSV …",
@@ -1722,13 +1722,13 @@ const WF = [
      },
      {
       "rect": [
-       20.79,
+       32.7,
        26.92,
-       9.37,
+       14.78,
        65.38
       ],
       "pin": [
-       20.79,
+       32.7,
        26.92
       ],
       "title": "Exportordner",
@@ -1736,41 +1736,27 @@ const WF = [
      },
      {
       "rect": [
-       31.48,
+       82.7,
        26.92,
-       12.3,
+       13.84,
        65.38
       ],
       "pin": [
-       31.48,
+       82.7,
        26.92
       ],
-      "title": "Web-Server",
-      "text": "Web-Version für Kollegen im Firmennetz starten/stoppen."
+      "title": "Admin",
+      "text": "Web-Server und Offline-Bericht (siehe Kapitel „Admin“)."
      },
      {
       "rect": [
-       56.22,
+       50.31,
        26.92,
-       10.4,
+       9.43,
        65.38
       ],
       "pin": [
-       56.22,
-       26.92
-      ],
-      "title": "Offline-Bericht …",
-      "text": "Eine HTML-Datei mit Tabellen und Viewer zum Weitergeben."
-     },
-     {
-      "rect": [
-       67.94,
-       26.92,
-       11.27,
-       65.38
-      ],
-      "pin": [
-       67.94,
+       50.31,
        26.92
       ],
       "title": "Handbuch",
@@ -1787,65 +1773,160 @@ const WF = [
   "figs": [
    {
     "img": "img/wf_tables.png",
-    "w": 2019,
+    "w": 1145,
     "h": 595,
     "caption": "Standardfunktionen jeder Tabelle",
     "marks": [
      {
       "rect": [
-       0.3,
-       13.45,
-       1.39,
+       0.52,
+       17.65,
+       2.45,
        12.61
       ],
       "pin": [
-       0.3,
-       13.45
+       0.52,
+       17.65
       ],
       "title": "Excel-Symbol",
       "text": "Klick: sichern. Rechtsklick: Vorschau ansehen."
      },
      {
       "rect": [
-       7.03,
-       13.45,
-       9.41,
+       12.4,
+       17.65,
+       16.59,
        12.61
       ],
       "pin": [
-       7.03,
-       13.45
+       12.4,
+       17.65
       ],
       "title": "Spaltenkopf",
       "text": "Klick sortiert, Feld darunter filtert, Doppelklick im Feld wählt Werte, Rechtsklick öffnet das Spaltenmenü."
      },
      {
       "rect": [
-       1.68,
-       26.05,
-       15.85,
+       2.97,
+       30.25,
+       27.95,
        15.46
       ],
       "pin": [
-       1.68,
-       26.05
+       2.97,
+       30.25
       ],
       "title": "Zellen markieren",
       "text": "Wie in Excel ziehen; Strg+C kopiert, Strg+V fügt in Review-Spalten ein."
      },
      {
       "rect": [
-       0.2,
+       0.35,
        94.96,
-       90.0,
+       81.48,
        4.37
       ],
       "pin": [
-       0.2,
+       0.35,
        94.96
       ],
       "title": "Ansicht speichern",
       "text": "Save / Load / Reset Layout."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "admin",
+  "title": "Admin: Lizenz, Sperren, Web-Server",
+  "intro": "Nur für Administratoren: passwortgeschützte Einstellungen dieses Rechners.",
+  "figs": [
+   {
+    "img": "img/wf_admin_ribbon.png",
+    "w": 65,
+    "h": 104,
+    "caption": "Menüband, Gruppe „Admin“",
+    "marks": [
+     {
+      "rect": [
+       15.38,
+       26.92,
+       67.69,
+       65.38
+      ],
+      "pin": [
+       15.38,
+       26.92
+      ],
+      "title": "Admin",
+      "text": "Fragt das Admin-Passwort ab und öffnet den Dialog. Das Symbol ist grün, solange der Web-Server läuft."
+     }
+    ]
+   },
+   {
+    "img": "img/wf_admin_licence.png",
+    "w": 860,
+    "h": 560,
+    "caption": "Reiter „Lizenz“",
+    "marks": [
+     {
+      "rect": [
+       1.28,
+       1.96,
+       11.4,
+       4.64
+      ],
+      "pin": [
+       1.28,
+       1.96
+      ],
+      "title": "Lizenz",
+      "text": "Positionen je Ausgabelauf und optionales Zeitlimit. Ohne Eintrag gilt die Vollversion."
+     }
+    ]
+   },
+   {
+    "img": "img/wf_admin_areas.png",
+    "w": 860,
+    "h": 560,
+    "caption": "Reiter „Bereiche / Funktionen“",
+    "marks": [
+     {
+      "rect": [
+       32.09,
+       1.96,
+       16.28,
+       4.64
+      ],
+      "pin": [
+       32.09,
+       1.96
+      ],
+      "title": "Sperren",
+      "text": "Angehakte Funktionen sind ausgegraut und inaktiv, auch per Tastenkürzel."
+     }
+    ]
+   },
+   {
+    "img": "img/wf_admin_web.png",
+    "w": 860,
+    "h": 560,
+    "caption": "Reiter „Web-Server“",
+    "marks": [
+     {
+      "rect": [
+       48.37,
+       1.96,
+       11.4,
+       4.64
+      ],
+      "pin": [
+       48.37,
+       1.96
+      ],
+      "title": "Web-Server",
+      "text": "Server und HTTPS ein/aus, im Browser öffnen, Offline-Bericht erstellen."
      }
     ]
    }

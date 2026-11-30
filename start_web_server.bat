@@ -2,6 +2,7 @@
 rem P3D PDF Reader als Web-Server starten (%~dp0 = Ordner dieser Datei). Kollegen oeffnen http://<dieser PC>:8765/
 rem Python wie start_pdf_reader.bat: P3D_PDFREADER_PYTHON > Tools_Central > Launcher\python_company.txt > Python 3.14
 rem Ohne Argumente: im Netzwerk erreichbar (--host 0.0.0.0 --port 8765). Eigene Argumente ersetzen die Vorgabe,
+rem Verschluesselt: start_web_server.bat --host 0.0.0.0 --port 8765 --https  (eigenes: --cert x.crt --key x.key)
 rem z. B. start_web_server.bat --host 127.0.0.1 --port 9000 --source "\\server\freigabe\PID Plots"
 setlocal
 set "TOOL=%~dp0"

@@ -26,7 +26,10 @@
     <div class="group-body">
       <button class="rb" data-cmd="prev" title="Vorige Fundstelle (Umschalt+F3)"><span class="ico">◀</span>Fundstelle zurück</button>
       <button class="rb" data-cmd="next" title="Nächste Fundstelle (F3)"><span class="ico">▶</span>Fundstelle weiter</button>
+      <button class="rb" data-cmd="types" title="Welche Tag-Typen geprüft werden (Tabellen, Viewer und alle Ausgaben; nur für diesen Browser)"><span class="ico">☑</span><span id="typesText">Prüftypen: alle</span></button>
       <button class="rb toggle" data-cmd="dups" title="Nur Tags mit Anzahl &gt; 1 zeigen"><span class="ico">⧉</span>Nur doppelte Tags</button>
+      <button class="rb toggle" data-cmd="faults" title="Nur Projekt-Abweichungen und Multi-Tag-Einträge"><span class="ico">!</span>Nur Ab­weichungen</button>
+      <button class="rb" data-cmd="linkReview" title="PDF-Tags aller PDFs mit der Importliste vergleichen"><span class="ico">≣</span>Review Importliste</button>
       <button class="rb" data-cmd="reset" title="Alle Filter zurücksetzen"><span class="ico">⌫</span>Filter zurücksetzen</button>
       <button class="rb" data-cmd="saveAudit" title="Audit-Spalten speichern (Strg+S). Bearbeiten: Doppelklick in Review, Änderung, Neuer Wert, Bemerkung oder WPO der Tag-Tabelle"><span class="ico">⇪</span>Review speichern</button>
     </div>
@@ -51,6 +54,7 @@
   <div class="group">
     <div class="group-body">
       <button class="rb" data-cmd="help" title="Kurzanleitung"><span class="ico">?</span>Hilfe</button>
+      <button class="rb" data-cmd="handbook" title="Handbuch der Desktop-App"><span class="ico">▣</span>Handbuch</button>
     </div>
     <div class="group-title">Hilfe</div>
   </div>
@@ -59,6 +63,8 @@
 <div class="sheet-tabs" id="sheetTabs">
   <button class="sheet-tab active" data-sheet="pid">PID-Tags</button>
   <button class="sheet-tab" data-sheet="all">Alle Tags</button>
+  <button class="sheet-tab" data-sheet="link" id="linkTab" hidden>Review Importliste</button>
+  <span class="shared-info" id="sharedInfo"></span>
 </div>
 
 <main class="sheet-host">
@@ -75,7 +81,8 @@
             <div class="strip">
               <button class="tb" data-cmd="selectAll">Alle markieren</button>
               <button class="tb" data-cmd="bulk">Review markierte …</button>
-              <button class="tb" data-cmd="exportXlsx">Excel</button>
+              <button class="tb" data-cmd="exportXlsx">Export Excel</button>
+              <button class="tb" data-cmd="excelFiles" title="Dateiliste wie angezeigt als Excel">Wie angezeigt</button>
             </div>
           </div>
           <div class="table" id="tblFiles"></div>
@@ -91,6 +98,20 @@
               <button class="tb" data-cmd="saveAudit" title="Audit-Spalten speichern (Strg+S)">Review speichern</button>
               <button class="tb" data-cmd="review">Excel</button>
               <button class="tb" data-cmd="redline">Redline</button>
+              <button class="tb" data-cmd="excelTags" title="Tag-Tabelle wie angezeigt als Excel">Wie angezeigt</button>
+              <button class="tb" data-cmd="columns" title="Spalten ein-/ausblenden und ordnen">Spalten …</button>
+              <button class="tb" data-cmd="autofill" title="Review „OK“ (oder leer bei Projekt-Prüfung „OK“): OK, User, Datum, WPO ausfüllen">Autofill OK</button>
+              <button class="tb toggle" data-cmd="scanCols" title="Ersteller, Checked, Rev, Rev-Datum, Rev-Text aus dem Schriftfeld">PDF-Scan-Spalten</button>
+              <button class="tb toggle" data-cmd="showRemoved" title="Aus dem Review genommene Tags zeigen (Rechtsklick: wiederherstellen)">Genommene zeigen</button>
+            </div>
+          </div>
+          <div class="pane-head sub"><span class="pane-title">Importliste · Multi Tag</span>
+            <div class="strip">
+              <button class="tb toggle" data-cmd="linkCols" title="Spalten der Importliste in der Tag-Tabelle">Importspalten</button>
+              <select class="tb" id="joinMode" data-link title="Abgleich Tag-Tabelle ↔ Importliste"></select>
+              <button class="tb toggle" data-cmd="twoTag" data-link title="„?“ am Ende eines Listen-Tags zählt beim Abgleich nicht">2TAG</button>
+              <button class="tb" data-cmd="multitag" data-link title="Kopie der PDF mit rotem Eintrag an jedem doppelten Tag">Multi-Tag-PDF</button>
+              <button class="tb toggle" data-cmd="reviewTable" title="Redline- und Multi-Tag-PDF mit Seiten aller Reviewpunkte (Spalten wie hier)">Reviewtabelle</button>
             </div>
           </div>
           <div class="table" id="tblTags"></div>
@@ -110,9 +131,13 @@
             <button class="tb" data-cmd="next">▶ Fundstelle</button>
             <button class="tb" data-cmd="redline">Redline</button>
             <button class="tb" data-cmd="openPdf" title="Original-PDF in neuem Browser-Tab öffnen">Öffnen</button>
+            <button class="tb" data-cmd="single" id="singleBtn" hidden title="Zurück zur Einzelansicht">Einzelansicht</button>
+            <button class="tb toggle" data-cmd="notes" data-link title="Rote Multi-Tag-Einträge zeigen und verschieben (Rechtsklick: zurücksetzen)">Kommentare bearbeiten</button>
+            <button class="tb" data-cmd="viewPdf" title="PDF aus dem Viewer: wie angezeigt oder ganze PDF(s) mit Kommentaren">PDF erstellen …</button>
           </div>
         </div>
         <div class="viewer" id="viewer"></div>
+        <div class="multi" id="multi" hidden></div>
       </div>
     </div>
   </section>
@@ -125,6 +150,15 @@
     </div>
     <div class="pane full"><div class="table" id="tblAll"></div></div>
   </section>
+  <section class="sheet" id="sheet-link">
+    <div class="sheet-head">
+      <span class="sheet-title">Review Importliste</span>
+      <input class="sheet-filter" id="linkFilter" type="search" placeholder="Filter über das ganze Blatt …">
+      <button class="tb" data-cmd="excelLink">Excel</button>
+      <span class="sheet-note" id="linkNote"></span>
+    </div>
+    <div class="pane full"><div class="table" id="tblLink"></div></div>
+  </section>
 </main>
 
 <footer class="statusbar"><span id="status">Bereit.</span><span id="statusRight"></span></footer>
@@ -133,6 +167,7 @@
 <div class="drop-hint" id="dropHint">PDFs hier ablegen zum Hochladen</div>
 <div class="modal-back" id="modalBack"><div class="modal" id="modal"></div></div>
 
+<script src="features.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

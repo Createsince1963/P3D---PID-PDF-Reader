@@ -11,9 +11,10 @@ from pathlib import Path
 import pymupdf
 from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import (QGraphicsItem, QGraphicsLineItem, QGraphicsRectItem, QGraphicsScene,
+from PySide6.QtWidgets import (QGraphicsPixmapItem, QGraphicsItem, QGraphicsLineItem, QGraphicsRectItem, QGraphicsScene,
                                QGraphicsSimpleTextItem, QGraphicsView, QLabel, QMenu)
 
+from .. import i18n
 from ..core import multitag
 from ..core.render import page_pixmap
 from main_gui_kit.theme import LIGHT
@@ -23,7 +24,7 @@ from .design import BAND, BORDER, TEXT
 
 BASE_PIXELS = 4000          # laengste Kante des Uebersichtsbilds
 MAX_DETAIL_PIXELS = 12e6    # Obergrenze fuer den scharfen Ausschnitt
-MARK_CONTEXT = 0.02        # Umfeld beim Zoom auf einen Tag (Anteil der Seitenbreite)
+MARK_CONTEXT = 0.13        # Umfeld je Seite beim Zoom auf einen Tag (Anteil der Seitenbreite; 1.0.76 weiter weg)
 
 
 def _qimage(pix) -> QImage:
@@ -31,16 +32,44 @@ def _qimage(pix) -> QImage:
     return QImage(pix.samples, pix.width, pix.height, pix.stride, fmt).copy()
 
 
+class RedText(QGraphicsItem):
+    """Tag-Schrift rot: rote Flaeche im Modus „Aufhellen“ (Schwarz wird rot, Weiss bleibt weiss). Bewusst kein
+    ``QGraphicsRectItem``, damit „Aktuelle Ansicht“ daraus keine deckende Flaeche macht."""
+
+    def __init__(self, rect: QRectF):
+        super().__init__()
+        self._rect = rect
+
+    def boundingRect(self) -> QRectF:  # noqa: N802
+        return self._rect
+
+    def paint(self, painter, _option, _widget=None):
+        painter.save()
+        painter.setCompositionMode(QPainter.CompositionMode_Lighten)
+        painter.fillRect(self._rect, QColor(LIGHT.err))
+        painter.restore()
+
+
+class MultiplyRect(QGraphicsRectItem):
+    """Gelbe Hinterlegung wie ein Textmarker (wie in der PDF): die Schrift darunter bleibt schwarz bzw. wird rot."""
+
+    def paint(self, painter, option, widget=None):
+        painter.save()
+        painter.setCompositionMode(QPainter.CompositionMode_Multiply)
+        super().paint(painter, option, widget)
+        painter.restore()
+
+
 class NoteItem(QGraphicsRectItem):
-    """Verschiebbarer roter Eintrag (Multi Tag) mit Linie zum Tag; Koordinaten in Szene-Pixeln."""
+    """Verschiebbarer Eintrag (Multi Tag rot, EMSR-TAG blau) mit Linie zum Tag; Koordinaten in Szene-Pixeln."""
 
     def __init__(self, view: "PdfPreview", note):
         s = view._scale
         r = note.rect
         super().__init__(0, 0, (r[2] - r[0]) * s, (r[3] - r[1]) * s)
         self.view, self.note, self.scale_px = view, note, s
-        red = QColor(LIGHT.err)
-        pen = QPen(red, 1, Qt.DashLine)
+        red = QColor(note.color)                                   # Eintragsfarbe (rot bzw. blau)
+        pen = QPen(red, 1, Qt.SolidLine if note.emsr else Qt.DashLine)
         pen.setCosmetic(True)
         self.setPen(pen)
         fill = QColor("white")
@@ -100,6 +129,35 @@ class NoteItem(QGraphicsRectItem):
             self.view.note_reset.emit("")
 
 
+class StampItem(QGraphicsPixmapItem):
+    """Review-Stempel im Viewer: mit der Maus verschiebbar, die Lage gilt auch fuer die erzeugten PDFs."""
+
+    def __init__(self, view: "PdfPreview", key: str, image: QPixmap):
+        super().__init__(image)
+        self.view, self.key = view, key
+        self.setTransformationMode(Qt.SmoothTransformation)
+        self.setFlags(QGraphicsItem.ItemIsMovable)
+        self.setCursor(Qt.SizeAllCursor)
+        self.setToolTip("Review-Stempel: ziehen = verschieben · Rechtsklick = Position zurücksetzen")
+        self._start = self.pos()
+
+    def mousePressEvent(self, event) -> None:
+        self._start = self.pos()
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.LeftButton and self.pos() != self._start:
+            s = self.view._scale
+            self.view.note_moved.emit(self.key, round(self.pos().x() / s, 2), round(self.pos().y() / s, 2))
+
+    def contextMenuEvent(self, event) -> None:
+        menu = QMenu()
+        one = menu.addAction("Position zurücksetzen")
+        if menu.exec(event.screenPos()) is one:
+            self.view.note_reset.emit(self.key)
+
+
 class PdfPreview(QGraphicsView):
     page_changed = Signal(int, int)        # (Seite 0-basiert, Seitenzahl)
     note_moved = Signal(str, float, float) # Eintrag verschoben: Schluessel, x, y in PDF-Punkten
@@ -125,6 +183,8 @@ class PdfPreview(QGraphicsView):
         self._status_groups: tuple = ([], [])    # (korrekt, fehlerhaft) je Tag [(Seite, Rechteck)]
         self._status_items: list = []
         self._detail = None
+        self.mark_color: str | None = None       # Rahmenfarbe der Markierung (sonst Akzent)
+        self.mark_yellow = False                 # Markierung hellgelb hinterlegen (Multi-Tag)
         self._notes: list = []                   # Multi-Tag-Eintraege (Modus „Kommentare bearbeiten“)
         self._note_items: list = []
         self._info = QLabel(self.viewport())             # Hinweis oben links: "Fundstelle 2 / 4 ..."
@@ -155,7 +215,7 @@ class PdfPreview(QGraphicsView):
         try:
             self._doc = pymupdf.open(path)
         except Exception as exc:  # noqa: BLE001
-            self.scene().addText(f"Vorschau nicht möglich: {exc}")
+            self.scene().addText(i18n.tr(f"Vorschau nicht möglich: {exc}"))
             return
         self.set_page(0)
 
@@ -185,7 +245,7 @@ class PdfPreview(QGraphicsView):
             self._scale = BASE_PIXELS / max(page.rect.width, page.rect.height)
             pix = page_pixmap(page, pymupdf.Matrix(self._scale, self._scale), mono=self._mono)
         except Exception as exc:  # noqa: BLE001
-            self.scene().addText(f"Seite {number + 1} nicht darstellbar: {exc}")
+            self.scene().addText(i18n.tr(f"Seite {number + 1} nicht darstellbar: {exc}"))
             return
         self._base = self.scene().addPixmap(QPixmap.fromImage(_qimage(pix)))
         self._base.setZValue(0)
@@ -298,7 +358,6 @@ class PdfPreview(QGraphicsView):
         if self._doc is None:
             return
         fill = QColor(DEFAULT_DIRTY)
-        fill.setAlpha(170)
         pen = QPen(fill.darker(160), 1)
         pen.setCosmetic(True)
         for hits in getattr(self, "_dup_groups", []):
@@ -306,10 +365,22 @@ class PdfPreview(QGraphicsView):
             if len(on_page) < 2:                        # doppelt nur, wenn mehrfach auf derselben Seite
                 continue
             for rect in on_page:
-                item = self.scene().addRect(self._scene_rect(rect), pen, fill)
+                item = MultiplyRect(self._scene_rect(rect))
+                item.setPen(pen)
+                item.setBrush(fill)
+                self.scene().addItem(item)
                 item.setZValue(1.5)
                 item.setToolTip("doppelter Tag")
                 self._dup_items.append(item)
+                self._dup_items.append(self._red_text(rect))
+
+    def _red_text(self, rect: tuple) -> RedText:
+        """``rect`` = Textrechteck in PDF-Punkten."""
+        s = self._scale
+        item = RedText(QRectF(rect[0] * s, rect[1] * s, (rect[2] - rect[0]) * s, (rect[3] - rect[1]) * s))
+        item.setZValue(2.35)
+        self.scene().addItem(item)
+        return item
 
     def show_status(self, ok_groups: list[list[tuple]], faulty_groups: list[list[tuple]]) -> None:
         """Alle Fundstellen umranden: korrekt gruen, fehlerhaft (Review "Korrektur erforderlich") rot (je Tag [(Seite, Rechteck)]).
@@ -337,15 +408,24 @@ class PdfPreview(QGraphicsView):
                     item.setZValue(1.7)
                     item.setToolTip(tip)
                     self._status_items.append(item)
+                    if color == LIGHT.err:                     # Fehler: auch die Tag-Schrift rot
+                        self._status_items.append(self._red_text(rect))
 
     @property
     def path(self) -> Path | None:
         return self._path
 
     def show_notes(self, notes: list) -> None:
-        """Verschiebbare Multi-Tag-Eintraege zeigen (leer = keine)."""
+        """Verschiebbare Eintraege (Multi Tag, EMSR-TAG) zeigen (leer = keine)."""
         self._notes = list(notes)
         self._draw_notes()
+
+    @staticmethod
+    def _yellow() -> QColor:
+        """Hellgelb fuer doppelte Tags, durchscheinend (Schrift der Zeichnung bleibt lesbar)."""
+        fill = QColor(DEFAULT_DIRTY)
+        fill.setAlpha(110)
+        return fill
 
     def _draw_notes(self) -> None:
         for item in self._note_items:
@@ -354,19 +434,49 @@ class PdfPreview(QGraphicsView):
         self._note_items = []
         if self._doc is None:
             return
-        pen = QPen(QColor(LIGHT.err), 2)
-        pen.setCosmetic(True)
         for note in self._notes:
             if note.page != self._page:
                 continue
             s = self._scale
-            frame = self.scene().addRect(QRectF(note.box[0] * s, note.box[1] * s, (note.box[2] - note.box[0]) * s,
-                                                (note.box[3] - note.box[1]) * s), pen)
-            frame.setZValue(2.3)
+            if not note.emsr:                    # EMSR-TAG: der gruene bzw. rote Statusrahmen bleibt
+                pen = QPen(QColor(note.color), 2)
+                pen.setCosmetic(True)
+                frame = MultiplyRect(QRectF(note.box[0] * s, note.box[1] * s, (note.box[2] - note.box[0]) * s,
+                                            (note.box[3] - note.box[1]) * s))
+                frame.setPen(pen)
+                frame.setBrush(QColor(DEFAULT_DIRTY))
+                self.scene().addItem(frame)
+                frame.setZValue(2.3)
+                self._note_items.append(frame)
+                pad = multitag.PAD
+                self._note_items.append(self._red_text((note.box[0] + pad, note.box[1] + pad,
+                                                        note.box[2] - pad, note.box[3] - pad)))
+            if note.emsr and note.alert:                       # rot: doppelt, „?“ bzw. nicht in der Liste
+                pad = multitag.PAD
+                self._note_items.append(self._red_text((note.box[0] + pad, note.box[1] + pad,
+                                                        note.box[2] - pad, note.box[3] - pad)))
             item = NoteItem(self, note)
             self.scene().addItem(item.line)
             self.scene().addItem(item)
-            self._note_items += [frame, item.line, item]
+            self._note_items += [item.line, item]
+
+    def show_stamp(self, stamp: tuple | None, key: str = "STAMP|0", scale: float = 3.0) -> None:
+        """Review-Stempel wie in der PDF zeigen: ``(Rechteck in PDF-Punkten, PNG)`` oder ``None``."""
+        item = getattr(self, "_stamp_item", None)
+        if item is not None and item.scene() is self.scene():
+            self.scene().removeItem(item)
+        self._stamp_item = None
+        if stamp is None or self._doc is None:
+            return
+        rect, png = stamp
+        image = QPixmap()
+        image.loadFromData(png)
+        item = StampItem(self, key, image)
+        self.scene().addItem(item)
+        item.setScale(self._scale / scale)
+        item.setPos(rect[0] * self._scale, rect[1] * self._scale)
+        item.setZValue(2.2)
+        self._stamp_item = item
 
     def clear_marks(self) -> None:
         for item in self._marks:
@@ -375,7 +485,8 @@ class PdfPreview(QGraphicsView):
         self._marks = []
         self.set_info("")
 
-    def mark(self, hits: list[tuple], focus: int | None = 0, label: str = "", overview_page: int | None = None) -> None:
+    def mark(self, hits: list[tuple], focus: int | None = 0, label: str = "", overview_page: int | None = None,
+             context: float = MARK_CONTEXT) -> None:
         """Fundstellen eines Tags umrahmen. ``hits`` = [(Seite, Rechteck)] in Navigationsreihenfolge.
 
         ``focus`` = Index der Fundstelle, auf die gezoomt wird (wechselt bei Bedarf die Seite); ``None`` = Uebersicht der
@@ -387,7 +498,7 @@ class PdfPreview(QGraphicsView):
         page = hits[focus][0] if focus is not None else (hits[0][0] if overview_page is None else overview_page)
         self.set_page(page, fit=False)
         self.clear_marks()
-        color = QColor(accent())
+        color = QColor(self.mark_color or accent())
         many = len(hits) > 1
         multi_page = len({p for p, _r in hits}) > 1
         for number, (p, rect) in enumerate(hits, start=1):
@@ -399,6 +510,8 @@ class PdfPreview(QGraphicsView):
             if many and not focused:
                 pen.setStyle(Qt.DashLine)
             box = self.scene().addRect(self._scene_rect(rect), pen)
+            if self.mark_yellow:
+                box.setBrush(self._yellow())
             box.setZValue(2)
             self._marks.append(box)
             if many:
@@ -412,7 +525,7 @@ class PdfPreview(QGraphicsView):
                 (f", {len(hits)} insgesamt" if multi_page else "") + where + more if many else label + where
         else:
             area = self._scene_rect(hits[focus][1])
-            pad = self.sceneRect().width() * MARK_CONTEXT
+            pad = self.sceneRect().width() * context
             self.fitInView(area.adjusted(-pad, -pad * 0.7, pad, pad * 0.7), Qt.KeepAspectRatio)
             self.centerOn(area.center())
             self._schedule()

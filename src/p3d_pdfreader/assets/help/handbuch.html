@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>P3D PDF Reader – Handbuch</title>
+<title>P3D PDF Reader – Manual / Handbuch</title>
 <style>
 /* Farben nur aus gui/design.py, appearance.py (Tabellenkopf) und main_gui_kit/theme.py (Akzent) */
 :root{--head:#1F4E79;--headline:#2F6AA3;--accent:#2F80ED;--txt:#1B2B4A;--muted:#44546A;--subtle:#6B7C93;
@@ -13,7 +13,10 @@ body{margin:0;font:14px/1.5 "Segoe UI",Arial,sans-serif;color:var(--txt);backgro
 header{background:var(--head);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 header h1{font-size:18px;margin:0;font-weight:600}
 header .ver{opacity:.8;font-size:12px}
-header input{margin-left:auto;min-width:220px;flex:0 1 320px;padding:6px 10px;border:1px solid var(--headline);border-radius:3px;font:inherit}
+.lang{margin-left:auto;display:flex;border:1px solid var(--headline);border-radius:3px;overflow:hidden}
+.lang button{border:0;background:transparent;color:#fff;font:600 12px "Segoe UI",Arial,sans-serif;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--card);color:var(--head)}
+header input{min-width:220px;flex:0 1 320px;padding:6px 10px;border:1px solid var(--headline);border-radius:3px;font:inherit}
 .wrap{display:flex;max-width:1400px;margin:0 auto}
 nav{width:230px;flex:none;padding:16px 8px 16px 16px;position:sticky;top:56px;align-self:flex-start;max-height:calc(100vh - 56px);overflow:auto}
 nav a{display:block;padding:4px 8px;color:var(--muted);text-decoration:none;border-left:3px solid transparent;font-size:13px}
@@ -116,12 +119,392 @@ ol.pins li b{display:block}
 </head>
 <body>
 <header>
-  <h1>P3D PDF Reader – Handbuch</h1><span class="ver">Stand Version 1.0.59</span>
-  <input id="q" type="search" placeholder="Im Handbuch suchen … (z. B. Redline, F3, Filter)" aria-label="Suchen">
+  <h1 id="h1"></h1><span class="ver" id="ver"></span>
+  <div class="lang" role="group" aria-label="Language / Sprache">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="de" aria-pressed="false">DE</button>
+  </div>
+  <input id="q" type="search">
 </header>
 <div class="wrap">
 <nav id="toc"></nav>
-<main>
+<main id="main"></main>
+</div>
+<noscript><p style="padding:20px">This manual needs JavaScript. / Dieses Handbuch benötigt JavaScript.</p></noscript>
+<template id="t-en">
+<p class="empty" id="empty">No section contains this search term.</p>
+
+<section id="start" data-title="Quick start">
+<h2>Quick start</h2>
+<p>P3D PDF Reader reads PDF plots of P&amp;IDs from AutoCAD Plant 3D, lists all P&amp;ID tags per PDF, finds duplicate tags and creates Redline PDFs and review Excel files. The original PDFs are <b>only read</b>.</p>
+<p class="note">Clicking a step jumps to its button in the ribbon. The whole procedure with screenshots is in the chapter <a href="#workflow">Workflow step by step</a>.</p>
+<div class="steps">
+  <div class="step" data-go="scan"><b>1 · Import</b><img src="img/scan.png" alt="">Scan the source folders (<kbd>F5</kbd>) or open a folder or files.</div>
+  <div class="step" data-go="sheet_tags"><b>2 · View</b><img src="img/sheet_tags.png" alt="">Sheet “P&amp;ID tags” or “All tags”, viewer on a 2nd monitor.</div>
+  <div class="step" data-go="next"><b>3 · Check</b><img src="img/next.png" alt="">Select a tag, step through occurrences with <kbd>F3</kbd>, “Duplicates only”.</div>
+  <div class="step" data-go="redline"><b>4 · Review / Redline</b><img src="img/redline.png" alt="">Redline PDF and review Excel for the selected PDF or in bulk.</div>
+  <div class="step" data-go="xlsx"><b>5 · Export</b><img src="img/xlsx.png" alt="">All files and tags as Excel or CSV.</div>
+</div>
+<h3>Language and wizard</h3>
+<ul>
+  <li>The application starts in <b>English</b>; under <b>Help › Language</b> you can choose Deutsch, English or Français. The choice is remembered. Cell values are translated on screen only: column filters and output files use the German values (e.g. “Korrektur erforderlich” for “Correction required”).</li>
+  <li>The language of this manual is switched at the top right (<b>EN / DE</b>), independently of the application.</li>
+  <li>The <b>wizard</b> (group “Project”) guides you through the procedure step by step and shows the state and a picture per step (wizard texts and pictures are German); “Ganzes Bild einpassen” fits the whole picture.</li>
+</ul>
+<div class="wfref" data-wf="overview"></div>
+</section>
+
+<section id="workflow" data-title="Workflow step by step">
+<h2>Workflow step by step</h2>
+<p>The whole procedure with screenshots. Each number in a picture belongs to the explanation with the same number below – <b>click a number or an explanation</b> to mark the control. <b>Click the picture</b> to enlarge it (click again to shrink).</p>
+<div class="wfnav" id="wfnav"></div>
+<div id="wfsteps"><p class="note">Pictures missing – run <code>tools\make_help_workflow.py --en</code>.</p></div>
+</section>
+
+<section id="flow" data-title="Process &amp; components">
+<h2>Process &amp; components</h2>
+<p>How the parts of the program work together: the core processes the inputs in five steps, the user interfaces control the core and show its results. <b>Click a component</b> to see below what it does.</p>
+<svg class="wf" id="wf" viewBox="0 0 995 550" role="img" aria-label="Flow chart of the components">
+  <defs><marker id="wfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <rect class="lane" x="10" y="10" width="975" height="90" rx="4"/>
+  <rect class="lane" x="10" y="120" width="975" height="180" rx="4"/>
+  <rect class="lane" x="10" y="320" width="975" height="95" rx="4"/>
+  <rect class="lane" x="10" y="445" width="975" height="98" rx="4"/>
+  <text class="lt" x="22" y="52">Inputs</text><text class="ls" x="22" y="68">read only</text>
+  <text class="lt" x="22" y="200">Core</text><text class="ls" x="22" y="216">no interface,</text><text class="ls" x="22" y="230">same for all</text>
+  <text class="lt" x="22" y="362">Interfaces</text><text class="ls" x="22" y="378">control the core</text>
+  <text class="lt" x="22" y="490">Results</text><text class="ls" x="22" y="506">new files</text>
+  <!-- Eingaben -> Kern -->
+  <path class="ln" marker-end="url(#wfa)" d="M200,85 V145"/>
+  <path class="ln" marker-end="url(#wfa)" d="M470,85 V112 H255 V145"/>
+  <path class="ln" marker-end="url(#wfa)" d="M780,85 V112 H555 V145"/>
+  <!-- Kern: Schritte 1-5 -->
+  <path class="ln" marker-end="url(#wfa)" d="M283,185 H306"/>
+  <path class="ln" marker-end="url(#wfa)" d="M456,185 H479"/>
+  <path class="ln" marker-end="url(#wfa)" d="M629,185 H652"/>
+  <path class="ln" marker-end="url(#wfa)" d="M802,185 H825"/>
+  <path class="ln dash" marker-start="url(#wfa)" marker-end="url(#wfa)" d="M728,227 V243"/>
+  <!-- Oberflaechen <-> Kern -->
+  <path class="ln" marker-start="url(#wfa)" marker-end="url(#wfa)" d="M260,333 V303"/>
+  <path class="ln" marker-start="url(#wfa)" marker-end="url(#wfa)" d="M555,333 V303"/>
+  <path class="ln" marker-start="url(#wfa)" marker-end="url(#wfa)" d="M850,333 V303"/>
+  <!-- Oberflaechen -> Ergebnisse -->
+  <path class="ln" d="M260,405 V435 M555,405 V435 M232,435 H662"/>
+  <path class="ln" marker-end="url(#wfa)" d="M232,435 V460"/>
+  <path class="ln" marker-end="url(#wfa)" d="M447,435 V460"/>
+  <path class="ln" marker-end="url(#wfa)" d="M662,435 V460"/>
+  <path class="ln" marker-end="url(#wfa)" d="M877,405 V460"/>
+  <g id="wfboxes"></g>
+</svg>
+<div class="detail" id="wfdet"><div class="note">Click a component in the diagram …</div></div>
+<h3>In short</h3>
+<ul>
+  <li>The <b>core</b> works without a user interface. Desktop app, web server and offline report use it unchanged, so all deliver the same results.</li>
+  <li><b>Steps 1–5</b> match the ribbon groups (Import, View, Check, Review / Redline, Export).</li>
+  <li>Original PDFs and the project database of P3D Tag Compliance are <b>only read</b>; all results are new files.</li>
+</ul>
+</section>
+
+<section id="ribbon" data-title="Ribbon">
+<h2>Ribbon</h2>
+<p>Each group has a dark blue heading. <b>Click a button</b> to see below what it does. Settings (paths, tag patterns) are in the group “Project”. While project mode is on, its icon is green. <b>Click a heading</b> to fold the group: its heading then moves into a stack at the right of the visible groups (4 on top of each other, left aligned, then a new column). Click the stacked heading to unfold the group. The state is kept for the next start; at start the folded headings are in one row. Default: only “Project” is unfolded.</p>
+<div class="ribbon" id="rib"></div>
+<div class="detail" id="det"><div class="note">Click a button in the ribbon …</div></div>
+<h3>Toolbars above the areas</h3>
+<ul>
+  <li><b>Files:</b> Select all, Review selected …, Excel, Active: all / none, <b>filter field</b> of the file list, on the right <b>Collapse / Expand</b> (fold the file list away; the tag table gets the space, remembered)</li>
+  <li><b>Tags:</b> Take over from PDF scan (appends the title block columns Author, Checked, Rev, Rev date, Rev text), Autofill OK (switch, on by default and remembered: when a PDF is loaded, empty reviews with project check “OK” are filled in – review, user, date without time, WPO = checked; existing reviews are kept, saving happens only with “Save”; switching off and on again fills all OK values anew), Edit, Save, Duplicates only, Deviations only, Reset filters, <b>Import columns</b> (show/hide list columns), <b>Import list</b> (remove link, re-import, edit, remove), <b>Matching</b> (direction of the comparison with the import list, see chapter “Data link”), ◀ ▶ Occurrence, Excel, <b>Preview</b>, Redline</li>
+  <li><b>Multi Tag</b> (second row): 2TAG, Multi tag PDF, Review table; above the viewer: Edit comments</li>
+  <li><b>PDF viewer:</b> Fit, zoom ±, Rotate, page ◀ ▶, ◀ ▶ Occurrence, Redline, Open (default program), 2nd monitor</li>
+</ul>
+</section>
+
+<section id="sheet" data-title="Sheet “P&amp;ID tags”">
+<h2>Sheet “P&amp;ID tags”</h2>
+<ol>
+  <li><b>Files</b> – one row per PDF: Drawing no., Created (PDF), Author, Checked, Rev, Rev date, Rev text, Plot user, Tag count, Error. Select several PDFs with <kbd>Ctrl</kbd> or <kbd>Shift</kbd> click (e.g. for the review).</li>
+  <li><b>Tags of the selected PDF</b> – Type, Tag, Count, Pages, <b>Comment</b> (automatic note: duplicate, multi tag, not in import list, “?” in list value) and review columns (in project mode project check and project note, with data link 2 the columns of the import list). Rows with count &gt; 1 (duplicate tags) are <mark>yellow</mark>.</li>
+  <li><b>PDF viewer</b> – occurrences of duplicate tags are highlighted yellow.</li>
+</ol>
+<p>The sheet header (title, project, source, number of PDFs, tags, errors, check types) is in one line. Filter and row count of the tag table are below the file list, after “Reset Layout”.</p>
+<h3>Selecting PDFs for checking</h3>
+<ul>
+  <li>Column <b>“Active”</b> (check mark per PDF), buttons “Active: all / none” for the rows shown.</li>
+  <li><b>PDF name filter:</b> filter icon in the header of column “PDF”; one list per name part. Click opens it, double-click deletes the filter.</li>
+  <li>Checked and written out is what is ticked and shown by the name filter.</li>
+</ul>
+<h3>Choosing another PDF</h3>
+<ul>
+  <li>A PDF is loaded by <b>double-click</b> or with the arrow keys; a single click only selects. The loaded PDF is bold.</li>
+  <li>With unsaved review entries the tool asks: <b>Save</b>, <b>Discard</b> (reload the saved state) or <b>Cancel</b> (stay with the current PDF).</li>
+  <li>The filters of the tag table (sheet filter, column filters, “Duplicates only”, “Deviations only”) are reset – every PDF starts with all tags.</li>
+  <li>At program start no filters are active in file list and tag table.</li>
+</ul>
+<h3>Occurrences</h3>
+<ul>
+  <li><b>One occurrence:</b> click or arrow keys mark the tag and zoom to it.</li>
+  <li><b>Several occurrences:</b> the first click shows the whole page with numbered frames; each further click (or <kbd>F3</kbd>) jumps to the next, after the last one the overview returns. The top left shows e.g. “151ISO01: occurrence 2 / 6”.</li>
+</ul>
+<h3>Viewer</h3>
+<p>The mouse wheel zooms, dragging moves, double-click shows the whole page. Plots with page rotation appear the right way up automatically; “Rotate” turns further in 90° steps. <b>2nd monitor</b> puts the viewer into its own window; “Bring viewer back” returns it.</p>
+<p>The sheet <b>“All tags”</b> shows the tags of all PDFs in one table.</p>
+<h3>How to proceed</h3>
+<div class="wfref" data-wf="read"></div>
+<div class="wfref" data-wf="check"></div>
+</section>
+
+<section id="tables" data-title="Tables &amp; right-click">
+<h2>Tables &amp; right-click</h2>
+<p>All tables follow the P3D XCHANGE standard: filter per column (double-click = value selection), filter over the whole sheet, sorting, zoom and remembered views (<i>Save / Load / Reset Layout</i>). This also applies to the data table in the tile editor.</p>
+<p><b>What is remembered:</b> column order, widths, hidden columns, sorting and zoom of every table. File list and tag table deliberately do not remember filters – they always start unfiltered. “2 View › Table profile” saves the view of <b>all</b> tables at once as a file.</p>
+<h3>Right-click – try it</h3>
+<p class="note">Right-click (or long press) a cell of the sample table to open the menu as in the application; clicking an entry explains it.</p>
+<div class="demo" id="demo">
+<table class="t">
+  <thead><tr><th>Type</th><th>Tag</th><th>Count</th><th>Review</th></tr></thead>
+  <tbody>
+    <tr><td>Equipment</td><td>111PMP01</td><td>1</td><td>OK</td></tr>
+    <tr><td>Instrument</td><td>TIT-130</td><td>2</td><td>Open</td></tr>
+    <tr><td>Valve</td><td>VH340</td><td>1</td><td></td></tr>
+  </tbody>
+</table>
+<div class="cmenu" id="cm"></div>
+</div>
+<div class="explain" id="cmx">…</div>
+<h3>Right-click places at a glance</h3>
+<table class="t">
+  <thead><tr><th>Where</th><th>Functions</th></tr></thead>
+  <tbody>
+    <tr><td>Cell</td><td>Copy (<kbd>Ctrl</kbd>+<kbd>C</kbd>), copy row, copy row with headers, show only “value” in “column”, reset the column filter, reset all filters, Columns …, To Excel …</td></tr>
+    <tr><td>Column header</td><td>Hide column, show all columns, move column to start/end, move several marked columns (<kbd>Ctrl</kbd>+click), alignment, reset view, create / remove sub tabs from this column, <b>set / remove as data link field</b> (header dark green)</td></tr>
+    <tr><td><img src="img/excel.png" alt="" style="width:16px;vertical-align:middle"> Excel icon (table corner)</td><td>Click: save the table as shown as Excel (visible and added columns, without hidden ones; filters, sorting, colours, column widths) or CSV · Right-click: view or save the preview, <b>Columns …</b> (order, show/hide, “Default” = as imported)</td></tr>
+    <tr><td>Sub tab bar</td><td>Sub tabs off (back to the complete table)</td></tr>
+  </tbody>
+</table>
+<div class="wfref" data-wf="tables"></div>
+<div class="wfref" data-wf="preview"></div>
+</section>
+
+<section id="datalink" data-title="Data link (Excel list)">
+<h2>Data link (Excel list)</h2>
+<p>An Excel list – e.g. the <b>master list</b> from P3D InstrumentationList – is imported and linked to the tables via two key columns. The Excel file is only read.</p>
+<ol>
+  <li><b>1 Import › Import list › Import Excel list …</b>: choose file and sheet (sheet “Gesamtliste” is suggested). Header row = first row with at least two entries.</li>
+  <li><b>Tile editor in full window</b> (as in P3D Tag Compliance; a loading screen shows the progress). Here the list is shaped into a suitable import list – three areas:
+    <ul>
+      <li><b>1 Tile editor</b> (top): ribbon <i>Home</i> (undo/redo, hide/show, <b>export yes/no</b>, group tiles, reset/duplicate column, add columns, save as Excel), <i>Transform</i> (spaces, clean, UPPER/lower, replace, add text, extract, split, fill) and <i>Add column</i> (if … then …, check list, from list, yes/no and index column). Each column is a tile: drag = move, double-click = rename. Tiles in the area <b>Not exported</b> are not handed to the tool.</li>
+      <li><b>2 Side panel</b> (right): active tile, group and history of all steps; can be collapsed or detached as its own window.</li>
+      <li><b>3 Data table</b> (bottom): the list as it will be handed over – with the standard table functions. Cells of the original columns are edited by double-click. Clicking a column header selects the tile; order and hiding are set by the tiles.</li>
+    </ul></li>
+  <li>Set <b>data link 1</b> (to table 1 – files, e.g. “P&amp;ID No.”) and <b>data link 2</b> (to table 2 – tags, e.g. “Tag”) by right-clicking the table header or with the selection field; the column header turns dark green. <b>Apply and link</b> saves original list, adjustment and result (<code>config\data_link.json</code>); all steps are there again next time.</li>
+  <li><b>Save / load adjustment …</b> stores all steps as a file and applies them to a new version of the list. <b>Other Excel list …</b> applies the current adjustment to the new list at once. <b>Save as Excel …</b> writes the adjusted list (exported columns only), which can be imported again.</li>
+  <li>In the tool set the <b>data link field</b> of each table: right-click the column header (e.g. “Drawing no.” or “Tag”) › <i>set as data link field</i>. The header turns <b>dark green</b>. Remove it the same way.</li>
+</ol>
+<ul>
+  <li>The <b>file list</b> shows no list columns; its data link field decides which list rows belong to a drawing.</li>
+  <li><b>Tags</b> gets “Data link hit” and all handed-over list columns (identical names with “ (Liste)”). 0 hits = tag missing in the list; the list columns then show <b>“n.a.”</b>.</li>
+  <li><b>Matching:</b> case and spaces are ignored; for tags the hyphen between code and number does not count either (“FV-501” = “FV501”); without an exact hit the ending after a hyphen counts – “301-30-149-<b>TI-300</b>” matches tag “TI-300”. For drawings “.pdf” and a copy suffix such as “ (2)” do not count – the data link field may also be “PDF” (file name). With both data links active only list rows of the <b>same drawing</b> count for a tag. Several hits: different values are joined with “ | ”.</li>
+  <li><b>A tag has no hit although it is in the list?</b> First check “Data link hit” of the PDF in the file list: if it is 0, the drawing does not match the list column (check data link field or data link 1).</li>
+</ul>
+<h3>Matching direction of the tag table</h3>
+<p>Tag table toolbar › <b>Matching</b> (remembered):</p>
+<ul>
+  <li><b>PDF tags → import list</b> (default): all tags of the PDF with the matching list values.</li>
+  <li><b>Import list → PDF tags:</b> all list rows of this drawing; matched ones with their PDF tag. Shows what is in the list but missing in the drawing.</li>
+  <li><b>Tags of both lists:</b> all PDF tags, followed by the list rows without a PDF tag.</li>
+</ul>
+<p>Missing values are shown as <b>“n.a.”</b>. Rows without a PDF tag cannot be edited (no review entry).</p>
+<h3>Import columns and menu “Import list”</h3>
+<ul>
+  <li><b>Import columns</b> (tag table toolbar): show or hide the list columns. The view with and the view without import columns each have their <b>own remembered layout</b>.</li>
+  <li><b>Import list</b> (menu): <i>remove link</i>, <i>re-import list …</i>, <i>edit import table …</i>, <i>remove import table …</i>, <i>show data links</i>.</li>
+</ul>
+<h3>Review import list</h3>
+<p>“3 Check › Review Import list” opens its own sheet with a <b>check result</b> per row over all PDFs: <b>OK</b> (tag in PDF and list), <b>Not in list</b>, <b>Missing in PDF</b> (list row for a scanned drawing) and <b>Drawing not scanned</b>. On the right are the exported list columns, “Import rows” names the row numbers. Counts per result are in the sheet header, Excel via the icon in the table corner.</p>
+<h3>How to proceed</h3>
+<div class="wfref" data-wf="import"></div>
+<div class="wfref" data-wf="link"></div>
+<div class="wfref" data-wf="listcheck"></div>
+</section>
+
+<section id="types" data-title="Check types (pre-filter)">
+<h2>Check types (pre-filter)</h2>
+<p>Decide <b>which tag types are checked</b> – for example only Equipment or only Instrument.</p>
+<ol>
+  <li>Read the PDFs.</li>
+  <li>Open ribbon <b>3 Check › Check types</b>.</li>
+  <li>Set the check marks, or <b>double-click a row</b> = only this type. “All” / “None” set all marks.</li>
+  <li><b>OK</b>: the header line names the checked types and the button shows that it is filtered.</li>
+  <li>To remove the filter: Check types › <b>All</b> › OK.</li>
+</ol>
+<ul>
+  <li>Applies to tag table, All tags, Review import list, viewer frames, Redline, multi tag PDF, review Excel, bulk, export and offline report. Remembered.</li>
+  <li>List rows of deselected types do not count as “missing in PDF”.</li>
+  <li><b>Item numbers</b> are assigned over the filtered tags: only compare Redline and review Excel made with the same filter.</li>
+  <li>The file list still shows all found tags under “Tag count”; the web version always checks all types.</li>
+</ul>
+<div class="wfref" data-wf="types"></div>
+</section>
+
+<section id="twotag" data-title="Duplicate tags: 2TAG">
+<h2>Tags created twice: 2TAG</h2>
+<p>For tags created twice, Plant 3D appends a <b>“?”</b> in the database. The PDF shows <code>PI-100</code>, the list <code>PI-100?</code> – without 2TAG the link is missing.</p>
+<ol>
+  <li>Import the list and set the data link fields (chapter “Data link”).</li>
+  <li>Toolbar “Multi Tag” above the tag table: switch <b>2TAG</b> on (remembered).</li>
+  <li>Affected <b>tag cells are light yellow</b>. Tooltip: “Multi tag entry in project” and the other P&amp;ID.</li>
+  <li>In project mode the note appears in “Project note”, and the rows count under “Deviations only”.</li>
+  <li>Check in Plant 3D whether the tag really is meant to exist twice (often caused by copy and paste).</li>
+</ol>
+<ul>
+  <li><b>Multi review viewer:</b> double-click a light yellow tag cell (red text) to see the current PDF on the left and the other drawings on the right, all zoomed to the red-framed tag, each with its P&amp;ID number as a tab; with a second screen it opens there. The other PDFs must have been read. Per panel: <b>▁</b> collapses (stays as a tab with the PDF name at the top), <b>✕</b> closes. <b>Edit comments</b> at the top: drag the red entries to free areas in each PDF; the positions apply to the multi tag PDF. The tab of the review PDF is green; <b>⛶</b> shows one panel only. If you select a tag without a multi entry in the table, the window closes and the normal viewer shows it.</li>
+  <li><b>Create PDF</b> (main viewer and multi review window): <i>as shown</i> (sections, frames, entries, arrangement) or <i>whole PDF(s) with comments</i>.</li>
+  <li>Only tags with a number: <code>…-CKV?</code> or <code>…-PT-?</code> (number missing) stay unchanged.</li>
+</ul>
+<div class="wfref" data-wf="twotag"></div>
+</section>
+
+<section id="multitag" data-title="Multi tag PDF &amp; comments">
+<h2>Multi tag PDF and moving comments</h2>
+<p>A <b>copy of the PDF with a red entry at every duplicate tag</b>: complete tag and P&amp;ID number from the list, including other P&amp;IDs.</p>
+<ol>
+  <li>Import the list, set the data link fields, choose the PDF.</li>
+  <li>Optionally <b>Edit comments</b> in the viewer: move the entries with the mouse (right-click: reset position).</li>
+  <li>Optionally switch on <b>Review table</b> (pages with all review points, columns as in the tag table) and <b>Monochrome</b> (drawing in black and white).</li>
+  <li>Click <b>Multi tag PDF</b>, choose the selected PDF only or all PDFs, give the target location.</li>
+  <li>For many PDFs also via <b>Review selection/bulk</b> › “Multi tag PDF per PDF”.</li>
+</ol>
+<ul>
+  <li>Marked are tags with a “?” entry in the list and tags occurring more than once in the PDF; drawing references are not.</li>
+  <li>At most 6 database rows are visible, all of them are in the PDF comment. Entries are placed on free areas where possible; distant and moved ones get a red line to the tag.</li>
+  <li>The original PDF stays unchanged.</li>
+</ul>
+<h3>EMSR tag into the PDF</h3>
+<ul>
+  <li>Right-click a column header of the tag table › <b>write “…” into the PDF (EMSR-TAG)</b>. Marked columns show “PDF”.</li>
+  <li>Every tag with a hit in the import list gets a blue entry (box, line, text field) – in the viewer under “Edit comments” and in the Redline PDF. The selected values are stacked line by line; several import rows per tag are separated by an empty line.</li>
+  <li><b>Red tag lettering</b> marks every error: “Correction required”, project finding, “?” in a list value, not in the import list, duplicate or multi tag.</li>
+</ul>
+<div class="wfref" data-wf="multitag"></div>
+</section>
+
+<section id="review" data-title="Review / Redline">
+<h2>Review / Redline</h2>
+<h3>Redline PDF</h3>
+<ul>
+  <li>A copy of the PDF; the original stays unchanged. Frame and <b>item no.</b> at every occurrence, colours as in the viewer: green correct, red faulty (review “Correction required” or project deviation), duplicate tags highlighted yellow. Tags with review <b>“No Tag”</b> (not a tag, e.g. false detection) are marked neither in the Redline PDF nor in the viewer; they stay in table and review Excel, and the item numbers of the others do not change.</li>
+  <li>The faulty tag lettering itself is rewritten in red inside the page content, so other PDF programs show it too without covering it.</li>
+  <li>With <b>Settings › Review layer in PDF</b> (group Project, on by default) all review comments are on the PDF layer “Review_DD.MM.YYYY” and can be shown or hidden in the PDF program under “Layers”.</li>
+  <li>Every occurrence carries a PDF comment (item, type, tag, occurrence n / m) – visible in Acrobat, Bluebeam, PDF-XChange.</li>
+  <li>The table filter applies: with “Duplicates only” the Redline contains only the duplicate tags.</li>
+  <li><b>Review table</b> (toolbar “Multi Tag”): appends pages with all review points, with the columns as set in the tag table.</li>
+  <li><b>Monochrome</b> in the viewer: the drawing in the written PDF is black and white too; frames and comments stay coloured (raster images stay coloured).</li>
+</ul>
+<h3>Review stamp</h3>
+<ul>
+  <li>Redline, multi tag and comment PDFs carry the stamp “Automatischer Review” (area, drawing, import list, user, date, legend, signature field) and “NUR ZUM REVIEW” (PDF contents are German).</li>
+  <li>It can be moved with the mouse in the viewer (right-click: reset) and switched off in Settings.</li>
+</ul>
+<h3>Review Excel</h3>
+<p>Sheet “Review” with one row per occurrence: item no. (as in the Redline; in bulk <code>&lt;PDF no&gt;.&lt;item&gt;</code>), PDF, drawing no., rev, type, tag, page, occurrence, count on page, duplicate, in project mode project check and note, review comment, then the review columns of the tag table: <b>Review</b> and <b>Change</b> (drop-down lists), new value, remark, WPO, date, user. No X/Y coordinates. Plus the sheets “Dateien” and “Info”.</p>
+<h3>Review selection/bulk</h3>
+<p>Selected or all PDFs; tick the outputs (Redline per PDF, <b>multi tag PDF per PDF</b>, review Excel per PDF, overall review Excel); the check types apply here too; at the top <b>All · WPO · Author</b> (outputs sorted into folders; for this “Autofill OK” is applied and saved after a confirmation); “only PDFs with multi tags”; save first – unsaved entries are missing in bulk; target folder, optionally a subfolder <code>Review_&lt;timestamp&gt;</code>.</p>
+<h3>Editing the table</h3>
+<p>“Edit table” unlocks the review columns of the tag table; “Save review” (<kbd>Ctrl</kbd>+<kbd>S</kbd>) saves them.</p>
+<h3>Right-click in the review table</h3>
+<ul>
+  <li><b>Select cells</b> as in Excel (drag, Ctrl/Shift), whole rows via the row number. <b>Copy</b> (<kbd>Ctrl</kbd>+<kbd>C</kbd>) and <b>Select all</b> (<kbd>Ctrl</kbd>+<kbd>A</kbd>) exist in every table.</li>
+  <li><b>Paste</b> (<kbd>Ctrl</kbd>+<kbd>V</kbd>): one value goes into all selected cells; a block from Excel is pasted starting at the top left selected cell. If whole rows are selected, the column of the current cell applies. Only the review columns are written (Review, Change, New value, Remark, WPO); date and user are set by the tool – also without edit mode.</li>
+  <li><b>Apply value to selected rows</b> and <b>Clear cells</b> (<kbd>Del</kbd>).</li>
+  <li><b>Remove row(s) from review:</b> for tags that do not belong in the review (e.g. false detection). They are then missing in table, viewer frames, Redline, review Excel, export, All tags, table preview and Review import list. <b>Show items removed from review</b> shows them greyed out, <b>Restore row(s)</b> brings them back. Effective after “Save”; the PDF stays unchanged.</li>
+</ul>
+<div class="wfref" data-wf="review"></div>
+</section>
+
+<section id="project" data-title="Project mode &amp; AUDIT">
+<h2>Project mode</h2>
+<ul>
+  <li><b>Off (default):</b> work with the tag patterns, without project rules.</li>
+  <li><b>On:</b> every tag is checked against the project definitions. Columns “Project check” and “Project note”, filter “Project deviations only”, deviations red in the viewer.</li>
+  <li><b>Choose project:</b> take over from P3D Tag Compliance (<code>pidtag_project.db</code>, read only), open or create new.</li>
+  <li><b>Findings</b> (can be combined with “ + ”): rule error project definition, code missing in project definition, code incomplete (placeholder <code>?</code>, <code>XXX</code>), occurs more than once.</li>
+</ul>
+<h3>AUDIT – checking import columns</h3>
+<p>In project mode: right-click an import column of the tag table › <b>check (AUDIT, project mode)</b>. Marked columns show “AUDIT”. The selection is saved with the project and can be locked in Admin.</p>
+<p>It is an audit deviation (tag red, status “Audit deviation”, reason in the project note) if the value</p>
+<ul>
+  <li>is missing or contains “?”,</li>
+  <li>does not match the PDF tag in a tag column,</li>
+  <li>differs between the import rows, or</li>
+  <li>does not match the project definition (code list with the column name, or PDF check rule with the column name as <code>pdf_type</code>).</li>
+</ul>
+<p>A value ending in “?” (e.g. <code>LIT-110?</code>) is duplicated in the P3D database. It <b>stays red</b> even if the review says “OK” or “Not relevant”; table, export and review Excel then show “Correction required” (the saved entry is kept). Other deviations can be accepted by the review.</p>
+<div class="wfref" data-wf="project"></div>
+</section>
+
+<section id="export" data-title="Export">
+<h2>Export</h2>
+<ul>
+  <li><b>Export Excel:</b> sheets “Dateien” and “Tags” over all PDFs (tags: PDF, drawing no., type, tag, count, pages, review columns, in project mode the check columns – without X/Y).</li>
+  <li><b>Preview:</b> button “Preview” in the tag table toolbar or right-click the Excel icon of any table: look at the export first (at most 500 rows), then save.</li>
+  <li><b>Export CSV:</b> tags plus <code>_Dateien.csv</code>, separator <code>;</code>, UTF-8 with BOM.</li>
+  <li><b>Excel icon</b> in every table: the visible view, file name with PDF or table name and time stamp.</li>
+  <li><b>Table preview</b> (“2 View”): tags of all PDFs with exactly the columns as set in the tag table (including data link columns and matching), then save via the Excel icon.</li>
+</ul>
+<div class="wfref" data-wf="export"></div>
+</section>
+
+<section id="admin" data-title="Admin &amp; web server">
+<h2>Admin and web server</h2>
+<p>Ribbon › <b>Admin</b> (password protected; you get the password from your administrator).</p>
+<table class="t"><thead><tr><th>Tab</th><th>Content</th></tr></thead><tbody>
+<tr><td>Licence</td><td>Items per output run (trial, number or all) and time limit. Without an entry the full version applies. After expiry the outputs are locked.</td></tr>
+<tr><td>Access</td><td>Start only in allowed networks; binding to the computer (MAC address).</td></tr>
+<tr><td>Areas / functions</td><td>Locked functions are greyed out and inactive.</td></tr>
+<tr><td>Web server</td><td>Web server on/off, HTTPS on/off, open in the browser, offline report.</td></tr>
+</tbody></table>
+<ul>
+  <li>Web version: colleagues open the shown address in the browser (port 8765). Project, import list and settings of the server PC are only read; only the review is saved. The web interface is German.</li>
+  <li>The “web server” lock, an expired licence and the access rules also apply when started via launcher or <code>start_web_server.bat</code>. Individual area locks have no effect inside the web version.</li>
+  <li>HTTPS: own <code>server.crt</code> and <code>server.key</code> in <code>config\https</code>, otherwise a self-signed certificate is created (browser warning).</li>
+  <li>The protection is aimed at honest users and is not copy protection. The settings are in <code>config\admin.db</code>.</li>
+</ul>
+<div class="wfref" data-wf="admin"></div>
+</section>
+
+<section id="keys" data-title="Keyboard shortcuts">
+<h2>Keyboard shortcuts</h2>
+<table class="t"><thead><tr><th>Key</th><th>Function</th></tr></thead><tbody>
+<tr><td><kbd>F5</kbd></td><td>Scan source folders</td></tr>
+<tr><td><kbd>F3</kbd> / <kbd>Shift</kbd>+<kbd>F3</kbd></td><td>Next / previous occurrence</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save review</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd> (in the tag table)</td><td>Paste clipboard values into the review columns</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> (right-click › Copy)</td><td>Copy selected cells as text (can be pasted into Excel)</td></tr>
+<tr><td>Double-click filter field</td><td>Value selection of the column</td></tr>
+</tbody></table>
+</section>
+
+<section id="detect" data-title="Detection &amp; paths">
+<h2>Detection &amp; paths</h2>
+<details><summary>Which fields are read from where?</summary><div>
+<table class="t"><thead><tr><th>Field</th><th>Source</th></tr></thead><tbody>
+<tr><td>Created</td><td>PDF metadata (time of plotting)</td></tr>
+<tr><td>Author</td><td>Title block <code>DRAWN:</code> → last revision row → PDF author → plot user</td></tr>
+<tr><td>Checked, Designed, Date, Rev</td><td>Title block and last revision row. If nothing is next to “CHECKED:”, the text directly below applies (name in the second line).</td></tr>
+<tr><td>Drawing no.</td><td>Largest lettering with “-PID-” at the bottom of the title block, also if it is further left (title block with customer and Exyte number). Vertically written references do not count. The number does not appear as a tag.</td></tr>
+<tr><td>Instrument</td><td>Code in the bubble plus number below (<code>TIT-130</code>)</td></tr>
+<tr><td>Equipment / valve / full tag</td><td>Tag patterns (<code>111PMP01</code>, <code>VH340</code>, <code>203-17-111-TZIT-011</code>)</td></tr>
+<tr><td>Pipe line (optional)</td><td>Ribbon › Project › Pipe lines; horizontal and vertical</td></tr>
+</tbody></table></div></details>
+<details><summary>Where is my data?</summary><div>
+<p>Data folder: <code>%P3D_PDFREADER_HOME%</code>, otherwise <code>&lt;Tool&gt;\data</code>, as EXE <code>%LOCALAPPDATA%\P3D_PDFREADER</code>. It contains <code>config\paths.json</code> (source/export folders), <code>config\state.json</code>, <code>config\table_views.json</code>, <code>config\tag_patterns.json</code>, <code>config\data_link.json</code> (import list), <code>reviews\</code> (review entries without a project, one file per state), <code>projects\</code> (one database per project with definitions, review entries including history, read PDF data and all settings; settings are saved automatically, the PDFs themselves are not), <code>logs\</code>, <code>exports\</code>. In the launcher, “Open data” opens this folder.</p>
+<p>Project › <b>Paths</b>: add or remove source folders and switch them active/inactive with the check mark (only active ones are scanned), choose the export folder. Project › <b>Tag patterns</b>: adjust regex and exclusion list.</p></div></details>
+<details><summary>Why does equipment appear twice?</summary><div>
+<p>Equipment is often also listed in the equipment table at the bottom of the sheet and then counts as a duplicate tag – this can be intended.</p></div></details>
+<div class="wfref" data-wf="paths"></div>
+</section>
+</template>
+<template id="t-de">
 <p class="empty" id="empty">Kein Abschnitt enthält diesen Suchbegriff.</p>
 
 <section id="start" data-title="Schnellstart">
@@ -135,6 +518,12 @@ ol.pins li b{display:block}
   <div class="step" data-go="redline"><b>4 · Review / Redline</b><img src="img/redline.png" alt="">Redline-PDF und Review-Excel für die gewählte PDF oder im Bulk.</div>
   <div class="step" data-go="xlsx"><b>5 · Export</b><img src="img/xlsx.png" alt="">Alle Dateien und Tags als Excel oder CSV.</div>
 </div>
+<h3>Sprache und Assistent</h3>
+<ul>
+  <li>Die Oberfläche startet auf <b>Englisch</b>; unter <b>Hilfe › Sprache</b> (Language) wählbar: Deutsch, English, Français. Die Wahl wird gemerkt. Zellenwerte werden nur in der Anzeige übersetzt: Spaltenfilter und Ausgaben verwenden die deutschen Werte.</li>
+  <li>Die Sprache dieses Handbuchs wird oben rechts umgeschaltet (<b>EN / DE</b>), unabhängig von der Anwendung.</li>
+  <li>Der <b>Assistent</b> (Gruppe „Projekt“) führt Schritt für Schritt durch den Ablauf, zeigt den Stand und ein Bild je Schritt; das Bild erscheint in Originalgröße, „Ganzes Bild einpassen“ zeigt es komplett.</li>
+</ul>
 <div class="wfref" data-wf="overview"></div>
 </section>
 
@@ -196,8 +585,8 @@ ol.pins li b{display:block}
 <div class="detail" id="det"><div class="note">Knopf im Menüband anklicken …</div></div>
 <h3>Leisten über den Bereichen</h3>
 <ul>
-  <li><b>Dateien:</b> Alle markieren, Review markierte …, Excel, <b>Filterfeld</b> der Dateiliste, rechts <b>Einklappen / Aufklappen</b> (Dateiliste ein-/ausklappen; die Tag-Tabelle bekommt den Platz, wird gemerkt)</li>
-  <li><b>Tags:</b> Aus PDF-Scan übernehmen (Schriftfeld-Spalten Ersteller, Checked, Rev, Rev-Datum, Rev-Text hinten anfügen), Autofill OK (OK-Werte: Review, User, Datum ohne Uhrzeit, WPO = Checked; bleibt blau bis gespeichert), Bearbeiten, Speichern, Nur doppelte, Nur Abweichungen, Filter zurücksetzen, <b>Importspalten</b> (Spalten der Importliste ein/aus), <b>Importliste</b> (Link aufheben, neu einlesen, bearbeiten, entfernen), <b>Abgleich</b> (Richtung des Abgleichs mit der Importliste, siehe Kapitel „Datenlink“), ◀ ▶ Fundstelle, Excel, <b>Vorschau</b>, Redline</li>
+  <li><b>Dateien:</b> Alle markieren, Review markierte …, Excel, Aktiv: alle / keine, <b>Filterfeld</b> der Dateiliste, rechts <b>Einklappen / Aufklappen</b> (Dateiliste ein-/ausklappen; die Tag-Tabelle bekommt den Platz, wird gemerkt)</li>
+  <li><b>Tags:</b> Aus PDF-Scan übernehmen (Schriftfeld-Spalten Ersteller, Checked, Rev, Rev-Datum, Rev-Text hinten anfügen), Autofill OK (Schalter, standardmäßig an und gemerkt: beim Laden einer PDF werden leere Reviews mit Projekt-Prüfung „OK“ ausgefüllt – Review, User, Datum ohne Uhrzeit, WPO = Checked; vorhandene Reviews bleiben, gespeichert wird erst mit „Speichern“; aus und wieder ein füllt alle OK-Werte neu aus), Bearbeiten, Speichern, Nur doppelte, Nur Abweichungen, Filter zurücksetzen, <b>Importspalten</b> (Spalten der Importliste ein/aus), <b>Importliste</b> (Link aufheben, neu einlesen, bearbeiten, entfernen), <b>Abgleich</b> (Richtung des Abgleichs mit der Importliste, siehe Kapitel „Datenlink“), ◀ ▶ Fundstelle, Excel, <b>Vorschau</b>, Redline</li>
   <li><b>Multi Tag</b> (zweite Zeile): 2TAG, Multi-Tag-PDF, Reviewtabelle; über dem Viewer: Kommentare bearbeiten</li>
   <li><b>PDF-Viewer:</b> Einpassen, Zoom ±, Drehen, Seite ◀ ▶, ◀ ▶ Fundstelle, Redline, Öffnen (Standardprogramm), 2. Monitor</li>
 </ul>
@@ -207,12 +596,19 @@ ol.pins li b{display:block}
 <h2>Blatt „PID-Tags“</h2>
 <ol>
   <li><b>Dateien</b> – eine Zeile je PDF: Zeichnungsnr., Erstellt (PDF), Ersteller, Checked, Rev, Rev-Datum, Rev-Text, Plot-Benutzer, Anzahl Tags, Fehler. Mehrere PDFs mit <kbd>Strg</kbd>- oder <kbd>Umschalt</kbd>-Klick markieren (z. B. für den Review).</li>
-  <li><b>Tags der gewählten PDF</b> – Typ, Tag, Anzahl, Seiten und Review-Spalten (im Projektmodus Projekt-Prüfung und -Hinweis, mit Datenlink 2 die Spalten der Importliste). Zeilen mit Anzahl &gt; 1 (doppelte Tags) sind <mark>gelb</mark> hinterlegt.</li>
+  <li><b>Tags der gewählten PDF</b> – Typ, Tag, Anzahl, Seiten, <b>Kommentar</b> (automatischer Hinweis: doppelt, Multi-Tag, nicht in Importliste, „?“ im Listenwert) und Review-Spalten (im Projektmodus Projekt-Prüfung und -Hinweis, mit Datenlink 2 die Spalten der Importliste). Zeilen mit Anzahl &gt; 1 (doppelte Tags) sind <mark>gelb</mark> hinterlegt.</li>
   <li><b>PDF-Viewer</b> – Fundstellen doppelter Tags sind gelb hinterlegt.</li>
 </ol>
 <p>Der Blattkopf (Titel, Projekt, Quelle, Anzahl PDFs, Tags, Fehler, Prüftypen) steht in einer Zeile. Filter und Zeilenzahl der Tag-Tabelle stehen unter der Dateiliste hinter „Reset Layout“.</p>
+<h3>PDFs zum Prüfen auswählen</h3>
+<ul>
+  <li>Spalte <b>„Aktiv“</b> (Haken je PDF), Knöpfe „Aktiv: alle / keine“ für die angezeigten Zeilen.</li>
+  <li><b>PDF-Namensfilter:</b> Filtersymbol im Kopf der Spalte „PDF“; je Namensteil eine Liste. Klick öffnet, Doppelklick löscht den Filter.</li>
+  <li>Geprüft und ausgegeben wird, was angehakt ist und der Namensfilter zeigt.</li>
+</ul>
 <h3>Andere PDF wählen</h3>
 <ul>
+  <li>Geladen wird per <b>Doppelklick</b> oder mit den Pfeiltasten; ein einfacher Klick markiert nur. Die geladene PDF steht fett.</li>
   <li>Gibt es ungespeicherte Review-Einträge, fragt das Tool: <b>Speichern</b>, <b>Verwerfen</b> (gespeicherten Stand wieder laden) oder <b>Abbrechen</b> (bei der bisherigen PDF bleiben).</li>
   <li>Die Filter der Tag-Tabelle (Blattfilter, Spaltenfilter, „Nur doppelte“, „Nur Abweichungen“) werden auf Standard zurückgesetzt – jede PDF beginnt mit allen Tags.</li>
   <li>Beim Programmstart sind in Dateiliste und Tag-Tabelle keine Filter aktiv.</li>
@@ -333,7 +729,9 @@ ol.pins li b{display:block}
   <li>Im Projektmodus steht der Hinweis in „Projekt-Hinweis“, die Zeilen zählen unter „Nur Abweichungen“.</li>
   <li>In Plant 3D prüfen, ob das Tag wirklich doppelt sein soll (oft durch Kopieren und Einfügen entstanden).</li>
 </ol>
-<ul><li>Nur Tags mit Nummer: <code>…-CKV?</code> oder <code>…-PT-?</code> (Nummer fehlt) bleiben unverändert.</li></ul>
+<ul><li><b>Multi-Review-Viewer:</b> Doppelklick auf eine hellgelbe Tag-Zelle (rote Schrift) zeigt links die aktuelle PDF und rechts die anderen Zeichnungen, alle auf das rot umrahmte Tag gezoomt, mit diesem Tag, je mit PID-Nummer als Reiter; mit zweitem Bildschirm dort. Die anderen PDFs müssen eingelesen sein. Je Feld: <b>▁</b> einklappen (bleibt als Reiter mit dem PDF-Namen oben, Klick holt es zurück), <b>✕</b> schließen. <b>Kommentare bearbeiten</b> oben im Fenster: rote Einträge in jeder PDF auf freie Flächen ziehen; die Positionen gelten für die Multi-Tag-PDF. Der Reiter der Review-PDF ist grün; <b>⛶</b> zeigt nur ein Feld. Wählst du in der Tabelle ein Tag ohne Multi-Eintrag, schließt das Fenster und der normale Viewer zeigt es.</li>
+  <li><b>PDF erstellen</b> (Hauptviewer und Multi-Review-Fenster): <i>wie angezeigt</i> (Ausschnitte, Rahmen, Einträge, Anordnung) oder <i>ganze PDF(s) mit Kommentaren</i>.</li>
+  <li>Nur Tags mit Nummer: <code>…-CKV?</code> oder <code>…-PT-?</code> (Nummer fehlt) bleiben unverändert.</li></ul>
 <div class="wfref" data-wf="twotag"></div>
 </section>
 
@@ -349,8 +747,14 @@ ol.pins li b{display:block}
 </ol>
 <ul>
   <li>Markiert werden Tags mit „?“-Eintrag in der Liste und Tags, die mehrfach in der PDF stehen; Zeichnungsverweise nicht.</li>
-  <li>Sichtbar höchstens 6 Datenbankzeilen, alle stehen im PDF-Kommentar. Benachbarte Einträge weichen aus; verschobene bekommen eine rote Linie zum Tag.</li>
+  <li>Sichtbar höchstens 6 Datenbankzeilen, alle stehen im PDF-Kommentar. Die Einträge werden auf möglichst freie Flächen gesetzt; entfernt stehende und verschobene bekommen eine rote Linie zum Tag.</li>
   <li>Die Original-PDF bleibt unverändert.</li>
+</ul>
+<h3>EMSR-TAG ins PDF</h3>
+<ul>
+  <li>Rechtsklick auf einen Spaltenkopf der Tag-Tabelle › <b>„… ins PDF schreiben (EMSR-TAG)“</b>. Markierte Spalten zeigen „PDF“.</li>
+  <li>Jedes Tag mit Treffer in der Importliste bekommt einen blauen Eintrag (Kasten, Linie, Textfeld) – im Viewer unter „Kommentare bearbeiten“ und in der Redline-PDF. Die ausgewählten Angaben stehen untereinander; mehrere Importzeilen je Tag sind durch eine Leerzeile getrennt.</li>
+  <li><b>Rote Tag-Schrift</b> steht für jeden Fehler: „Korrektur erforderlich“, Projekt-Befund, „?“ im Listenwert, nicht in der Importliste, doppelt oder Multi-Tag.</li>
 </ul>
 <div class="wfref" data-wf="multitag"></div>
 </section>
@@ -361,6 +765,7 @@ ol.pins li b{display:block}
 <ul>
   <li>Kopie der PDF, das Original bleibt unverändert. An jeder Fundstelle Rahmen und <b>Pos.-Nr.</b>, Farben wie im Viewer: grün korrekt, rot fehlerhaft (Review „Korrektur erforderlich“ bzw. Projekt-Abweichung), doppelte Tags gelb hinterlegt. Tags mit Review <b>„No Tag“</b> (kein Tag, z. B. Fehlerkennung) werden weder im Redline-PDF noch im Viewer gekennzeichnet; sie bleiben in Tabelle und Review-Excel, die Pos.-Nr. der übrigen ändern sich nicht.</li>
   <li>Mit <b>Einstellungen › Layer für Review im PDF</b> (Gruppe Projekt, Standard an) liegen alle Review-Kommentare auf der PDF-Ebene „Review_TT.MM.JJJJ“ und lassen sich im PDF-Programm unter „Ebenen“ ein- und ausblenden.</li>
+  <li>Die fehlerhafte Tag-Schrift selbst wird im Seiteninhalt rot nachgeschrieben (ohne Fläche), damit auch andere PDF-Programme sie zeigen.</li>
   <li>Jede Fundstelle trägt einen PDF-Kommentar (Pos., Typ, Tag, „Fundstelle n / m“) – sichtbar in Acrobat, Bluebeam, PDF-XChange.</li>
   <li>Es gilt der Tabellenfilter: mit „Nur doppelte“ entsteht ein Redline nur mit den doppelten Tags.</li>
 </ul>
@@ -368,10 +773,15 @@ ol.pins li b{display:block}
   <li><b>Reviewtabelle</b> (Leiste „Multi Tag“): hängt Seiten mit allen Reviewpunkten an, mit den Spalten wie in der Tag-Tabelle eingestellt.</li>
   <li><b>Monochrom</b> im Viewer: auch die Zeichnung in der ausgegebenen PDF wird schwarz-weiß; Rahmen und Kommentare bleiben farbig (Rasterbilder bleiben farbig).</li>
 </ul>
+<h3>Review-Stempel</h3>
+<ul>
+  <li>Redline-, Multi-Tag- und Kommentar-PDF tragen den Stempel „Automatischer Review“ (Bereich, Zeichnung, Importliste, Benutzer, Datum, Legende, Unterschriftsfeld) und „NUR ZUM REVIEW“.</li>
+  <li>Im Viewer mit der Maus verschiebbar (Rechtsklick: zurücksetzen), abschaltbar unter Einstellungen.</li>
+</ul>
 <h3>Review-Excel</h3>
 <p>Blatt „Review“ mit einer Zeile je Fundstelle: Pos.-Nr. (wie im Redline; im Bulk <code>&lt;PDF-Nr&gt;.&lt;Pos&gt;</code>), PDF, Zeichnungsnr., Rev, Typ, Tag, Seite, Fundstelle, Anzahl auf Seite, Doppelt, im Projektmodus Projekt-Prüfung und -Hinweis, Review-Kommentar, dann die Review-Spalten der Tag-Tabelle: <b>Review</b> und <b>Änderung</b> (Auswahllisten), Neuer Wert, Bemerkung, WPO, Datum, User. Keine X/Y-Koordinaten. Dazu Blätter „Dateien“ und „Info“.</p>
 <h3>Review Auswahl/Bulk</h3>
-<p>Markierte oder alle PDFs; Ausgaben ankreuzen (Redline je PDF, <b>Multi-Tag-PDF je PDF</b>, Review-Excel je PDF, Review-Excel gesamt); die Prüftypen gelten auch hier; vorher speichern, ungespeicherte Einträge fehlen im Bulk; Zielordner, optional Unterordner <code>Review_&lt;Zeitstempel&gt;</code>.</p>
+<p>Markierte oder alle PDFs; Ausgaben ankreuzen (Redline je PDF, <b>Multi-Tag-PDF je PDF</b>, Review-Excel je PDF, Review-Excel gesamt); die Prüftypen gelten auch hier; oben <b>All · WPO · Ersteller</b> (Ausgaben in Ordner sortiert; dafür wird nach Rückfrage „Autofill OK“ angewendet und gespeichert); „nur PDFs mit Multi-Tags“; vorher speichern, ungespeicherte Einträge fehlen im Bulk; Zielordner, optional Unterordner <code>Review_&lt;Zeitstempel&gt;</code>.</p>
 <h3>Tabelle bearbeiten</h3>
 <p>„Tabelle bearbeiten“ schaltet die Review-Spalten der Tag-Tabelle zum Bearbeiten frei; „Review speichern“ (<kbd>Strg</kbd>+<kbd>S</kbd>) sichert sie.</p>
 <h3>Rechtsklick in der Review-Tabelle</h3>
@@ -384,7 +794,7 @@ ol.pins li b{display:block}
 <div class="wfref" data-wf="review"></div>
 </section>
 
-<section id="project" data-title="Projektmodus">
+<section id="project" data-title="Projektmodus &amp; AUDIT">
 <h2>Projektmodus</h2>
 <ul>
   <li><b>Aus (Standard):</b> Arbeit mit den Tag-Mustern, ohne Projektregeln.</li>
@@ -392,6 +802,16 @@ ol.pins li b{display:block}
   <li><b>Projekt wählen:</b> aus P3D Tag Compliance übernehmen (<code>pidtag_project.db</code>, nur lesend), öffnen oder neu anlegen.</li>
   <li><b>Befunde</b> (kombinierbar mit „ + “): Regelfehler Projektdefinition, Code fehlt in Projektdefinition, Code unvollständig (Platzhalter <code>?</code>, <code>XXX</code>), mehrfach vorhanden.</li>
 </ul>
+<h3>AUDIT – Importspalten prüfen</h3>
+<p>Im Projektmodus: Rechtsklick auf eine Importspalte der Tag-Tabelle › <b>„… prüfen (AUDIT, Projektmodus)“</b>. Markierte Spalten zeigen „AUDIT“. Die Auswahl wird mit dem Projekt gespeichert und ist im Admin sperrbar.</p>
+<p>Eine Audit-Abweichung (Tag rot, Status „Audit-Abweichung“, Grund im Projekt-Hinweis) liegt vor, wenn der Wert</p>
+<ul>
+  <li>fehlt oder „?“ enthält,</li>
+  <li>in einer Tag-Spalte nicht zum PDF-Tag passt,</li>
+  <li>je Importzeile verschieden ist oder</li>
+  <li>nicht zur Projektdefinition passt (Codeliste mit dem Spaltennamen bzw. PDF-Prüfregel mit dem Spaltennamen als <code>pdf_type</code>).</li>
+</ul>
+<p>Ein Wert mit „?“ am Ende (z. B. <code>LIT-110?</code>) ist in der P3D-Datenbank doppelt. Er <b>bleibt rot</b>, auch wenn das Review „OK“ oder „Nicht relevant“ ist; Tabelle, Export und Review-Excel zeigen dann „Korrektur erforderlich“ (der gespeicherte Eintrag bleibt). Andere Abweichungen kann das Review annehmen.</p>
 <div class="wfref" data-wf="project"></div>
 </section>
 
@@ -405,6 +825,24 @@ ol.pins li b{display:block}
   <li><b>Tabellen-Vorschau</b> („2 Ansicht“): Tags aller PDFs genau mit den Spalten, wie die Tag-Tabelle eingestellt ist (inkl. Datenlink-Spalten und Abgleich), dann über das Excel-Symbol sichern.</li>
 </ul>
 <div class="wfref" data-wf="export"></div>
+</section>
+
+<section id="admin" data-title="Admin &amp; Web-Server">
+<h2>Admin und Web-Server</h2>
+<p>Menüband › <b>Admin</b> (passwortgeschützt; das Passwort erhalten Sie vom Administrator).</p>
+<table class="t"><thead><tr><th>Reiter</th><th>Inhalt</th></tr></thead><tbody>
+<tr><td>Lizenz</td><td>Positionen je Ausgabelauf (Testversion, Anzahl oder alle) und Zeitlimit. Ohne Eintrag gilt die Vollversion. Nach Ablauf sind die Ausgaben gesperrt.</td></tr>
+<tr><td>Zugriff</td><td>Start nur in erlaubten Netzwerken; Bindung an den Rechner (MAC-Adresse).</td></tr>
+<tr><td>Bereiche / Funktionen</td><td>Gesperrte Funktionen sind ausgegraut und inaktiv.</td></tr>
+<tr><td>Web-Server</td><td>Web-Server ein/aus, HTTPS ein/aus, im Browser öffnen, Offline-Bericht.</td></tr>
+</tbody></table>
+<ul>
+  <li>Web-Version: Kollegen öffnen die angezeigte Adresse im Browser (Port 8765). Projekt, Importliste und Einstellungen des Server-PCs werden nur gelesen, gespeichert wird nur der Review. Die Web-Oberfläche ist deutsch.</li>
+  <li>Die Sperre „Web-Server“, eine abgelaufene Lizenz und die Zugriffsregeln gelten auch beim Start über Launcher oder <code>start_web_server.bat</code>. Einzelne Bereichssperren wirken nicht innerhalb der Web-Version.</li>
+  <li>HTTPS: eigenes <code>server.crt</code> und <code>server.key</code> in <code>config\https</code>, sonst wird ein selbstsigniertes Zertifikat erzeugt (Browser-Warnung).</li>
+  <li>Der Schutz richtet sich an ehrliche Anwender und ist kein Kopierschutz. Die Einstellungen liegen in <code>config\admin.db</code>.</li>
+</ul>
+<div class="wfref" data-wf="admin"></div>
 </section>
 
 <section id="keys" data-title="Tastenkürzel">
@@ -433,93 +871,18 @@ ol.pins li b{display:block}
 </tbody></table></div></details>
 <details><summary>Wo liegen meine Daten?</summary><div>
 <p>Datenordner: <code>%P3D_PDFREADER_HOME%</code>, sonst <code>&lt;Tool&gt;\data</code>, als EXE <code>%LOCALAPPDATA%\P3D_PDFREADER</code>. Darin <code>config\paths.json</code> (Quell-/Exportordner), <code>config\state.json</code>, <code>config\table_views.json</code>, <code>config\tag_patterns.json</code>, <code>config\data_link.json</code> (Importliste), <code>reviews\</code> (Review-Einträge ohne Projekt, jeder Stand eine Datei), <code>projects\</code> (je Projekt eine Datenbank mit Definitionen, Review-Einträgen samt Verlauf, gelesenen PDF-Daten und allen Einstellungen; die Einstellungen werden automatisch gespeichert, die PDFs selbst nicht), <code>logs\</code>, <code>exports\</code>. Im Launcher öffnet „Open data“ diesen Ordner.</p>
-<p>Projekt › <b>Pfade</b>: Quellordner hinzufügen/entfernen, Exportordner wählen. Projekt › <b>Tag-Muster</b>: Regex und Ausschlussliste anpassen.</p></div></details>
+<p>Projekt › <b>Pfade</b>: Quellordner hinzufügen/entfernen und per Haken aktiv/inaktiv setzen (nur aktive werden gescannt), Exportordner wählen. Projekt › <b>Tag-Muster</b>: Regex und Ausschlussliste anpassen.</p></div></details>
 <details><summary>Warum erscheint Equipment doppelt?</summary><div>
 <p>Equipment steht oft zusätzlich in der Equipment-Tabelle am Blattfuß und zählt dann als doppelter Tag – das kann gewollt sein.</p></div></details>
 <div class="wfref" data-wf="paths"></div>
 </section>
-</main>
-</div>
+</template>
 <script src="workflow.js"></script>
+<script src="workflow_en.js"></script>
 <script>
-/* Workflow Schritt fuer Schritt: aus WF (workflow.js, erzeugt von tools/make_help_workflow.py) */
-(function () {
-  if (typeof WF === "undefined") return;
-  const nav = document.getElementById("wfnav"), host = document.getElementById("wfsteps");
-  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  function figures(st) {                       // Bilder eines Schritts; Nummern laufen ueber alle Bilder weiter
-    const out = document.createDocumentFragment();
-    let n = 0;
-    for (const f of st.figs) {
-      const fig = document.createElement("div"); fig.className = "wffig";
-      const bigw = Math.max(100, Math.round(100 * f.w / 1100));
-      let pins = "", frames = "", items = "";
-      for (const m of f.marks) {
-        n++;
-        const [x, y, w, h] = m.rect, [px, py] = m.pin || m.rect;
-        pins += `<span class="pin" data-n="${n}" style="left:${px}%;top:${py}%">${n}</span>`;
-        frames += `<div class="frame" data-n="${n}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></div>`;
-        items += `<li data-n="${n}"><span class="snum">${n}</span><span><b>${esc(m.title)}</b>${esc(m.text)}</span></li>`;
-      }
-      fig.innerHTML = (f.caption ? `<div class="cap">${esc(f.caption)}</div>` : "") +
-        `<div class="shotbox"><div class="shotwrap" style="--bigw:${bigw}%;max-width:${Math.max(f.w, 420)}px"><img src="${f.img}" alt="${esc(f.caption || st.title)}" width="${f.w}" height="${f.h}" loading="lazy">${frames}${pins}</div></div>` +
-        `<ol class="pins">${items}</ol>`;
-      out.appendChild(fig);
-    }
-    return out;
-  }
-  host.innerHTML = "";
-  let stepNo = 0;
-  for (const st of WF) {
-    const label = st.id === "overview" ? "Ü" : String(++stepNo);
-    const a = document.createElement("a");
-    a.href = "#wf-" + st.id;
-    a.innerHTML = `<span class="snum">${label}</span>${esc(st.title)}`;
-    nav.appendChild(a);
-    const box = document.createElement("div");
-    box.className = "wfstep wfbox"; box.id = "wf-" + st.id;
-    box.innerHTML = `<h3><span class="snum">${label}</span>${st.id === "overview" ? "" : "Schritt " + label + " · "}${esc(st.title)}</h3><p>${esc(st.intro)}</p>`;
-    box.appendChild(figures(st));
-    host.appendChild(box);
-  }
-  for (const slot of document.querySelectorAll(".wfref")) {      // dieselben Ansichten beim jeweiligen Thema
-    const st = WF.find(s => s.id === slot.dataset.wf);
-    if (!st) continue;
-    const box = document.createElement("div");
-    box.className = "wfbox";
-    box.innerHTML = `<h4>${esc(st.title)}</h4><p>${esc(st.intro)}</p>`;
-    box.appendChild(figures(st));
-    slot.appendChild(box);
-  }
-  function select(step, n) {
-    step.querySelectorAll(".on").forEach(e => e.classList.remove("on"));
-    step.querySelectorAll(`[data-n="${n}"]`).forEach(e => e.classList.add("on"));
-  }
-  document.addEventListener("click", e => {
-    const step = e.target.closest && e.target.closest(".wfbox"); if (!step) return;
-    const hit = e.target.closest(".pin, ol.pins li");
-    if (hit) {
-      select(step, hit.dataset.n);
-      const pin = step.querySelector(`.pin[data-n="${hit.dataset.n}"]`), li = step.querySelector(`ol.pins li[data-n="${hit.dataset.n}"]`);
-      (hit.classList.contains("pin") ? li : pin).scrollIntoView({behavior: "smooth", block: "nearest", inline: "center"});
-      return;
-    }
-    if (e.target.tagName === "IMG" && e.target.parentElement.classList.contains("shotwrap")) e.target.parentElement.classList.toggle("big");
-  });
-  document.addEventListener("mouseover", e => {
-    const hit = e.target.closest(".pin, ol.pins li"), step = e.target.closest(".wfbox");
-    if (hit && step) step.querySelectorAll(`.frame[data-n="${hit.dataset.n}"]`).forEach(f => f.classList.add("on"));
-  });
-  document.addEventListener("mouseout", e => {
-    const hit = e.target.closest(".pin, ol.pins li"), step = e.target.closest(".wfbox");
-    if (hit && step) step.querySelectorAll(`.frame[data-n="${hit.dataset.n}"]:not(.keep)`).forEach(f => {
-      if (!step.querySelector(`li.on[data-n="${hit.dataset.n}"]`)) f.classList.remove("on");
-    });
-  });
-})();
-
-const R = [
+const R_DE = [
  ["Projekt", [
+  ["wizard","Assis-\ntent","Führt Schritt für Schritt durch den Arbeitsablauf, zeigt den Stand und ein Bild je Schritt."],
   ["project_pick","Projekt\nwählen","Projekt anlegen, öffnen oder aus P3D Tag Compliance übernehmen (pidtag_project.db wird nur gelesen)."],
   ["project_mode","Projekt-\nmodus","Schaltet die Prüfung gegen Projektdefinitionen ein oder aus. An = Symbol grün. Aus = Standardmodus ohne Projektregeln. Beim Umschalten werden geladene PDFs neu eingelesen."],
   ["pipes","Rohr-\nleitungen","Rohrleitungsnummern (z. B. TFHR_SS01_001_1\") mit in die Tag-Liste übernehmen, ein oder aus. An = Symbol grün. Wird gemerkt; Umschalten liest geladene PDFs neu ein."],
@@ -559,33 +922,12 @@ const R = [
  ["Hilfe", [
   ["help","Handbuch","Öffnet dieses Handbuch."],
   ["about","Info","Version und Programminformationen."],
-  ["language","Sprache","Oberfläche auf Deutsch, English oder Français; wirkt sofort und wird gemerkt."]]]
+  ["language","Sprache","Oberfläche auf Deutsch, English (Standard) oder Français; wirkt sofort und wird gemerkt."]]],
+ ["Admin", [
+  ["admin","Admin","Passwortgeschützt: Lizenz, Zugriff, gesperrte Bereiche und Web-Server samt Offline-Bericht. Siehe Kapitel „Admin &amp; Web-Server“."]]]
 ];
-const rib = document.getElementById("rib"), det = document.getElementById("det"), buttons = {};
-for (const [g, items] of R) {
-  const grp = document.createElement("div"); grp.className = "grp";
-  grp.innerHTML = `<div class="gh">${g}</div>`;
-  const row = document.createElement("div"); row.className = "btns";
-  for (const [key, label, text] of items) {
-    const b = document.createElement("button"); b.className = "rb"; b.type = "button";
-    b.innerHTML = `<img src="img/${key}.png" alt="">${label}`;
-    b.title = label.replace("\n", " ");
-    b.onclick = () => show(key);
-    buttons[key] = {b, g, label, text}; row.appendChild(b);
-  }
-  grp.appendChild(row); rib.appendChild(grp);
-}
-function show(key) {
-  for (const k in buttons) buttons[k].b.classList.toggle("on", k === key);
-  const x = buttons[key];
-  det.innerHTML = `<img src="img/${key}.png" alt=""><div><h4>${x.label.replace("\n", " ")}<span class="grpname">${x.g}</span></h4>${x.text}</div>`;
-}
-document.querySelectorAll(".step").forEach(s => s.onclick = () => {
-  document.getElementById("ribbon").scrollIntoView({behavior: "smooth"}); show(s.dataset.go);
-});
 
-/* Ablaufdiagramm: [Schluessel, x, y, Breite, Hoehe, Art, Titel, Unterzeilen, Erklaerung] */
-const W = [
+const W_DE = [
  ["pdf", 135, 25, 250, 60, "", "PDF-Plots", ["P&IDs aus AutoCAD Plant 3D, Quellordner"],
   "PDF-Plots der P&amp;IDs aus den Quellordnern (auch Unterordner) oder einzeln geöffnet. Sie werden nur gelesen, nie verändert."],
  ["cfg", 430, 25, 250, 60, "", "Einstellungen", ["Pfade, Tag-Muster, gemerkte Ansichten"],
@@ -605,9 +947,9 @@ const W = [
  ["s5", 827, 145, 148, 80, "core", "5 · Export", ["Excel-Datentabellen", "und CSV"],
   "Schreibt Dateien und Tags als echte Excel-Datentabellen oder als CSV (Trennzeichen ;, UTF-8 mit BOM)."],
  ["desk", 135, 335, 250, 70, "", "Desktop-App", ["Menüband, Tabellen, PDF-Viewer,", "Dialoge, Kachel-Editor"],
-  "Menüband, Blätter mit Tabellen (Filter, Rechtsklick, gemerkte Ansichten), PDF-Viewer (auch auf dem 2. Monitor) und die Dialoge für Pfade, Projektdefinitionen mit Kachel-Editor und Review Auswahl/Bulk. Startet und stoppt auf Wunsch den Web-Server."],
+  "Menüband, Blätter mit Tabellen (Filter, Rechtsklick, gemerkte Ansichten), PDF-Viewer (auch auf dem 2. Monitor) und die Dialoge für Pfade, Projektdefinitionen mit Kachel-Editor und Review Auswahl/Bulk. Startet und stoppt auf Wunsch den Web-Server (Admin)."],
  ["web", 430, 335, 250, 70, "", "Web-Server", ["dieselben Funktionen im Browser,", "für Nutzer im Firmennetz"],
-  "Bedienung im Browser für Nutzer im Firmennetz, mit demselben Kern wie die Desktop-App. Start über die Launcher-Karte „Web server“ oder aus der Desktop-App."],
+  "Bedienung im Browser für Nutzer im Firmennetz, mit demselben Kern wie die Desktop-App. Start über die Launcher-Karte „Web server“ oder aus der Desktop-App (Admin › Web-Server)."],
  ["off", 725, 335, 250, 70, "", "Offline-Bericht", ["eine HTML-Datei,", "ohne Server und Internet"],
   "Fasst die Ergebnisse in einer einzigen HTML-Datei zusammen, die ohne Server und ohne Internet lesbar ist – zum Weitergeben."],
  ["r1", 135, 462, 195, 66, "out", "Redline-PDF", ["Rahmen, Pos.-Nr., Kommentare"],
@@ -619,51 +961,231 @@ const W = [
  ["r4", 780, 462, 195, 66, "out", "HTML-Bericht", ["offline lesbar"],
   "Der Bericht aus dem Offline-Baustein: eine Datei, im Browser zu öffnen."]
 ];
-const wfg = document.getElementById("wfboxes"), wfdet = document.getElementById("wfdet"), NS = "http://www.w3.org/2000/svg";
+
+const R_EN = [
+ ["Project", [
+  ["wizard","Wiz-\nard","Guides you through the procedure step by step and shows the state and a picture per step."],
+  ["project_pick","Choose\nproject","Create or open a project, or take it over from P3D Tag Compliance (pidtag_project.db is only read)."],
+  ["project_mode","Project\nmode","Switches the check against project definitions on or off. On = green icon. Off = standard mode without project rules. Switching reads loaded PDFs again."],
+  ["pipes","Pipe\nlines","Include pipe line numbers (e.g. TFHR_SS01_001_1\") in the tag list, on or off. On = green icon. Remembered; switching reads loaded PDFs again."],
+  ["project_defs","Project\ndefinitions …","Edit code lists, lists, tag structures and PDF check rules; Excel export/import; test a tag."],
+  ["paths","Paths","Manage source folders and export folder, open storage locations."],
+  ["patterns","Tag\npatterns","Opens tag_patterns.json: regex per tag type and exclusion list for codes."],
+  ["settings_menu","Settings","Review layer in PDF: put frames, item numbers and comments of the Redline PDF on their own layer “Review_DD.MM.YYYY” (on by default). Review stamp and “FOR REVIEW ONLY” in the PDF."]]],
+ ["1  Import", [
+  ["scan","Scan source\nfolders","Reads all PDFs of the source folders (including subfolders). Key F5."],
+  ["folder","Open\nfolder …","Read any folder containing PDF plots."],
+  ["files","Open\nfiles …","Choose and read individual PDF files."],
+  ["data_link","Import\nlist","Data link: import an Excel list (e.g. instrument master list), shape it in the tile editor (full window), set data link 1 and 2; edit the import table, show data links, remove. See chapter “Data link”."]]],
+ ["2  View", [
+  ["sheet_tags","P&ID tags","Switches to the sheet “P&ID tags”."],
+  ["sheet_all","All tags","Opens the sheet with the tags of all PDFs."],
+  ["monitor","Viewer\n2nd monitor","PDF viewer in its own window (e.g. on the second screen). Remembered."],
+  ["preview","Table\npreview …","Own sheet with the tags of all PDFs: PDF and drawing no. first, then the tag table columns in the order and visibility set, without X/Y. Excel via the icon in the table corner."],
+  ["table_profile","Table\nprofile","Save or load the view of all tables (columns, widths, sorting, zoom) as a file."]]],
+ ["3  Check", [
+  ["check_types","Check\ntypes","Pre-filter for the whole check: which tag types are checked and written out. See chapter “Check types”."],
+  ["prev","Previous\noccurrence","Previous occurrence of the selected tag. Shift+F3."],
+  ["next","Next\noccurrence","Next occurrence of the selected tag; after the last one the overview. F3."],
+  ["dups","Duplicate\ntags only","Shows only tags that occur more than once in the PDF."],
+  ["deviations","Project\ndeviations only","Only tags with a finding of the project check (active in project mode only)."],
+  ["link_review","Review\nImport list","Own sheet: all PDF tags against the import list – OK, Not in list, Missing in PDF, Drawing not scanned. See chapter “Data link”."],
+  ["filter_reset","Reset\nfilters","Resets sheet filters, column filters, value selections and “only …” switches in all tables."],
+  ["edit","Edit\ntable","Edit the review columns of the tag table (Review, Change, New value, Remark …)."],
+  ["save","Save\nreview","Save the review entries. Ctrl+S."]]],
+ ["4  Review / Redline", [
+  ["review","Review\nselection/bulk …","Create Redline PDF and review Excel per PDF and overall for selected or all PDFs."],
+  ["redline","Redline PDF\nselected PDF","Copy of the selected PDF with frame, item no. and comment per occurrence (the table filter applies)."],
+  ["review_xlsx","Review Excel\nselected PDF","Excel with one row per occurrence, drop-down list for the status and remark."]]],
+ ["5  Export", [
+  ["xlsx","Export\nExcel …","Files and tags of all PDFs as Excel (tags without X/Y, with review and check columns)."],
+  ["csv","Export\nCSV …","Tags as CSV (;) plus _Dateien.csv."],
+  ["open_exports","Export\nfolder","Opens the export folder in Explorer."]]],
+ ["Help", [
+  ["help","Manual","Opens this manual."],
+  ["about","About","Version and program information."],
+  ["language","Language","Interface in Deutsch, English (default) or Français; takes effect at once and is remembered."]]],
+ ["Admin", [
+  ["admin","Admin","Password protected: licence, access, locked areas and web server including offline report. See chapter “Admin &amp; web server”."]]]
+];
+
+/* Ablaufdiagramm englisch: [Titel, Unterzeilen, Erklaerung] je Schluessel; Lage und Art kommen aus W_DE */
+const W_EN = {
+ pdf: ["PDF plots", ["P&IDs from AutoCAD Plant 3D, source folders"], "PDF plots of the P&amp;IDs from the source folders (including subfolders) or opened individually. They are only read, never changed."],
+ cfg: ["Settings", ["paths, tag patterns, remembered views"], "Source and export folders, tag patterns (regex per tag type, exclusion list), remembered table views and switches in the data folder. Edited in the group “Project” (Paths, Tag patterns, Settings)."],
+ defs: ["Project definitions", ["code lists, tag structures, check rules"], "Project mode only: code lists, lists, tag structures and PDF check rules of a project. Taken over from P3D Tag Compliance (only read there) or created by yourself; edited in the dialog “Project definitions” with the tile editor."],
+ s1: ["1 · Import", ["detect tags,", "metadata, title block"], "Detection: reads per PDF the tags (equipment, instrument, valve, full tag, optionally pipe line) with every occurrence, the PDF metadata and the title block (drawing no., rev, author, checked). In the desktop app in the background with progress and cancel."],
+ s2: ["2 · View", ["page images in colour", "or monochrome"], "Page images for the PDF viewer, in colour or monochrome. Occurrences are marked with frames: green correct, red faulty, yellow duplicate."],
+ s3: ["3 · Check", ["duplicate tags,", "project check"], "Counts the occurrences per tag (duplicate tags) and in project mode checks every tag against the project definitions (columns “Project check” and “Project note”)."],
+ s4: ["4 · Review", ["item no., status,", "Redline"], "Every occurrence gets an item no. and an automatic review comment. Redline PDF and review Excel are made from this – for the selected PDF or in bulk."],
+ store: ["Review store", [], "The saved review entries per PDF (Review, Change, New value, Remark …), stored with “Save review”. Desktop app, bulk review and web server use the same state."],
+ s5: ["5 · Export", ["Excel data tables", "and CSV"], "Writes files and tags as real Excel data tables or as CSV (separator ;, UTF-8 with BOM)."],
+ desk: ["Desktop app", ["ribbon, tables, PDF viewer,", "dialogs, tile editor"], "Ribbon, sheets with tables (filters, right-click, remembered views), PDF viewer (also on the 2nd monitor) and the dialogs for paths, project definitions with tile editor and review selection/bulk. Starts and stops the web server on request (Admin)."],
+ web: ["Web server", ["the same functions in the browser,", "for users in the company network"], "Operation in the browser for users in the company network, with the same core as the desktop app. Started via the launcher card “Web server” or from the desktop app (Admin › Web server)."],
+ off: ["Offline report", ["one HTML file,", "no server, no internet"], "Summarises the results in a single HTML file that can be read without server and internet – for passing on."],
+ r1: ["Redline PDF", ["frames, item no., comments"], "Copy of the PDF with frame, item no. and PDF comment per occurrence; optionally on the layer “Review_DD.MM.YYYY”."],
+ r2: ["Review Excel", ["per PDF or overall"], "One row per occurrence with a status drop-down list, remark and checked by/on; per PDF or overall."],
+ r3: ["Excel / CSV", ["files, tags, visible view"], "Export of all files and tags and of the visible view of every table (Excel icon in the table corner)."],
+ r4: ["HTML report", ["readable offline"], "The report of the offline component: one file, opened in the browser."]
+};
+
+/* Kontextmenue-Demo: [Eintrag, Taste, Erklaerung]; null = Trennlinie; {v} = Zellwert, {col} = Spalte */
+const CM = {
+ de: [
+  ["Kopieren", "Strg+C", "Kopiert die markierten Zellen als Text (Tabulator-getrennt) – direkt in Excel einfügbar."],
+  ["Einfügen", "Strg+V", "Nur in beschreibbaren Zellen (Review-Spalten): ein Wert in alle markierten Zellen, ein Block ab der linken oberen."],
+  ["Zellen leeren", "Entf", "Leert die markierten Review-Zellen (gilt nach dem Speichern)."],
+  ["Alles markieren", "Strg+A", "Markiert alle Zellen der Tabelle."],
+  ["Zeile kopieren", "", "Kopiert alle sichtbaren Zellen der Zeile in der angezeigten Spaltenreihenfolge."],
+  ["Zeile mit Überschriften kopieren", "", "Wie „Zeile kopieren“, mit einer Kopfzeile darüber."], null,
+  ["Nur „{v}“ in „{col}“ zeigen", "", "Setzt die Wertauswahl der Spalte „{col}“ auf genau „{v}“. Das Filterfeld zeigt dann „1 / n“."],
+  ["Filter von „{col}“ zurücksetzen", "", "Entfernt Text- und Wertfilter dieser einen Spalte (nur aktiv, wenn sie gefiltert ist)."],
+  ["Alle Filter zurücksetzen", "", "Blattfilter, alle Spaltenfilter und Wertauswahlen der Tabelle zurücksetzen."], null,
+  ["Spalten …", "", "Dialog: Spalten verschieben (Nach oben/unten), ein- oder ausblenden, „Standard“ = wie eingelesen. Auch per Rechtsklick auf das Excel-Symbol."],
+  ["Nach Excel …", "", "Sichert die sichtbare Ansicht (gefilterte Zeilen, sichtbare Spalten) als Excel oder CSV."]
+ ],
+ en: [
+  ["Copy", "Ctrl+C", "Copies the selected cells as text (tab separated) – can be pasted straight into Excel."],
+  ["Paste", "Ctrl+V", "Only into writable cells (review columns): one value into all selected cells, a block starting at the top left one."],
+  ["Clear cells", "Del", "Clears the selected review cells (effective after saving)."],
+  ["Select all", "Ctrl+A", "Selects all cells of the table."],
+  ["Copy row", "", "Copies all visible cells of the row in the column order shown."],
+  ["Copy row with headers", "", "Like “Copy row”, with a header line above."], null,
+  ["Show only “{v}” in “{col}”", "", "Sets the value selection of column “{col}” to exactly “{v}”. The filter field then shows “1 / n”."],
+  ["Reset filter of “{col}”", "", "Removes text and value filter of this one column (only active if it is filtered)."],
+  ["Reset all filters", "", "Resets sheet filter, all column filters and value selections of the table."], null,
+  ["Columns …", "", "Dialog: move columns (up/down), show or hide them, “Default” = as imported. Also by right-clicking the Excel icon."],
+  ["To Excel …", "", "Saves the visible view (filtered rows, visible columns) as Excel or CSV."]
+ ]
+};
+
+const UI = {
+ en: {h1: "P3D PDF Reader – Manual", ver: "Version 1.0.96", search: "Search the manual … (e.g. Redline, F3, filter)", find: "Search", step: "Step ", over: "O", empty: "(empty)"},
+ de: {h1: "P3D PDF Reader – Handbuch", ver: "Stand Version 1.0.96", search: "Im Handbuch suchen … (z. B. Redline, F3, Filter)", find: "Suchen", step: "Schritt ", over: "Ü", empty: "(leer)"}
+};
+
+/* Sprache: Standard Englisch; Wahl wird im Browser gemerkt, ?lang=de|en hat Vorrang. */
+const NS = "http://www.w3.org/2000/svg", LIVE = new Set(["start", "workflow", "flow", "ribbon", "tables"]);   // interaktiv: nicht umschreiben
+const main = document.getElementById("main"), toc = document.getElementById("toc"), input = document.getElementById("q");
+let lang = "en", R = R_EN, W = [], sections = [], links = [], buttons = {}, originals = new Map(), io = null;
+
+function $(id) { return document.getElementById(id); }
+const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/* Workflow Schritt fuer Schritt: WF (workflow.js) bzw. WF_EN (workflow_en.js), erzeugt von tools/make_help_workflow.py */
+function figures(st) {                       // Bilder eines Schritts; Nummern laufen ueber alle Bilder weiter
+  const out = document.createDocumentFragment();
+  let n = 0;
+  for (const f of st.figs) {
+    const fig = document.createElement("div"); fig.className = "wffig";
+    const bigw = Math.max(100, Math.round(100 * f.w / 1100));
+    let pins = "", frames = "", items = "";
+    for (const m of f.marks) {
+      n++;
+      const [x, y, w, h] = m.rect, [px, py] = m.pin || m.rect;
+      pins += `<span class="pin" data-n="${n}" style="left:${px}%;top:${py}%">${n}</span>`;
+      frames += `<div class="frame" data-n="${n}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></div>`;
+      items += `<li data-n="${n}"><span class="snum">${n}</span><span><b>${esc(m.title)}</b>${esc(m.text)}</span></li>`;
+    }
+    fig.innerHTML = (f.caption ? `<div class="cap">${esc(f.caption)}</div>` : "") +
+      `<div class="shotbox"><div class="shotwrap" style="--bigw:${bigw}%;max-width:${Math.max(f.w, 420)}px"><img src="${f.img}" alt="${esc(f.caption || st.title)}" width="${f.w}" height="${f.h}" loading="lazy">${frames}${pins}</div></div>` +
+      `<ol class="pins">${items}</ol>`;
+    out.appendChild(fig);
+  }
+  return out;
+}
+function buildWorkflow() {
+  const data = lang === "en" ? (typeof WF_EN === "undefined" ? null : WF_EN) : (typeof WF === "undefined" ? null : WF);
+  if (!data) return;
+  const nav = $("wfnav"), host = $("wfsteps");
+  host.innerHTML = "";
+  let stepNo = 0;
+  for (const st of data) {
+    const label = st.id === "overview" ? UI[lang].over : String(++stepNo);
+    const a = document.createElement("a");
+    a.href = "#wf-" + st.id;
+    a.innerHTML = `<span class="snum">${label}</span>${esc(st.title)}`;
+    nav.appendChild(a);
+    const box = document.createElement("div");
+    box.className = "wfstep wfbox"; box.id = "wf-" + st.id;
+    box.innerHTML = `<h3><span class="snum">${label}</span>${st.id === "overview" ? "" : UI[lang].step + label + " · "}${esc(st.title)}</h3><p>${esc(st.intro)}</p>`;
+    box.appendChild(figures(st));
+    host.appendChild(box);
+  }
+  for (const slot of main.querySelectorAll(".wfref")) {      // dieselben Ansichten beim jeweiligen Thema
+    const st = data.find(s => s.id === slot.dataset.wf);
+    if (!st) continue;
+    const box = document.createElement("div");
+    box.className = "wfbox";
+    box.innerHTML = `<h4>${esc(st.title)}</h4><p>${esc(st.intro)}</p>`;
+    box.appendChild(figures(st));
+    slot.appendChild(box);
+  }
+}
+
+/* Menueband-Nachbau */
+function buildRibbon() {
+  const rib = $("rib");
+  buttons = {};
+  for (const [g, items] of R) {
+    const grp = document.createElement("div"); grp.className = "grp";
+    grp.innerHTML = `<div class="gh">${g}</div>`;
+    const row = document.createElement("div"); row.className = "btns";
+    for (const [key, label, text] of items) {
+      const b = document.createElement("button"); b.className = "rb"; b.type = "button";
+      b.innerHTML = `<img src="img/${key}.png" alt="">${label}`;
+      b.title = label.replace("\n", " ");
+      b.onclick = () => show(key);
+      buttons[key] = {b, g, label, text}; row.appendChild(b);
+    }
+    grp.appendChild(row); rib.appendChild(grp);
+  }
+  main.querySelectorAll(".step").forEach(s => s.onclick = () => {
+    $("ribbon").scrollIntoView({behavior: "smooth"}); show(s.dataset.go);
+  });
+}
+function show(key) {
+  for (const k in buttons) buttons[k].b.classList.toggle("on", k === key);
+  const x = buttons[key];
+  $("det").innerHTML = `<img src="img/${key}.png" alt=""><div><h4>${x.label.replace("\n", " ")}<span class="grpname">${x.g}</span></h4>${x.text}</div>`;
+}
+
+/* Ablaufdiagramm: [Schluessel, x, y, Breite, Hoehe, Art, Titel, Unterzeilen, Erklaerung] */
 function svgEl(tag, attrs, txt) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (txt) e.textContent = txt; return e; }
-for (const [k, x, y, w, h, cls, title, subs, text] of W) {
-  const g = svgEl("g", {class: "bx " + cls, "data-k": k, tabindex: "0"});
-  g.appendChild(svgEl("title", {}, title));
-  g.appendChild(svgEl("rect", {x, y, width: w, height: h, rx: 4}));
-  let ty = y + h / 2 - (16 + 14 * subs.length) / 2 + 12;
-  g.appendChild(svgEl("text", {class: "bt", x: x + w / 2, y: ty, "text-anchor": "middle"}, title));
-  for (const s of subs) { ty += 15; g.appendChild(svgEl("text", {class: "bs", x: x + w / 2, y: ty, "text-anchor": "middle"}, s)); }
-  g.addEventListener("click", () => wfShow(k));
-  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wfShow(k); } });
-  wfg.appendChild(g);
+function buildDiagram() {
+  W = lang === "de" ? W_DE : W_DE.map(b => [...b.slice(0, 6), ...W_EN[b[0]]]);
+  const wfg = $("wfboxes");
+  for (const [k, x, y, w, h, cls, title, subs] of W) {
+    const g = svgEl("g", {class: "bx " + cls, "data-k": k, tabindex: "0"});
+    g.appendChild(svgEl("title", {}, title));
+    g.appendChild(svgEl("rect", {x, y, width: w, height: h, rx: 4}));
+    let ty = y + h / 2 - (16 + 14 * subs.length) / 2 + 12;
+    g.appendChild(svgEl("text", {class: "bt", x: x + w / 2, y: ty, "text-anchor": "middle"}, title));
+    for (const s of subs) { ty += 15; g.appendChild(svgEl("text", {class: "bs", x: x + w / 2, y: ty, "text-anchor": "middle"}, s)); }
+    g.addEventListener("click", () => wfShow(k));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wfShow(k); } });
+    wfg.appendChild(g);
+  }
 }
 function wfShow(k) {
-  wfg.querySelectorAll(".bx").forEach(g => g.classList.toggle("on", g.dataset.k === k));
+  $("wfboxes").querySelectorAll(".bx").forEach(g => g.classList.toggle("on", g.dataset.k === k));
   const b = W.find(i => i[0] === k);
-  wfdet.innerHTML = `<div><h4>${b[6].replace("&", "&amp;")}</h4>${b[8]}</div>`;
+  $("wfdet").innerHTML = `<div><h4>${b[6].replace("&", "&amp;")}</h4>${b[8]}</div>`;
 }
 
 /* Kontextmenue-Demo */
-const cm = document.getElementById("cm"), cmx = document.getElementById("cmx"), demo = document.getElementById("demo");
-const heads = [...demo.querySelectorAll("th")].map(th => th.textContent);
 function openMenu(td, x, y) {
+  const demo = $("demo"), cm = $("cm");
   demo.querySelectorAll("tr").forEach(r => r.classList.remove("sel"));
   td.parentElement.classList.add("sel");
-  const v = td.textContent || "(leer)", col = heads[td.cellIndex];
-  const items = [
-    ["Kopieren", "Strg+C", "Kopiert die markierten Zellen als Text (Tabulator-getrennt) – direkt in Excel einfügbar."],
-    ["Einfügen", "Strg+V", "Nur in beschreibbaren Zellen (Review-Spalten): ein Wert in alle markierten Zellen, ein Block ab der linken oberen."],
-    ["Zellen leeren", "Entf", "Leert die markierten Review-Zellen (gilt nach dem Speichern)."],
-    ["Alles markieren", "Strg+A", "Markiert alle Zellen der Tabelle."],
-    ["Zeile kopieren", "", "Kopiert alle sichtbaren Zellen der Zeile in der angezeigten Spaltenreihenfolge."],
-    ["Zeile mit Überschriften kopieren", "", "Wie „Zeile kopieren“, mit einer Kopfzeile darüber."], null,
-    [`Nur „${v}“ in „${col}“ zeigen`, "", `Setzt die Wertauswahl der Spalte „${col}“ auf genau „${v}“. Das Filterfeld zeigt dann „1 / n“.`],
-    [`Filter von „${col}“ zurücksetzen`, "", "Entfernt Text- und Wertfilter dieser einen Spalte (nur aktiv, wenn sie gefiltert ist)."],
-    ["Alle Filter zurücksetzen", "", "Blattfilter, alle Spaltenfilter und Wertauswahlen der Tabelle zurücksetzen."], null,
-    ["Spalten …", "", "Dialog: Spalten verschieben (Nach oben/unten), ein- oder ausblenden, „Standard“ = wie eingelesen. Auch per Rechtsklick auf das Excel-Symbol."],
-    ["Nach Excel …", "", "Sichert die sichtbare Ansicht (gefilterte Zeilen, sichtbare Spalten) als Excel oder CSV."]
-  ];
+  const v = td.textContent || UI[lang].empty, col = demo.querySelectorAll("th")[td.cellIndex].textContent;
+  const fill = t => t.replaceAll("{v}", v).replaceAll("{col}", col);
   cm.innerHTML = "";
-  for (const it of items) {
+  for (const it of CM[lang]) {
     if (!it) { cm.appendChild(document.createElement("hr")); continue; }
-    const d = document.createElement("div");
-    d.innerHTML = `${it[0]}${it[1] ? `<span>${it[1]}</span>` : ""}`;
-    d.onclick = () => { cmx.innerHTML = `<b>${it[0]}</b> – ${it[2]}`; cm.style.display = "none"; };
+    const name = fill(it[0]), d = document.createElement("div");
+    d.innerHTML = `${name}${it[1] ? `<span>${it[1]}</span>` : ""}`;
+    d.onclick = () => { $("cmx").innerHTML = `<b>${name}</b> – ${fill(it[2])}`; cm.style.display = "none"; };
     cm.appendChild(d);
   }
   const r = demo.getBoundingClientRect();
@@ -671,33 +1193,38 @@ function openMenu(td, x, y) {
   cm.style.left = Math.min(x - r.left, r.width - cm.offsetWidth) + "px";
   cm.style.top = (y - r.top) + "px";
 }
-demo.addEventListener("contextmenu", e => {
-  const td = e.target.closest("td"); if (!td) return;
-  e.preventDefault(); openMenu(td, e.clientX, e.clientY);
-});
-let press;
-demo.addEventListener("touchstart", e => { const td = e.target.closest("td"); if (!td) return;
-  const t = e.touches[0]; press = setTimeout(() => openMenu(td, t.clientX, t.clientY), 550); }, {passive: true});
-demo.addEventListener("touchend", () => clearTimeout(press));
-document.addEventListener("click", e => { if (!cm.contains(e.target)) cm.style.display = "none"; });
-document.addEventListener("keydown", e => { if (e.key === "Escape") cm.style.display = "none"; });
-
-/* Inhaltsverzeichnis, Suche, aktiver Abschnitt */
-const sections = [...document.querySelectorAll("main section")], toc = document.getElementById("toc");
-for (const s of sections) {
-  const a = document.createElement("a"); a.href = "#" + s.id; a.innerHTML = s.dataset.title; a.dataset.id = s.id; toc.appendChild(a);
+function buildDemo() {
+  const demo = $("demo");
+  let press;
+  demo.addEventListener("contextmenu", e => {
+    const td = e.target.closest("td"); if (!td) return;
+    e.preventDefault(); openMenu(td, e.clientX, e.clientY);
+  });
+  demo.addEventListener("touchstart", e => { const td = e.target.closest("td"); if (!td) return;
+    const t = e.touches[0]; press = setTimeout(() => openMenu(td, t.clientX, t.clientY), 550); }, {passive: true});
+  demo.addEventListener("touchend", () => clearTimeout(press));
 }
-const links = [...toc.querySelectorAll("a")];
-const io = new IntersectionObserver(entries => entries.forEach(en => {
-  if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.dataset.id === en.target.id));
-}), {rootMargin: "-60px 0px -70% 0px"});
-sections.forEach(s => io.observe(s));
-const originals = new Map(), LIVE = new Set(["start", "workflow", "flow", "ribbon", "tables"]);   // interaktiv: nicht umschreiben
-function unmark(s) { if (originals.has(s)) s.innerHTML = originals.get(s); }
-document.getElementById("q").addEventListener("input", e => {
-  const q = e.target.value.trim().toLowerCase(); let shown = 0;
+
+/* Inhaltsverzeichnis und aktiver Abschnitt */
+function buildToc() {
+  sections = [...main.querySelectorAll("section")];
+  toc.innerHTML = "";
   for (const s of sections) {
-    if (!LIVE.has(s.id)) unmark(s);
+    const a = document.createElement("a"); a.href = "#" + s.id; a.textContent = s.dataset.title; a.dataset.id = s.id; toc.appendChild(a);
+  }
+  links = [...toc.querySelectorAll("a")];
+  if (io) io.disconnect();
+  io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle("on", a.dataset.id === en.target.id));
+  }), {rootMargin: "-60px 0px -70% 0px"});
+  sections.forEach(s => io.observe(s));
+}
+
+/* Suche */
+function search() {
+  const q = input.value.trim().toLowerCase(); let shown = 0;
+  for (const s of sections) {
+    if (!LIVE.has(s.id) && originals.has(s)) s.innerHTML = originals.get(s);
     const hit = !q || s.textContent.toLowerCase().includes(q) ||
       (s.id === "ribbon" && R.some(([g, it]) => it.some(i => (i[1] + i[2]).toLowerCase().includes(q)))) ||
       (s.id === "flow" && W.some(i => (i[6] + i[8]).toLowerCase().includes(q)));
@@ -706,18 +1233,83 @@ document.getElementById("q").addEventListener("input", e => {
     if (hit) shown++;
     if (hit && q && !LIVE.has(s.id)) {
       if (!originals.has(s)) originals.set(s, s.innerHTML);
-      const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+      const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
       const walk = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); const nodes = [];
       while (walk.nextNode()) if (re.test(walk.currentNode.nodeValue)) nodes.push(walk.currentNode);
-      for (const n of nodes) { const span = document.createElement("span");
-        span.innerHTML = n.nodeValue.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(re, "<mark>$1</mark>");
-        n.replaceWith(span); }
+      for (const n of nodes) {
+        const span = document.createElement("span");      // ungerade Teile sind die Treffer
+        span.innerHTML = n.nodeValue.split(new RegExp(re.source, "gi")).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join("");
+        n.replaceWith(span);
+      }
     }
   }
   if (q) { const f = W.find(i => (i[6] + i[8]).toLowerCase().includes(q)); if (f) wfShow(f[0]); }
   if (q) { const k = Object.keys(buttons).find(k => (buttons[k].label + buttons[k].text).toLowerCase().includes(q)); if (k) show(k); }
-  document.getElementById("empty").style.display = shown ? "none" : "block";
+  $("empty").style.display = shown ? "none" : "block";
+}
+
+function render(next) {
+  lang = next;
+  R = lang === "de" ? R_DE : R_EN;
+  const ui = UI[lang];
+  document.documentElement.lang = lang;
+  document.title = ui.h1;
+  $("h1").textContent = ui.h1;
+  $("ver").textContent = ui.ver;
+  input.placeholder = ui.search;
+  input.setAttribute("aria-label", ui.find);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  main.replaceChildren($("t-" + lang).content.cloneNode(true));
+  originals = new Map();
+  buildWorkflow();
+  buildRibbon();
+  buildDiagram();
+  buildDemo();
+  buildToc();
+  if (input.value) search();
+}
+
+/* Ereignisse, die nur einmal angemeldet werden */
+function select(step, n) {
+  step.querySelectorAll(".on").forEach(e => e.classList.remove("on"));
+  step.querySelectorAll(`[data-n="${n}"]`).forEach(e => e.classList.add("on"));
+}
+document.addEventListener("click", e => {
+  const cm = $("cm"); if (cm && !cm.contains(e.target)) cm.style.display = "none";
+  const step = e.target.closest && e.target.closest(".wfbox"); if (!step) return;
+  const hit = e.target.closest(".pin, ol.pins li");
+  if (hit) {
+    select(step, hit.dataset.n);
+    const pin = step.querySelector(`.pin[data-n="${hit.dataset.n}"]`), li = step.querySelector(`ol.pins li[data-n="${hit.dataset.n}"]`);
+    (hit.classList.contains("pin") ? li : pin).scrollIntoView({behavior: "smooth", block: "nearest", inline: "center"});
+    return;
+  }
+  if (e.target.tagName === "IMG" && e.target.parentElement.classList.contains("shotwrap")) e.target.parentElement.classList.toggle("big");
 });
+document.addEventListener("mouseover", e => {
+  const hit = e.target.closest(".pin, ol.pins li"), step = e.target.closest(".wfbox");
+  if (hit && step) step.querySelectorAll(`.frame[data-n="${hit.dataset.n}"]`).forEach(f => f.classList.add("on"));
+});
+document.addEventListener("mouseout", e => {
+  const hit = e.target.closest(".pin, ol.pins li"), step = e.target.closest(".wfbox");
+  if (hit && step) step.querySelectorAll(`.frame[data-n="${hit.dataset.n}"]:not(.keep)`).forEach(f => {
+    if (!step.querySelector(`li.on[data-n="${hit.dataset.n}"]`)) f.classList.remove("on");
+  });
+});
+document.addEventListener("keydown", e => { const cm = $("cm"); if (e.key === "Escape" && cm) cm.style.display = "none"; });
+input.addEventListener("input", search);
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  if (b.dataset.lang === lang) return;
+  const current = links.find(a => a.classList.contains("on")), top = window.scrollY < 40;
+  render(b.dataset.lang);
+  try { localStorage.setItem("p3d-help-lang", lang); } catch (e) { /* ohne Speicher gilt Englisch */ }
+  if (current && !top) $(current.dataset.id).scrollIntoView();      // beim selben Kapitel bleiben
+});
+
+let start = new URLSearchParams(location.search).get("lang");
+if (!start) { try { start = localStorage.getItem("p3d-help-lang"); } catch (e) { start = null; } }
+render(start === "de" ? "de" : "en");
+if (location.hash) { const target = $(location.hash.slice(1)); if (target) target.scrollIntoView(); }
 </script>
 </body>
 </html>

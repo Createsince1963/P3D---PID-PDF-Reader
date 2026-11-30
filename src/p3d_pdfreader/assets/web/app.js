@@ -13,7 +13,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const OFFLINE = window.P3D_OFFLINE || null;
 // Funktionen, die den Server brauchen - im Offline-Bericht ausgeblendet
 const SERVER_CMDS = new Set(["scan", "upload", "pipes", "clear", "bulk", "redline", "review", "exportXlsx", "exportCsv",
-  "openPdf", "report"]);
+  "openPdf", "report", "linkReview", "multitag", "twoTag", "linkCols", "join", "autofill", "showRemoved", "notes",
+  "viewPdf", "single", "excelFiles", "excelTags", "excelAll", "excelLink", "reviewTable", "handbook", "types"]);
 function offlineGet(path) {
   const m = path.match(/^files\/(\d+)\/(tags|pages)$/);
   if (m) return m[2] === "tags" ? OFFLINE.tags[m[1]] || [] : OFFLINE.pages[m[1]] || [];
@@ -27,7 +28,8 @@ function offlineGet(path) {
 // ---- Server ------------------------------------------------------------------------------------------------
 async function api(path, options = {}) {
   if (OFFLINE) throw new Error("Im Offline-Bericht nicht verfügbar – dafür die Web-Version oder die Desktop-App nutzen");
-  const res = await fetch("/api/" + path, { credentials: "same-origin", ...options });
+  const headers = { ...(options.headers || {}), "X-View": encodeURIComponent(JSON.stringify(state.view)) };
+  const res = await fetch("/api/" + path, { credentials: "same-origin", ...options, headers });
   if (!res.ok) {
     let msg = res.status + " " + res.statusText;
     try { msg = (await res.json()).error || msg; } catch { /* kein JSON */ }
@@ -63,29 +65,24 @@ class Table {
     this.el = el; this.o = opts; this.cols = opts.columns; this.rows = []; this.view = [];
     this.filters = {}; this.globalFilter = ""; this.extraFilter = null; this.sort = null;
     this.sel = new Set(); this.anchor = null; this.current = null;
-    this.rowH = 22;
+    this.rowH = 22; this.currentCol = 0;
     el.tabIndex = 0;
     el.innerHTML = `<div class="t-head"><div class="t-hrow"></div><div class="t-frow"></div></div><div class="t-body"></div>`;
     this.head = $(".t-hrow", el); this.frow = $(".t-frow", el); this.body = $(".t-body", el);
-    const tpl = this.cols.map(c => (c.width || 100) + "px").join(" ");
-    const total = this.cols.reduce((s, c) => s + (c.width || 100), 0);
-    for (const r of [this.head, this.frow]) { r.style.gridTemplateColumns = tpl; r.style.width = total + "px"; }
-    this.tpl = tpl; this.total = total;
-    this.body.style.width = total + "px";
-    this.cols.forEach((c, i) => {
-      const h = document.createElement("div");
-      h.textContent = c.label; h.title = c.title || c.label;
-      h.onclick = () => this.toggleSort(i);
-      this.head.appendChild(h);
-      const f = document.createElement("div");
-      const inp = Object.assign(document.createElement("input"), { type: "search", placeholder: "Filter" });
-      inp.oninput = () => { this.filters[c.key] = inp.value.trim().toLowerCase(); this.refresh(); };
-      f.appendChild(inp); this.frow.appendChild(f);
-    });
+    this.build();
     el.addEventListener("scroll", () => this.paint());
     this.body.addEventListener("mousedown", e => {
       const div = e.target.closest(".t-row");
-      if (div) { e.preventDefault(); el.focus(); this.click(+div.dataset.i, e); }
+      if (!div) return;
+      e.preventDefault(); el.focus();
+      const cell = e.target.closest(".t-row > div");
+      if (cell) this.currentCol = [...div.children].indexOf(cell);
+      if (e.button === 2) {                              // Rechtsklick: vorhandene Auswahl behalten
+        const r = this.view[+div.dataset.i];
+        if (!this.sel.has(r)) { this.sel = new Set([r]); this.current = r; this.anchor = r; this.paintSel(); }
+        return;
+      }
+      this.click(+div.dataset.i, e);
     });
     this.body.addEventListener("dblclick", e => {
       const div = e.target.closest(".t-row");
@@ -96,6 +93,34 @@ class Table {
     });
     el.addEventListener("keydown", e => this.key(e));
     new ResizeObserver(() => this.paint()).observe(el);
+  }
+  build() {
+    const tpl = this.cols.map(c => (c.width || 100) + "px").join(" ");
+    const total = this.cols.reduce((s, c) => s + (c.width || 100), 0);
+    this.head.innerHTML = ""; this.frow.innerHTML = "";
+    for (const r of [this.head, this.frow]) { r.style.gridTemplateColumns = tpl; r.style.width = total + "px"; }
+    this.tpl = tpl; this.total = total;
+    this.body.style.width = total + "px";
+    this.cols.forEach((c, i) => {
+      const h = document.createElement("div");
+      h.textContent = c.label; h.title = c.title || c.label;
+      if (c.imp) h.classList.add("imp");
+      h.onclick = () => this.toggleSort(i);
+      this.head.appendChild(h);
+      const f = document.createElement("div");
+      const inp = Object.assign(document.createElement("input"), { type: "search", placeholder: "Filter" });
+      inp.value = this.filters[c.key] || "";
+      inp.oninput = () => { this.filters[c.key] = inp.value.trim().toLowerCase(); this.refresh(); };
+      f.appendChild(inp); this.frow.appendChild(f);
+    });
+  }
+  setColumns(cols) {
+    if (this.cols.map(c => c.key + c.width).join() === cols.map(c => c.key + c.width).join()) { this.cols = cols; this.paint(); return; }
+    const keys = new Set(cols.map(c => c.key));
+    for (const k of Object.keys(this.filters)) if (!keys.has(k)) delete this.filters[k];
+    this.cols = cols; this.sort = null;
+    this.build();
+    this.refresh();
   }
   setRows(rows, keepSelection = true) {
     const keyOf = this.o.key || (r => r);
@@ -155,7 +180,7 @@ class Table {
       const r = this.view[i];
       const cls = ["t-row", this.o.rowClass ? this.o.rowClass(r) : "", this.sel.has(r) ? "sel" : ""].join(" ");
       html += `<div class="${cls}" data-i="${i}" style="top:${i * this.rowH}px;grid-template-columns:${this.tpl};width:${this.total}px">` +
-        this.cols.map(c => `<div class="${c.num ? "num" : ""}" title="${esc(this.text(r, c))}">${esc(this.text(r, c))}</div>`).join("") + "</div>";
+        this.cols.map(c => `<div class="${c.num ? "num" : ""} ${c.cls ? c.cls(r) : ""}" title="${esc((c.tip && c.tip(r)) || this.text(r, c))}">${esc(this.text(r, c))}</div>`).join("") + "</div>";
     }
     this.body.innerHTML = html || (this.rows.length ? "" : `<div class="t-empty">${esc(this.o.empty || "Keine Daten")}</div>`);
   }
@@ -239,10 +264,16 @@ class Viewer {
     this.svg = $(".v-svg", root); this.badges = $(".v-badges", root); this.info = $(".v-info", root); this.empty = $(".v-empty", root);
     this.file = null; this.pages = []; this.page = -1; this.s = 1; this.tx = 0; this.ty = 0; this.rot = 0;
     this.dups = []; this.marks = null; this.seq = 0; this.onPage = null; this.mono = false;
+    this.notes = null; this.onNoteMove = null; this.onNoteReset = null;
     this.found = []; this.faulty = [];   // alle gefundenen Tags gruen, fehlerhafte rot umrandet (je Tag [[Seite, Rechteck]])
     this.stage.style.display = "none";
     this.bindMouse();
-    new ResizeObserver(() => this.file && this.apply()).observe(root);
+    // Feld war beim Zoomen noch ohne Groesse (Multi-Ansicht): Zoom nachholen, sobald es Platz hat
+    this.want = null;
+    new ResizeObserver(() => {
+      if (!this.file) return;
+      if (!(this.s > 0.001) && this.want && root.clientWidth) this.want(); else this.apply();
+    }).observe(root);
   }
   async open(file) {
     if (this.file && file && this.file.id === file.id) return;
@@ -311,6 +342,7 @@ class Viewer {
   }
   fit() {
     if (!this.file) return;
+    this.want = () => this.fit();
     const [w, h] = this.size, turned = this.rot % 180 !== 0;
     const cw = this.root.clientWidth, ch = this.root.clientHeight;
     this.s = 0.98 * Math.min(cw / (turned ? h : w), ch / (turned ? w : h));
@@ -323,6 +355,7 @@ class Viewer {
   }
   zoom(f) { this.zoomAt(f, this.root.clientWidth / 2, this.root.clientHeight / 2); }
   zoomRect(r) {
+    this.want = () => this.zoomRect(r);
     const pad = 90, turned = this.rot % 180 !== 0;
     const rw = r[2] - r[0] + 2 * pad, rh = r[3] - r[1] + 2 * pad;
     const cw = this.root.clientWidth, ch = this.root.clientHeight;
@@ -361,19 +394,37 @@ class Viewer {
       const b = r.getBoundingClientRect();
       this.zoomAt(Math.pow(1.0015, -e.deltaY), e.clientX - b.left, e.clientY - b.top);
     }, { passive: false });
-    let drag = null;
+    let drag = null, note = null;
+    const local = e => { const b = r.getBoundingClientRect(); return this.toPage(e.clientX - b.left, e.clientY - b.top); };
     r.addEventListener("pointerdown", e => {
       if (e.button !== 0) return;
+      const n = this.noteAt(e.target);
+      r.setPointerCapture(e.pointerId);
+      if (n) { note = { n, from: local(e), rect: [...n.rect], moved: false }; return; }
       drag = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty };
-      r.setPointerCapture(e.pointerId); r.classList.add("drag");
+      r.classList.add("drag");
     });
     r.addEventListener("pointermove", e => {
+      if (note) {
+        const p = local(e), dx = p[0] - note.from[0], dy = p[1] - note.from[1], o = note.rect;
+        note.n.rect = [o[0] + dx, o[1] + dy, o[2] + dx, o[3] + dy];
+        note.moved = note.moved || Math.abs(dx) + Math.abs(dy) > 0.5;
+        this.draw();
+        return;
+      }
       if (!drag) return;
       this.tx = drag.tx + e.clientX - drag.x; this.ty = drag.ty + e.clientY - drag.y; this.apply();
     });
-    const end = () => { drag = null; r.classList.remove("drag"); };
+    const end = () => {
+      if (note && note.moved && this.onNoteMove) this.onNoteMove(note.n.key, +note.n.rect[0].toFixed(2), +note.n.rect[1].toFixed(2));
+      note = null; drag = null; r.classList.remove("drag");
+    };
     r.addEventListener("pointerup", end); r.addEventListener("pointercancel", end);
-    r.addEventListener("dblclick", () => this.fit());
+    r.addEventListener("contextmenu", e => {
+      const n = this.noteAt(e.target);
+      if (n && this.onNoteReset) { e.preventDefault(); this.onNoteReset(n.key); }
+    });
+    r.addEventListener("dblclick", e => { if (!this.noteAt(e.target)) this.fit(); });
   }
   // Markierungen: gelb = doppelte Tags dieser Seite, Rahmen + Nummer = Fundstellen des gewaehlten Tags
   setDuplicates(groups) { this.dups = groups; this.draw(); }
@@ -382,7 +433,10 @@ class Viewer {
     const pad = 3;
     let html = "";
     for (const hits of this.dups) for (const [p, r] of hits) if (p === this.page)
-      html += `<rect class="v-dup" x="${r[0] - pad}" y="${r[1] - pad}" width="${r[2] - r[0] + 2 * pad}" height="${r[3] - r[1] + 2 * pad}"/>`;
+      html += `<rect class="v-dup" x="${r[0] - pad}" y="${r[1] - pad}" width="${r[2] - r[0] + 2 * pad}" height="${r[3] - r[1] + 2 * pad}"/>` +
+        `<rect class="v-redtext" x="${r[0]}" y="${r[1]}" width="${r[2] - r[0]}" height="${r[3] - r[1]}"/>`;
+    for (const hits of this.faulty) for (const [p, r] of hits) if (p === this.page)     // Fehler: Tag-Schrift rot
+      html += `<rect class="v-redtext" x="${r[0]}" y="${r[1]}" width="${r[2] - r[0]}" height="${r[3] - r[1]}"/>`;
     for (const [groups, cls] of [[this.found, ""], [this.faulty, " bad"]])
       for (const hits of groups) for (const [p, r] of hits) if (p === this.page)
         html += `<rect class="v-found${cls}" x="${r[0] - pad}" y="${r[1] - pad}" width="${r[2] - r[0] + 2 * pad}" height="${r[3] - r[1] + 2 * pad}"/>`;
@@ -390,9 +444,29 @@ class Viewer {
       if (p !== this.page) return;
       html += `<rect class="v-mark ${i === this.marks.focus ? "focus" : ""}" x="${r[0] - pad - 1}" y="${r[1] - pad - 1}" width="${r[2] - r[0] + 2 * pad + 2}" height="${r[3] - r[1] + 2 * pad + 2}"/>`;
     });
+    if (this.notes) for (const n of this.notes.notes) if (n.page === this.page) html += this.noteSvg(n);
     this.svg.innerHTML = html;
     this.placeBadges();
   }
+  // Roter Multi-Tag-Eintrag wie in der PDF: Rahmen am Tag, Textfeld, Linie dazwischen (naechste Punkte)
+  leader(n) {
+    const near = (r, x, y) => [Math.min(Math.max(x, r[0]), r[2]), Math.min(Math.max(y, r[1]), r[3])];
+    const r = n.rect, start = near(n.box, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2);
+    return [start, near(r, start[0], start[1])];
+  }
+  noteSvg(n) {
+    const { font, line_height: lh } = this.notes, r = n.rect, [a, b] = this.leader(n);
+    const text = n.lines.map((t, i) => `<text x="${r[0] + 2}" y="${r[1] + 1 + font + i * lh}" font-size="${font}">${esc(t)}</text>`).join("");
+    const blue = n.emsr && !n.alert ? " emsr" : "", t = n.box;
+    const red = n.emsr && n.alert ? `<rect class="v-redtext" x="${t[0] + 3}" y="${t[1] + 3}" width="${t[2] - t[0] - 6}" height="${t[3] - t[1] - 6}"/>` : "";
+    return red + `<line class="v-leader${blue}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>` +
+      `<g class="v-note${blue}" data-key="${esc(n.key)}"><rect x="${r[0]}" y="${r[1]}" width="${r[2] - r[0]}" height="${r[3] - r[1]}"/>${text}</g>`;
+  }
+  noteAt(target) {
+    const g = target.closest && target.closest(".v-note");
+    return g && this.notes ? this.notes.notes.find(n => n.key === g.dataset.key) : null;
+  }
+  setNotes(data) { this.notes = data; this.draw(); }
   placeBadges() {
     if (!this.marks || this.marks.hits.length < 2) { this.badges.innerHTML = ""; return; }
     let html = "";
@@ -407,7 +481,10 @@ class Viewer {
 }
 
 // ---- Anwendung --------------------------------------------------------------------------------------------------
-const state = { files: [], file: null, tags: [], allTags: null, dupsOnly: false, nav: null, scanTimer: null };
+const VIEW_DEFAULT = { exclude: [], two_tag: false, join: "pdf", link_cols: true, removed: false };
+const state = { files: [], file: null, tags: [], allTags: null, dupsOnly: false, faultsOnly: false, nav: null,
+  scanTimer: null, info: {}, view: { ...VIEW_DEFAULT, ...(OFFLINE ? {} : store.get("view", {})) },
+  scanCols: !!store.get("scanCols", false), reviewTable: !!store.get("reviewTable", false), notesOn: true, multi: null };
 
 const fileCols = [
   { key: "drawing_no", label: "Zeichnungsnr.", width: 210, get: r => r.drawing_no || r.name },
@@ -443,42 +520,49 @@ const REVIEW_UNMARKED = ["No Tag"];    // kein Tag: keine Markierung im Viewer (
 state.pending = {};             // fileId -> {"Typ|Tag": {type, tag, fields: {Feld: Wert}}} (noch nicht gespeichert)
 const tagCols = [
   { key: "type", label: "Typ", width: 120 },
-  { key: "tag", label: "Tag", width: 200 },
+  { key: "tag", label: "Tag", width: 200, cls: r => r.duplicate || r.multi ? "tag-multi" : "" },
   { key: "count", label: "Anzahl", width: 60, num: true },
   { key: "pages", label: "Seiten", width: 90 },
+  { key: "comment", label: "Kommentar", width: 220 },
   ...auditCols(),
 ];
 const allCols = [
   { key: "drawing_no", label: "Zeichnungsnr.", width: 220, get: r => r.drawing_no || r.pdf },
   { key: "type", label: "Typ", width: 120 },
-  { key: "tag", label: "Tag", width: 200 },
+  { key: "tag", label: "Tag", width: 200, cls: r => r.duplicate || r.multi ? "tag-multi" : "" },
   { key: "count", label: "Anzahl", width: 60, num: true },
   { key: "pages", label: "Seiten", width: 90 },
   ...auditCols().map(c => ({ ...c, edit: undefined, title: c.label })),
   { key: "pdf", label: "PDF", width: 280 },
 ];
-const isFaulty = r => state.reviewFaulty.includes((r.audit || {}).Review || "");
+const reviewOf = r => (r.audit || {}).Review || "";
+state.reviewAccepted = ["OK", "Nicht relevant"];
+const isFaulty = r => state.reviewFaulty.includes(reviewOf(r)) || (!!r.rule_fault && !state.reviewAccepted.includes(reviewOf(r)));
+const isDeviation = r => !!r.rule_fault || !!r.multi;
+const rowKey = r => r.na ? "na|" + r.n : r.type + "|" + r.tag;
 const isMarked = r => !REVIEW_UNMARKED.includes((r.audit || {}).Review || "");
 
 const tblFiles = new Table($("#tblFiles"), {
   columns: fileCols, multi: true, key: r => r.id, empty: "Noch keine PDFs eingelesen – „Quellordner scannen“ oder „PDFs hochladen“.",
   rowClass: r => r.error ? "err" : "", onSelect: r => openFile(r), onView: () => updateNote(),
 });
+const tagRowClass = r => [r.duplicate ? "dup" : "", isFaulty(r) ? "err" : "", r.removed ? "removed" : "", r.na ? "na" : ""].join(" ");
 const tblTags = new Table($("#tblTags"), {
-  columns: tagCols, key: r => r.type + "|" + r.tag, empty: "Keine Tags",
-  rowClass: r => [r.duplicate ? "dup" : "", isFaulty(r) ? "err" : ""].join(" "), onSelect: (r, again) => selectTag(r, again),
+  columns: tagCols, multi: true, key: rowKey, empty: "Keine Tags",
+  rowClass: tagRowClass, onSelect: (r, again) => selectTag(r, again),
   onView: () => updateNote(), onEdit: (r, c, v) => editAudit(r, c.edit, v),
 });
 const tblAll = new Table($("#tblAll"), {
   columns: allCols, key: r => r.file + "|" + r.type + "|" + r.tag, empty: "Keine Tags",
-  rowClass: r => r.duplicate ? "dup" : "", onActivate: r => gotoTag(r.file, r.type, r.tag),
+  rowClass: tagRowClass, onActivate: r => gotoTag(r.file, r.type, r.tag),
 });
-const dupFilter = r => !state.dupsOnly || r.duplicate;
+const dupFilter = r => (!state.dupsOnly || r.duplicate) && (!state.faultsOnly || isDeviation(r));
 tblTags.extraFilter = dupFilter; tblAll.extraFilter = dupFilter;
 
 const viewer = new Viewer($("#viewer"));
 function setMono(on) {
   viewer.setMono(on);
+  if (state.multi) state.multi.panes.forEach(p => p.view && p.view.setMono(on));
   $("#monoBtn").classList.toggle("on", viewer.mono);
   store.set("monochrome", viewer.mono);
 }
@@ -510,18 +594,20 @@ async function openFile(file) {
   state.file = file; state.nav = null;
   $("#tagsTitle").textContent = `Tags: ${file.drawing_no || file.name}`;
   $("#viewerTitle").textContent = `PDF-Viewer: ${file.name}`;
-  viewer.setMarks(null); viewer.setInfo("");
+  closeMulti();
+  viewer.setMarks(null); viewer.setInfo(""); viewer.notes = null;
   state.tags = await getJson(`files/${file.id}/tags`);
   if (state.file !== file) return;
   tblTags.setRows(state.tags, false);
   markReviewInViewer();
   await viewer.open(file);
   viewer.draw();
+  await refreshNotes();
 }
 
 // ---- Audit / Review-Spalten bearbeiten und speichern ----------------------------------------------------------
 function markReviewInViewer() {       // wie Desktop: "Korrektur erforderlich" rot, "No Tag" ohne, alle anderen gruen
-  const marked = state.tags.filter(isMarked);
+  const marked = state.tags.filter(t => !t.na && !t.removed && isMarked(t));
   viewer.dups = marked.filter(t => t.duplicate).map(t => t.hits);
   viewer.found = marked.filter(t => !isFaulty(t)).map(t => t.hits);
   viewer.faulty = marked.filter(isFaulty).map(t => t.hits);
@@ -537,6 +623,7 @@ function auditUser() {
 }
 const pendingCount = () => Object.values(state.pending).reduce((s, p) => s + Object.keys(p).length, 0);
 function editAudit(row, field, value) {
+  if (row.na || row.removed) { status("Diese Zeile kann nicht bearbeitet werden."); return; }
   const user = auditUser();
   row.audit = row.audit || {};
   row.audit[field] = value;
@@ -563,7 +650,7 @@ async function saveAudit(silent = false) {
     const res = await postJson("audit", { id: +id, changes, user: store.get("user", "") });
     n += res.saved;
     delete state.pending[id];
-    if (state.file && state.file.id === +id) { state.tags = res.tags; tblTags.setRows(state.tags); markReviewInViewer(); }
+    if (state.file && state.file.id === +id) setTags(res.tags);
   }
   state.allTags = null;
   status(`Audit gespeichert: ${n} Feld(er) – auf dem Server wie „Review speichern“ der Desktop-App (data\\reviews). Redline und Review-Excel enthalten die Einträge.`);
@@ -609,6 +696,8 @@ function exportAuditCsv() {
 
 // Fundstellen-Navigation wie in der Desktop-App
 function selectTag(tag, again) {
+  closeMulti();
+  if (!tag.hits.length) { state.nav = null; viewer.setMarks(null); viewer.setInfo(""); return; }
   if (again && state.nav && state.nav.tag === tag) return step(1);
   state.nav = { tag, focus: tag.hits.length === 1 ? 0 : null };
   showNav();
@@ -616,7 +705,7 @@ function selectTag(tag, again) {
 function step(dir) {
   if (!state.nav) {
     const t = tblTags.current || tblTags.view[0];
-    if (!t) return;
+    if (!t || !t.hits.length) return;
     tblTags.select(t);
     state.nav = { tag: t, focus: null };
   }
@@ -659,12 +748,13 @@ function showSheet(name) {
   $$(".sheet-tab").forEach(b => b.classList.toggle("active", b.dataset.sheet === name));
   $$(".sheet").forEach(s => s.classList.toggle("active", s.id === "sheet-" + name));
   if (name === "all") loadAllTags().catch(e => status("Fehler: " + e.message));
+  if (name === "link") loadLinkReview().catch(e => status("Fehler: " + e.message));
 }
 
 // Auswahl fuer Redline/Review: gefilterte Tag-Tabelle (wie Desktop: "Es gilt der Tabellenfilter")
 function filteredKeys() {
   const filtered = tblTags.view.length !== state.tags.length;
-  return filtered ? tblTags.view.map(t => [t.type, t.tag]) : null;
+  return filtered ? tblTags.view.filter(t => !t.na).map(t => [t.type, t.tag]) : null;
 }
 function needFile() {
   if (!state.file) { status("Bitte zuerst eine PDF in der Dateiliste wählen."); return false; }
@@ -744,21 +834,27 @@ function bulkDialog() {
     <div class="section">PDFs</div>
     <label><input type="radio" name="scope" value="marked" ${o.scope === "marked" ? "checked" : ""} ${marked.length ? "" : "disabled"}> Markierte PDFs (${marked.length})</label>
     <label><input type="radio" name="scope" value="all" ${o.scope === "all" || !marked.length ? "checked" : ""}> Alle eingelesenen PDFs (${state.files.length})</label>
+    <label><input type="checkbox" id="bOnlyMulti" ${o.only_multi_all && linkActive() ? "checked" : ""} ${linkActive() ? "" : "disabled"}> Alle Ausgaben nur für PDFs mit Multi-Tags</label>
     <div class="section">Ausgaben</div>
     <label><input type="checkbox" id="bRed" ${o.redline ? "checked" : ""}> Redline-PDF je PDF</label>
     <label><input type="checkbox" id="bEach" ${o.review_each ? "checked" : ""}> Review-Excel je PDF</label>
+    <label><input type="checkbox" id="bMulti" ${o.multitag && linkActive() ? "checked" : ""} ${linkActive() ? "" : "disabled"}> Multi-Tag-PDF je PDF</label>
+    <label><input type="checkbox" id="bMultiOnly" ${o.multi_only !== false ? "checked" : ""} ${linkActive() ? "" : "disabled"}> Multi-Tag-PDF nur für PDFs mit Multi-Tags</label>
     <label><input type="checkbox" id="bTotal" ${o.review_total ? "checked" : ""}> Review-Excel gesamt</label>
     <div class="note">Ergebnis: ZIP-Datei mit Unterordner <code>Review_&lt;Zeitstempel&gt;</code> als Download. Die Original-PDFs bleiben unverändert.</div>
     <div class="buttons"><button class="btn" id="bClose">Abbrechen</button><button class="btn primary" id="bGo">Erstellen</button></div>`);
   $("#bClose", m).onclick = closeModal;
   $("#bGo", m).onclick = async () => {
     const scope = $("input[name=scope]:checked", m).value;
-    const opts = { redline: $("#bRed", m).checked, review_each: $("#bEach", m).checked, review_total: $("#bTotal", m).checked };
+    const opts = { redline: $("#bRed", m).checked, review_each: $("#bEach", m).checked, review_total: $("#bTotal", m).checked,
+      multitag: $("#bMulti", m).checked, multi_only: $("#bMultiOnly", m).checked,
+      only_multi_all: $("#bOnlyMulti", m).checked };
     store.set("bulk", { scope, ...opts });
-    if (!opts.redline && !opts.review_each && !opts.review_total) return;
+    if (!opts.redline && !opts.review_each && !opts.review_total && !opts.multitag) return;
     const ids = scope === "marked" ? marked.map(f => f.id) : null;
     closeModal();
-    await run(() => download("bulk", { ids, options: opts }, "Review Bulk"));
+    const placed = Object.fromEntries((ids ? marked : state.files).map(f => [f.id, notePositions(f)]));
+    await run(() => download("bulk", { ids, options: opts, mono: viewer.mono, table: tableSpec(), placed }, "Review Bulk"));
   };
 }
 
@@ -803,6 +899,9 @@ function helpDialog() {
       Umschalt+F3 zurück. Doppelte Tags sind gelb. Mausrad zoomt, Ziehen verschiebt, Doppelklick zeigt die ganze Seite.</div>
     <div class="section">Ausgaben</div><div class="note">Redline-PDF, Review-Excel und Export kommen als Download. Es gilt der
       Filter der Tag-Tabelle (z. B. „Nur doppelte“).</div>
+    <div class="section">Gemeinsame Einstellungen</div><div class="note">Projekt, Importliste, Datenlinks, Pfade und
+      Tag-Muster stellt die Desktop-App am Server-PC ein; der Browser liest sie nur. Prüftypen, 2TAG, Abgleich, Spalten
+      und Positionen der Einträge gelten nur für diesen Browser. Das ganze Handbuch: Knopf „Handbuch“.</div>
     <div class="buttons"><button class="btn primary" id="hClose">OK</button></div>`);
   $("#hClose", m).onclick = closeModal;
 }
@@ -819,7 +918,7 @@ const commands = {
     $$("[data-cmd=pipes]").forEach(b => b.classList.toggle("on", state.pipes));
     status(state.pipes ? "Rohrleitungsnummern werden beim nächsten Scan/Upload mit eingelesen." : "Rohrleitungsnummern: aus.");
   },
-  clear: () => run(async () => { await postJson("clear"); state.file = null; state.tags = []; tblTags.setRows([]); await viewer.open(null); await loadFiles(); }),
+  clear: () => run(async () => { await postJson("clear"); closeMulti(); viewer.notes = null; state.file = null; state.tags = []; tblTags.setRows([]); await viewer.open(null); await loadFiles(); }),
   prev: () => step(-1),
   next: () => step(1),
   dups: () => {
@@ -829,11 +928,15 @@ const commands = {
   },
   reset: () => {
     if (state.dupsOnly) commands.dups();
+    if (state.faultsOnly) commands.faults();
     $("#pidFilter").value = ""; $("#allFilter").value = "";
     tblFiles.resetFilters(); tblTags.resetFilters(); tblAll.resetFilters();
   },
   bulk: () => state.files.length ? bulkDialog() : status("Noch keine PDFs eingelesen."),
-  redline: () => needFile() && run(() => download("redline", { id: state.file.id, tags: filteredKeys() }, "Redline-PDF")),
+  redline: () => needFile() && run(async () => {
+    await saveAudit(true);
+    await download("redline", { id: state.file.id, tags: filteredKeys(), mono: viewer.mono, table: tableSpec() }, "Redline-PDF");
+  }),
   review: () => needFile() && run(() => {
     const keys = filteredKeys();
     return download("review", { ids: [state.file.id], tags: keys ? { [state.file.id]: keys } : null }, "Review-Excel");
@@ -874,9 +977,13 @@ if (OFFLINE) {
   for (const [cmd, ok] of Object.entries(available)) if (ok) SERVER_CMDS.delete(cmd);
 }
 
+Object.assign(commands, featureCommands());
+if (OFFLINE) commands.excelTags = commands.excelAll = () => {};
+setupFeatures();
+
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-cmd]");
-  if (b) commands[b.dataset.cmd]();
+  if (b && commands[b.dataset.cmd]) commands[b.dataset.cmd]();
   const t = e.target.closest(".sheet-tab");
   if (t) showSheet(t.dataset.sheet);
 });
@@ -921,17 +1028,19 @@ splitter($("[data-split=left]"), "--files-h", $(".pid-left"), true);
   $$("[data-cmd=pipes]").forEach(b => b.classList.toggle("on", state.pipes));
   if (OFFLINE) {               // Server-Funktionen ausblenden, leere Menueband-Gruppen ebenso
     $$("[data-cmd]").forEach(b => { if (SERVER_CMDS.has(b.dataset.cmd)) b.style.display = "none"; });
+    $("#joinMode").hidden = true;
+    $(".pane-head.sub").style.display = "none";
     $$(".ribbon .group").forEach(g => { if (!$$("[data-cmd]", g).some(b => b.style.display !== "none")) g.style.display = "none"; });
     $$("[title]").forEach(b => { if (b.dataset.cmd === "bulk") b.title = "Review-Excel über alle PDFs des Berichts speichern"; });
   }
   if (OFFLINE) offlineRestore();          // im Bericht schon erfasste Audit-Eintraege (dieser Browser)
   try {
     const info = await getJson("info");
-    for (const [k, list] of [["review_values", state.reviewValues], ["change_values", state.changeValues], ["review_faulty", state.reviewFaulty]])
-      if (Array.isArray(info[k])) list.splice(0, list.length, ...info[k]);
+    applyInfo(info);
     $("#topInfo").textContent = OFFLINE ? `Offline-Bericht „${info.title}“ · erstellt ${info.created} · Version ${info.version}`
       : `Version ${info.version} · Server ${location.host}`;
     document.title = OFFLINE ? `${info.title} – P3D PDF Reader` : `P3D PDF Reader ${info.version}`;
+    applyColumns();
     await loadFiles();
     if (OFFLINE) { status(`Offline-Bericht: ${state.files.length} PDFs. Zoom bis zur Bildauflösung (${info.max_px} px).`); return; }
     const st = await getJson("scan");

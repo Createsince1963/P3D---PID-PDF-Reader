@@ -15,9 +15,9 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from ..core import type_filter
 from ..constants import APP_NAME
-from .server import STATIC, file_json, review_lists, review_store, tag_json, version
+from . import context
+from .server import STATIC, file_json, review_lists, tag_json, version
 
 DEFAULT_MAX_PX = 3000          # laengste Bildseite in Pixeln (Zoom bis etwa 1:1 eines A1-Plots am Bildschirm)
 DEFAULT_QUALITY = 80           # JPEG-Qualitaet
@@ -49,12 +49,15 @@ def _blob(name_data: tuple[str, bytes]) -> dict:
 
 
 def report_data(results: list, max_px: int = DEFAULT_MAX_PX, quality: int = DEFAULT_QUALITY, progress=None,
-                title: str = "", redline: bool = True, review: bool = True) -> dict:
+                title: str = "", redline: bool = True, review: bool = True, view=None) -> dict:
     """Daten fuer ``window.P3D_OFFLINE``. ``progress(i, n, name)`` meldet den Fortschritt (Abbruch: True zurueckgeben).
 
     ``redline``/``review``: Redline-PDF bzw. Review-Excel je PDF (alle Tags) mit einbetten - im Bericht als Download.
     Export-Excel und Review-Excel gesamt sind immer dabei (klein)."""
     from .server import build_export_xlsx, build_redline, build_review
+    view = view or context.View()
+    shared = context.Shared(view.two_tag)
+    plain = context.View(view.exclude, view.two_tag, view.join, False, False)
     files, tags, pages, images, all_tags = [], {}, {}, {}, []
     per_file: dict[int, dict] = {}
     done: list = []
@@ -63,9 +66,9 @@ def report_data(results: list, max_px: int = DEFAULT_MAX_PX, quality: int = DEFA
             break
         fid = i
         files.append(file_json(fid, r, "bericht"))
-        store = review_store(r)                        # gespeicherte Audit-Eintraege mit in den Bericht
-        tags[fid] = [tag_json(t, store) for t in type_filter.apply(r.tags)]
-        all_tags.extend({"file": fid, "pdf": r.name, "drawing_no": r.drawing_no, **tag_json(t, store)} for t in type_filter.apply(r.tags))
+        tags[fid] = context.tag_rows(r, shared, view, tag_json)    # gespeicherte Audit-Eintraege mit in den Bericht
+        all_tags.extend({"file": fid, "pdf": r.name, "drawing_no": r.drawing_no, **row}
+                        for row in context.tag_rows(r, shared, plain, tag_json))
         if r.error:
             pages[fid], images[fid] = [], []
             continue
@@ -74,9 +77,9 @@ def report_data(results: list, max_px: int = DEFAULT_MAX_PX, quality: int = DEFA
             pages[fid], images[fid] = _page_images(r.path, max_px, quality)
             extra = {}
             if redline:
-                extra["redline"] = _blob(build_redline(r))
+                extra["redline"] = _blob(build_redline(r, checker=shared.checker))
             if review:
-                extra["review"] = _blob(build_review([(fid, r)]))
+                extra["review"] = _blob(build_review([(fid, r)], checker=shared.checker))
             per_file[fid] = extra
         except Exception as exc:  # noqa: BLE001 - eine defekte PDF bricht den Bericht nicht ab
             files[-1]["error"] = files[-1]["error"] or f"Bild/Ausgabe fehlt: {type(exc).__name__}: {exc}"
@@ -84,9 +87,9 @@ def report_data(results: list, max_px: int = DEFAULT_MAX_PX, quality: int = DEFA
             images.setdefault(fid, [])
     downloads = {"per_file": per_file}
     if done:
-        downloads["export"] = _blob(build_export_xlsx([r for _i, r in done]))
-        downloads["review_total"] = _blob(build_review(done, None, "Review_gesamt"))
-    return {"info": {"app": APP_NAME, "version": version(), "offline": True, "sources": [], **review_lists(),
+        downloads["export"] = _blob(build_export_xlsx([r for _i, r in done], shared.checker))
+        downloads["review_total"] = _blob(build_review(done, None, "Review_gesamt", shared.checker))
+    return {"info": {"app": APP_NAME, "version": version(), "offline": True, "sources": [], **review_lists(), **shared.info(),
                      "created": datetime.now().strftime("%Y-%m-%d %H:%M"), "title": title or "Offline-Bericht",
                      "max_px": max_px},
             "files": files, "tags": tags, "pages": pages, "images": images, "all_tags": all_tags,
@@ -102,10 +105,13 @@ def build_html(data: dict) -> str:
     page = (STATIC / "index.html").read_text(encoding="utf-8")
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     js = (STATIC / "app.js").read_text(encoding="utf-8")
+    extra = (STATIC / "features.js").read_text(encoding="utf-8")
     payload = _inline_script(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     title = html.escape(f"{data['info']['title']} – {APP_NAME}")
     page = re.sub(r"<title>.*?</title>", lambda _m: f"<title>{title}</title>", page, count=1, flags=re.S)
     page = page.replace('<link rel="stylesheet" href="app.css">', f"<style>\n{css}\n</style>")
+    page = page.replace('<script src="features.js"></script>\n', "")
+    js = extra + "\n" + js
     page = page.replace('<script src="app.js"></script>',
                         f"<script>window.P3D_OFFLINE = {payload};</script>\n<script>\n{_inline_script(js)}\n</script>")
     if "window.P3D_OFFLINE" not in page or "<style>" not in page:
@@ -114,9 +120,9 @@ def build_html(data: dict) -> str:
 
 
 def write_report(results: list, out_path: str | Path, max_px: int = DEFAULT_MAX_PX, quality: int = DEFAULT_QUALITY,
-                 progress=None, title: str = "", redline: bool = True, review: bool = True) -> Path:
+                 progress=None, title: str = "", redline: bool = True, review: bool = True, view=None) -> Path:
     out_path = Path(out_path)
-    data = report_data(results, max_px, quality, progress, title, redline, review)
+    data = report_data(results, max_px, quality, progress, title, redline, review, view)
     out_path.write_text(build_html(data), encoding="utf-8")
     return out_path
 

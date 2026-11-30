@@ -65,6 +65,7 @@ Excel-Liste ab (Datenlink) und erzeugt Redline-PDFs und Review-Excel. Ein Kern, 
 - **Parallele pytest-Läufe** teilen sich `.pytest_tmp` und brechen mit `PermissionError` ab – nur einen Lauf gleichzeitig.
 - **Zeichnungsnummer im Schriftfeld:** größte Schrift mit „-PID-“ im unteren Zehntel; Schriftgröße = kürzere Seite des Wortrahmens (sonst gewinnen senkrechte Verweise). Ausweichsuche ab 60 % Breite nur bei deutlich größerer Schrift. Bei Änderungen an `extract.py` den Lauf über alle Test-PDFs wiederholen (Stand: 647 von 663 richtig, 0 falsch; 16 ohne lesbaren Text im Schriftfeld).
 - **PowerShell 5.1 und mehrzeilige Git-Commit-Texte:** Here-Strings werden an `git` falsch übergeben; Nachricht in eine Datei schreiben und `git commit -F <Datei>` nutzen.
+- Handbuch ist zweisprachig (`<template id="t-en">` / `t-de`, Standard Englisch): Texte immer in beiden Fassungen ändern. Englische Bilder: `make_help_workflow.py --en`, neue Markierungstexte in `tools\help_workflow_en.json`.
 - Nach GUI-Änderungen: Handbuch-Bilder mit `tools\make_help_images.py` bzw. `tools\make_help_workflow.py` neu erzeugen (Workflow-Bilder mit `QT_QPA_PLATFORM=windows`, sonst fehlt die QML-Schrift).
 
 ## Aktueller Stand / offene Punkte
@@ -83,3 +84,9 @@ Excel-Liste ab (Datenlink) und erzeugt Redline-PDFs und Review-Excel. Ein Kern, 
 2. Änderung in `core` mit Test, dann GUI/Web anbinden.
 3. Tests offscreen ausführen; ggf. Handbuch, Hilfebilder und i18n (`catalog*.json`) aktualisieren.
 4. Version + CHANGELOG (+ `CLAUDE.md` „Aktuell“), dann committen.
+
+## 1.0.86: Sprache und Admin
+
+- `i18n.py`: Quelle Deutsch, Standard Englisch; Kataloge `assets/i18n/catalog*.json`.
+- `admin/` + `gui/admin_ui.py`: Lizenz, Zugriff, Sperren, Web-Server-Reiter; Daten in `config/admin.db`.
+- Offen: Web-Oberfläche und Handbuch nicht übersetzt; Sperren einzelner Bereiche wirken nicht innerhalb der Web-Version; `test_window_not_forced_wide_and_split_is_remembered` schlägt fehl (linke Hälfte min. 996 px).

@@ -224,16 +224,18 @@ def test_review_table_cell_menu_paste_remove_autofill(app, tmp_path, monkeypatch
     assert page.remove_rows(False) == 1
     page.toggle_show_removed()
     assert proxy.rowCount() == 3
-    # Autofill: blau bis gespeichert
+    # Autofill: Schalter, Standard an (1.0.95)
+    assert page.autofill_button.isChecked()
+    page.autofill_button.click()                                  # aus
+    assert not page.autofill_button.isChecked()
     select([0, 1, 2])
     page.fill_cells(FIRST_FIELD, "OK")                            # Review OK, WPO leer -> Autofill setzt Checked
     page.fill_cells(FIRST_FIELD + 4, "")
     assert page.save_review()
     page.autofill_button.click()
     assert page.autofill_button.isChecked()
-    assert page.save_review() and not page.autofill_button.isChecked()
-    page.autofill_button.click()                                  # nichts mehr zu fuellen -> bleibt grau
-    assert not page.autofill_button.isChecked()
+    assert page.save_button.isEnabled()                           # an -> geladene PDF sofort ausgefuellt
+    assert page.save_review() and page.autofill_button.isChecked()
     w.close()
 
 

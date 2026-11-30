@@ -22,6 +22,7 @@ from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QInputDialog, QLabel, QListView, QListWidget,
                                QListWidgetItem, QMenu, QMessageBox, QTableWidgetItem, QVBoxLayout, QWidget)
 
+from .. import i18n
 from main_gui_kit.buttons import ButtonKind, action_button
 
 from ..core.project_defs import code_col, sort_code_rows
@@ -186,7 +187,7 @@ class ColumnTiles(QWidget):
         self.tiles.clear()
         for v, label in enumerate(labels):
             filled = sum(1 for r in rows if v < len(r) and str(r[v]).strip())
-            item = QListWidgetItem(f"{label}\n{filled} von {len(rows)} gefüllt")
+            item = QListWidgetItem(i18n.tr(f"{label}\n{filled} von {len(rows)} gefüllt"))
             item.setData(Qt.UserRole, v)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable | Qt.ItemIsDragEnabled)
             item.setCheckState(Qt.Unchecked if v in hidden else Qt.Checked)
@@ -198,8 +199,8 @@ class ColumnTiles(QWidget):
                 item.setSelected(True)
         self._filling = False
         self.b_add.setEnabled(editable)
-        self.note.setText("Liste: Spalten verschieben, umbenennen, einfügen, löschen – „Speichern“ schreibt sie."
-                          if editable else "Feste Tabelle: Spalten verschieben und ausblenden (nur Ansicht).")
+        self.note.setText(i18n.tr("Liste: Spalten verschieben, umbenennen, einfügen, löschen – „Speichern“ schreibt sie."
+                          if editable else "Feste Tabelle: Spalten verschieben und ausblenden (nur Ansicht)."))
 
     def _checked(self, item: QListWidgetItem) -> None:
         if not self._filling:

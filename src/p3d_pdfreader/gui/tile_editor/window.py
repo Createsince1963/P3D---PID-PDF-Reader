@@ -18,15 +18,20 @@ import time
 
 from PySide6.QtCore import QEventLoop, Qt, QThread, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
-                               QMainWindow, QMenu, QMessageBox, QSplitter, QTableView, QVBoxLayout, QWidget)
+                               QMainWindow, QMenu, QMessageBox, QSplitter, QTableView, QToolButton, QVBoxLayout,
+                               QWidget)
 
 from main_gui_kit.buttons import ButtonKind, action_button
 from main_gui_kit.tables import MultiColumnFilterProxy, configure_table_view, table_zoom_slider
+from main_gui_kit.theme import LIGHT
 
+from ... import i18n
 from ...core.data_link import ImportTable, write_excel
 from .. import last_paths
 from ..controls import tip_button
 from ..design import NOTE_QSS, SECTION_QSS, TITLE_QSS
+from ..icons import excel_icon
+from ..paths_dialog import open_excel_file
 from . import german
 from .deck import SideDeck
 from .loading import LoadingOverlay
@@ -97,8 +102,15 @@ class TileEditorWindow(QMainWindow):
         row.addSpacing(12)
         self.source_label = QLabel()
         self.source_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        self.source_label.setStyleSheet(NOTE_QSS)
-        row.addWidget(self.source_label, 1)
+        self.source_label.setStyleSheet(f"color: {LIGHT.txt};")
+        row.addWidget(self.source_label)
+        self.b_open_excel = QToolButton()
+        self.b_open_excel.setIcon(excel_icon())
+        self.b_open_excel.setAutoRaise(True)
+        self.b_open_excel.setToolTip("Excel-Importliste öffnen")
+        self.b_open_excel.clicked.connect(lambda: open_excel_file(self, self.table.source if self.table else ""))
+        row.addWidget(self.b_open_excel)
+        row.addStretch(1)
         self.b_other = tip_button("Andere Excel-Liste …", ButtonKind.SECONDARY,
                                   "Eine andere Excel-Datei bzw. ein anderes Blatt einlesen; die Anpassung (Schritte, "
                                   "Reihenfolge, Namen) wird darauf angewendet")
@@ -203,7 +215,7 @@ class TileEditorWindow(QMainWindow):
 
     def _count(self) -> None:
         total = self.proxy.sourceModel().rowCount() if self.proxy.sourceModel() else 0
-        self.count.setText(f"{self.proxy.rowCount()} / {total} Zeilen")
+        self.count.setText(i18n.tr(f"{self.proxy.rowCount()} / {total} Zeilen"))
 
     def clear_filters(self) -> None:
         """Blattfilter, Spaltenfilter und Wertauswahl zuruecksetzen."""
@@ -532,8 +544,8 @@ class TileEditorWindow(QMainWindow):
         keys = self.source.keys()
         sent = [k for k in keys if k not in self.source.export_excluded]
         links = ", ".join(f"{marker(n)} = „{self.source.label(self.links[n])}“" for n in (1, 2) if self.links[n])
-        self.status.setText(f"{self.source.n_rows} Zeilen · {len(sent)} von {len(keys)} Spalten werden übergeben · "
-                            f"{links or 'noch kein Datenlink'}" + (" · geändert" if self.dirty else ""))
+        self.status.setText(i18n.tr(f"{self.source.n_rows} Zeilen · {len(sent)} von {len(keys)} Spalten werden übergeben · "
+                            f"{links or 'noch kein Datenlink'}" + (" · geändert" if self.dirty else "")))
 
     def closeEvent(self, e) -> None:  # noqa: N802
         if self.dirty and self.result is None and not self._closing:

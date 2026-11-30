@@ -13,10 +13,14 @@ from __future__ import annotations
 import copy
 from typing import Callable
 
-from PySide6.QtCore import QEvent, QObject, Qt
+from PySide6.QtCore import QEvent, QObject, QRect, Qt
 from PySide6.QtGui import QColor, QFontMetrics, QPainter
 from PySide6.QtWidgets import QApplication, QInputDialog, QMenu, QMessageBox
 
+from main_gui_kit.theme import LIGHT
+
+from ..admin import config as admin_config
+from ..core import audit, emsr
 from ..core.data_link import JOIN_MODES, JOIN_PDF, DataLink, ImportTable, read_sheet, sheet_names
 from ..paths import config_dir
 from . import appearance, last_paths
@@ -52,6 +56,8 @@ def mix(a: QColor, b: QColor, share_a: float) -> QColor:
 
 
 IMPORT_LABEL = "Import"
+PDF_BADGE = "PDF"             # Symbol im Spaltenkopf: Wert wird als EMSR-TAG ins PDF geschrieben
+AUDIT_BADGE = "AUDIT"         # Symbol im Spaltenkopf: Wert wird im Projektmodus geprueft
 
 
 class LinkHeaderPainter(QObject):
@@ -63,8 +69,11 @@ class LinkHeaderPainter(QObject):
     dunkelgruener Schrift und dem Hinweis „Import“ rechts im Kopf."""
 
     def __init__(self, header, columns: Callable[[], set[int]], bottom: Callable[[], int] = lambda: 0,
-                 imports: Callable[[], set[int]] = set, notes: Callable[[], dict[int, str]] = dict):
+                 imports: Callable[[], set[int]] = set, notes: Callable[[], dict[int, str]] = dict,
+                 badges: Callable[[], set[int]] = set, audits: Callable[[], set[int]] = set):
         super().__init__(header)
+        self.audits = audits          # Spalten, die im Projektmodus geprueft werden (Symbol „AUDIT“)
+        self.badges = badges          # Spalten, deren Wert ins PDF geschrieben wird (Symbol „PDF“ oben rechts)
         self.header, self.columns, self.bottom, self.imports = header, columns, bottom, imports
         self.notes = notes            # {Spalte: Hinweis}, kleine kursive Schrift rechts im Kopf (z. B. "edit")
         self._busy = False
@@ -74,7 +83,7 @@ class LinkHeaderPainter(QObject):
         if event.type() != QEvent.Paint or self._busy:
             return False
         cols, imports, notes = self.columns(), self.imports(), self.notes()
-        if not cols and not imports and not notes:
+        if not cols and not imports and not notes and not self.badges() and not self.audits():
             return False
         self._busy = True
         try:
@@ -138,6 +147,26 @@ class LinkHeaderPainter(QObject):
                 if title_w + painter.fontMetrics().horizontalAdvance(note) + 12 < w:
                     painter.drawText(rect.adjusted(0, 0, -5, 0), Qt.AlignRight | Qt.AlignVCenter | Qt.TextSingleLine,
                                      note)
+            badges, audits = self.badges(), self.audits()
+            for c in badges | audits:
+                if c < 0 or c >= h.count() or h.isSectionHidden(c):
+                    continue
+                small = h.font()
+                small.setBold(True)
+                small.setPointSizeF(max(6.0, small.pointSizeF() * 0.7))
+                painter.setFont(small)
+                right = h.sectionViewportPosition(c) + h.sectionSize(c) - 3
+                for on, label, color in ((c in badges, PDF_BADGE, LIGHT.accent), (c in audits, AUDIT_BADGE, LIGHT.err)):
+                    if not on:
+                        continue
+                    size = painter.fontMetrics().size(Qt.TextSingleLine, label)
+                    w, high = size.width() + 6, size.height()
+                    mark = QRect(right - w, 1, w, high)
+                    painter.fillRect(mark, QColor(color))
+                    painter.setPen(QColor("white"))
+                    painter.drawRect(mark.adjusted(0, 0, -1, -1))
+                    painter.drawText(mark, Qt.AlignCenter, label)
+                    right -= w + 2
         finally:
             painter.end()
 
@@ -195,6 +224,8 @@ class LinkController:
 
     def __init__(self, on_change: Callable[[], None], on_open: Callable[[], None] = lambda: None):
         self.on_change, self.on_open = on_change, on_open
+        self.on_emsr_change: Callable[[], None] = lambda: None     # Viewer-Eintraege neu zeichnen
+        self.on_audit_change: Callable[[], None] = lambda: None    # Pruefung neu: Tabellen und Markierungen
         self.table = ImportTable.load(config_dir())
         self.fields = load_fields()
         self.link: DataLink | None = None
@@ -301,13 +332,60 @@ class LinkController:
                                      lambda: self.set_field(key, name))
                 act.setEnabled(name in base)
             menu.addAction("Datenlink: Importtabelle …", self.on_open)
+            column = self._emsr_key(base, headers, logical) if key == "tags" else None
+            if column is not None:
+                mark = menu.addAction(f"„{name}“ ins PDF schreiben ({emsr.LAYER})")
+                mark.setCheckable(True)
+                mark.setChecked(column in emsr.selected(self.link))
+                mark.triggered.connect(lambda on, c=column: self._set_emsr(c, on, data_table))
+                if column.startswith(audit.IMPORT_PREFIX):          # geprueft werden nur Spalten der Importliste
+                    check = menu.addAction(f"„{name}“ prüfen (AUDIT, Projektmodus)")
+                    check.setCheckable(True)
+                    check.setChecked(column in audit.selected())
+                    check.setEnabled("audit" not in admin_config.locked_keys())
+                    check.triggered.connect(lambda on, c=column: self._set_audit(c, on, data_table))
             if extra is not None:
                 extra(menu, name)
 
         view._shared_header_menu_hook = hook
         LinkHeaderPainter(view.horizontalHeader(), lambda: self._field_columns(key, data_table), _filter_height,
                           lambda: set(range(len(base), len(data_table.headers))),
-                          (lambda: notes(data_table.headers)) if notes else dict)
+                          (lambda: notes(data_table.headers)) if notes else dict,
+                          (lambda: self._emsr_columns(base, data_table.headers)) if key == "tags" else set,
+                          (lambda: self._audit_columns(base, data_table.headers)) if key == "tags" else set)
+
+    def _emsr_key(self, base: list[str], headers: list[str], column: int) -> str | None:
+        """Schluessel der Spalte fuer ``core.emsr`` (``None`` ohne aktiven Datenlink 2)."""
+        if not self.active(2):
+            return None
+        if column < len(base):
+            return headers[column]
+        n = column - len(base) - 1                       # hinter den Grundspalten: Treffer, dann Listenspalten
+        return emsr.IMPORT_PREFIX + self.link.columns[n] if 0 <= n < len(self.link.columns) else None
+
+    def _emsr_columns(self, base: list[str], headers: list[str]) -> set[int]:
+        if not self.active(2):
+            return set()
+        chosen = set(emsr.selected(self.link))
+        return {c for c in range(len(headers)) if self._emsr_key(base, headers, c) in chosen}
+
+    def _set_emsr(self, column: str, on: bool, data_table) -> None:
+        chosen = [c for c in emsr.selected(self.link) if c != column] + ([column] if on else [])
+        last_paths.set_value(emsr.STATE_KEY, chosen)
+        data_table.table.horizontalHeader().viewport().update()
+        self.on_emsr_change()
+
+    def _audit_columns(self, base: list[str], headers: list[str]) -> set[int]:
+        if not self.active(2):
+            return set()
+        chosen = set(audit.selected())
+        return {c for c in range(len(headers)) if self._emsr_key(base, headers, c) in chosen}
+
+    def _set_audit(self, column: str, on: bool, data_table) -> None:
+        chosen = [c for c in audit.selected() if c != column] + ([column] if on else [])
+        last_paths.set_value(audit.STATE_KEY, chosen)
+        data_table.table.horizontalHeader().viewport().update()
+        self.on_audit_change()
 
     def _field_columns(self, key: str, data_table) -> set[int]:
         name = self.fields.get(key, "")

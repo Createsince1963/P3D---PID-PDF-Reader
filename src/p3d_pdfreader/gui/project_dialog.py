@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialo
 
 from main_gui_kit.buttons import ButtonKind, action_button
 
+from .. import i18n
 from .. import paths
 from ..core.patterns import TAG_TYPES
 from ..core.project_defs import (DEFAULT_DESIGNS, RULES, SEGMENTS, SETTING_NOTES, SETTINGS, ProjectDB, is_list)
@@ -74,7 +75,8 @@ def new_project(parent) -> Path | None:
 
 
 def open_project(parent) -> Path | None:
-    file, _ = QFileDialog.getOpenFileName(parent, "Projekt öffnen", str(paths.projects_dir()), DB_FILTER)
+    file, _ = QFileDialog.getOpenFileName(parent, i18n.tr("Projekt öffnen"), str(paths.projects_dir()),
+                                          i18n.tr(DB_FILTER))
     if not file:
         return None
     try:
@@ -87,7 +89,7 @@ def open_project(parent) -> Path | None:
 
 def pick_tag_compliance_db(parent) -> str:
     """Datenbank von P3D Tag Compliance waehlen (``pidtag_project.db``); der Ordner wird gemerkt."""
-    file, _ = QFileDialog.getOpenFileName(parent, "Projektdatenbank von P3D Tag Compliance wählen (pidtag_project.db)",
+    file, _ = QFileDialog.getOpenFileName(parent, i18n.tr("Projektdatenbank von P3D Tag Compliance wählen (pidtag_project.db)"),
                                           last_paths.get(TC_KIND), DB_FILTER)
     if file:
         last_paths.remember(TC_KIND, file)
@@ -283,7 +285,7 @@ class ProjectDefinitionsDialog(GridEditing, QDialog):
 
     def _update_source(self) -> None:
         source, when = self.db.meta("source"), self.db.meta("imported")
-        self.source_label.setText(f"{source}   (übernommen {when})" if source else "– (noch nichts übernommen)")
+        self.source_label.setText(i18n.tr(f"{source}   (übernommen {when})" if source else "– (noch nichts übernommen)"))
 
     def _fill_list(self, select: str | None = None) -> None:
         select = select or self.table_key
@@ -350,7 +352,7 @@ class ProjectDefinitionsDialog(GridEditing, QDialog):
         self.dirty = dirty
         self.save_button.setEnabled(dirty)
         self.discard_button.setEnabled(dirty)
-        self.status.setText("ungespeicherte Änderungen" if dirty else "")
+        self.status.setText(i18n.tr("ungespeicherte Änderungen") if dirty else "")
 
     def confirm_unsaved(self) -> bool:
         if not self.dirty:
@@ -457,7 +459,7 @@ class ProjectDefinitionsDialog(GridEditing, QDialog):
         self._set_dirty(False)
         self._fill_list(self.table_key)
         self.load_table(self.table_key)
-        self.status.setText(f"Gespeichert: {n} Zeilen")
+        self.status.setText(i18n.tr(f"Gespeichert: {n} Zeilen"))
         self._test()
         return True
 
@@ -516,7 +518,7 @@ class ProjectDefinitionsDialog(GridEditing, QDialog):
             return
         self.changed = True
         self._fill_list(key)
-        self.status.setText(f"Liste angelegt: {n} Zeilen")
+        self.status.setText(i18n.tr(f"Liste angelegt: {n} Zeilen"))
 
     def _columns(self) -> None:
         key = self.table_key

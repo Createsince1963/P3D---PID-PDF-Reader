@@ -7,7 +7,7 @@ import os
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QMenu, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
 from main_gui_kit.buttons import ButtonKind, action_button
 
@@ -70,9 +70,20 @@ class ViewerPanel(QWidget):
         s.add("redline", "Redline", "redline", sheet.win.redline_current, "Redline-PDF der gewählten PDF (sichtbare Tags)")
         # eigene zweite Zeile: die erste Leiste ist voll, sonst wuerde das Fenster noch breiter
         self.notes_strip = ToolStrip("Multi Tag")
+        self.single_button = self.notes_strip.add("single", "Einzelansicht", "prev", sheet.close_multi_viewer,
+                                                  "Zurück zur Einzelansicht der gewählten PDF")
+        self.single_button.hide()
         self.notes_button = self.notes_strip.add("notes", "Kommentare bearbeiten", "notes", sheet.toggle_notes,
                                   "Rote Multi-Tag-Einträge zeigen und mit der Maus verschieben. Die Positionen gelten für "
                                   "„Multi-Tag-PDF“; die PDF selbst bleibt unverändert.", checkable=True)
+        self.pdf_button = self.notes_strip.add("view_pdf", "PDF erstellen", "excel_out", lambda: None,
+                                               "PDF aus dem Viewer erstellen: aktuelle Ansicht oder ganze PDF mit "
+                                               "Kommentaren")
+        self.pdf_button.setPopupMode(QToolButton.InstantPopup)
+        pdf_menu = QMenu(self.pdf_button)
+        pdf_menu.addAction("Aktuelle Ansicht (wie angezeigt)", sheet.export_current_view)
+        pdf_menu.addAction("Ganze PDF(s) mit Kommentaren", sheet.export_current_full)
+        self.pdf_button.setMenu(pdf_menu)
         self.preview.page_changed.connect(lambda *_a: sheet.refresh_notes())
         self.preview.note_moved.connect(sheet.note_moved)
         self.preview.note_reset.connect(sheet.note_reset)
@@ -83,7 +94,11 @@ class ViewerPanel(QWidget):
         lay.addWidget(self.strip)
         self.notes_strip.stretch()
         lay.addWidget(self.notes_strip)
-        lay.addWidget(self.preview, 1)
+        # eine Flaeche, zwei Ansichten: Einzelansicht (preview) oder Multi-Ansicht (1.0.64)
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self.preview)
+        lay.addWidget(self.stack, 1)
+        self.multi = None
 
         # Platzhalter im Hauptfenster, solange der Viewer ausgelagert ist
         self.placeholder = QWidget()
@@ -101,6 +116,37 @@ class ViewerPanel(QWidget):
         self._window: ViewerWindow | None = None
         self._host_layout = None                 # Layout im Hauptfenster, in dem der Viewer sitzt
         self.mono_button.setChecked(bool(last_paths.get_value(MONO_KEY, False)))
+
+    def show_multi(self, widget) -> None:
+        """Multi-Ansicht an die Stelle der Einzelansicht setzen."""
+        self.show_single()
+        self.multi = widget
+        widget.embed()
+        self.stack.addWidget(widget)
+        self.stack.setCurrentWidget(widget)
+        self.strip.hide()                              # Zoom, Seiten … gelten nur fuer die Einzelansicht
+        self.single_button.show()
+        widget.activate()
+
+    def show_single(self) -> None:
+        widget, self.multi = self.multi, None
+        if widget is None:
+            return
+        self.stack.setCurrentWidget(self.preview)
+        self.stack.removeWidget(widget)
+        widget.hide()
+        widget.deleteLater()
+        self.strip.show()
+        self.single_button.hide()
+
+    def raise_detached(self) -> None:
+        """Viewer-Fenster auf dem 2. Monitor nach vorne (falls ausgelagert)."""
+        if self._window is not None:
+            self._window.raise_()
+
+    @property
+    def detached(self) -> bool:
+        return self._window is not None
 
     def set_monochrome(self, on: bool) -> None:
         self.preview.set_monochrome(on)

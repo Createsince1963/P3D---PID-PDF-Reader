@@ -1,5 +1,201 @@
 # Changelog
 
+## 1.0.97 – 2026-11-30
+
+- **Infozeile zeigt die Anzahl der Multi-Tags** (hinter TAGS): gezählt wie in der Multi-Tag-PDF (in der Importliste auch mit „?“ oder mehrfach in der PDF), über die ausgewählten PDFs und Prüftypen. Nur mit Importliste und Datenlink 2.
+- **Infozeile nennt die Quelle der Importliste** (IMPORTQUELLE: Dateiname und Blatt, am Zeilenende).
+- **Öffnen direkt aus der Infozeile:** Ordner-Symbol bei QUELLE öffnet den PDF-Quellordner, Excel-Symbol bei IMPORTQUELLE die Importliste.
+- **Kachel-Editor:** Pfad der Importliste in dunkler Textfarbe, daneben ein grüner Excel-Knopf zum Öffnen der Datei.
+
+## 1.0.96 – 2026-11-29
+
+- **Neue Hilfe zweisprachig:** oben rechts **EN / DE** umschalten, Standard **Englisch** (die Wahl merkt sich der Browser). Englische Fassung mit Bildern der englischen Oberfläche (`img\en`, `workflow_en.js`); Inhalt auf aktuellem Stand (AUDIT, EMSR-TAG untereinander, rote Tag-Schrift, Schalter „Autofill OK“). Der Assistent bleibt deutsch.
+
+## 1.0.95 – 2026-11-29
+
+- **„Autofill OK“ ist jetzt ein Schalter und standardmäßig an** (gemerkt). Beim Laden einer PDF werden noch leere Reviews mit Projekt-Prüfung „OK“ automatisch ausgefüllt; vorhandene Reviews behalten Datum und User. Gespeichert wird erst mit „Speichern“; ohne eigene Eingaben kommt beim Wechseln keine Rückfrage (die Automatik füllt beim nächsten Laden neu). Aus- und wieder einschalten füllt wie bisher alle OK-Werte neu aus.
+
+## 1.0.94 – 2026-11-29
+
+- Fehler behoben: In PDF-Programmen wie PDF-XChange waren fehlerhafte Tags in Redline- und Multi-Tag-PDF **komplett rot verdeckt**. Die Tag-Schrift wird jetzt selbst rot nachgeschrieben, ohne Fläche.
+
+## 1.0.93 – 2026-11-29
+
+- **AUDIT-Doppelwert („?“) bleibt rot**, auch wenn das Review „OK“ oder „Nicht relevant“ ist (Viewer, Redline- und Multi-Tag-PDF, Web). Das Review gilt dann auch nicht als „OK“: Tag-Tabelle, Export, Review-Excel und Reviewtabelle zeigen „Korrektur erforderlich“ (der gespeicherte Eintrag bleibt). Andere Abweichungen kann das Review weiterhin annehmen.
+
+## 1.0.92 – 2026-11-29
+
+- **AUDIT:** Ein Wert mit „?“ am Ende (z. B. `LIT-110?`) ist in der P3D-Datenbank doppelt und gilt jetzt als Audit-Abweichung.
+
+## 1.0.91 – 2026-11-29
+
+- **AUDIT (Projektmodus):** Rechtsklick auf eine Importspalte der Tag-Tabelle › „prüfen (AUDIT)“; markierte Spalten zeigen „AUDIT“. Abweichung (Tag rot, Status „Audit-Abweichung“, Grund im Projekt-Hinweis), wenn der Wert fehlt oder „?“ enthält, in einer Tag-Spalte nicht zum PDF-Tag passt, je Importzeile verschieden ist oder nicht zur Projektdefinition passt (Codeliste mit dem Spaltennamen bzw. PDF-Prüfregel mit dem Spaltennamen als pdf_type). Die Auswahl wird mit dem Projekt gespeichert und ist im Admin sperrbar.
+
+## 1.0.90 – 2026-11-29
+
+- Fehler behoben: **Rechtsklick in die Tabelle** (Kopieren, Einfügen, Filtern, Spalten …, nach Excel) öffnete kein Menü mehr.
+
+## 1.0.89 – 2026-11-29
+
+- **EMSR-TAG im PDF:** Die ausgewählten Angaben (z. B. Ersteller, Tag, Typ) stehen jetzt untereinander statt in einer Zeile; mehrere Importzeilen je Tag sind durch eine Leerzeile getrennt. Gilt im Viewer, in Redline- und Multi-Tag-PDF und in der Web-Version.
+
+## 1.0.88 – 2026-11-28
+
+- **Handbuch** auf aktuellem Stand (Sprache, Assistent, Aktiv/Namensfilter, Kommentar, EMSR-TAG, Stempel, Bulk, Admin & Web-Server); Bilder neu in doppelter Auflösung.
+- **Assistent:** Bilder scharf (Bildschirmauflösung), Fenster größer und maximierbar, Bild in Originalgröße; „Ganzes Bild einpassen“.
+- Fehler behoben (seit 1.0.86): Knopf „Sprache“ stand in der Gruppe „Admin“; auf Deutsch blieben Texte aus Admin-Dialog und Tabellenleisten englisch.
+
+## 1.0.87 – 2026-11-28
+
+- **Admin › Web-Server wie im Menüband:** Gruppe „Web“ mit Kopfleiste und großen Symbolknöpfen; Symbol grün, solange der Server läuft.
+
+## 1.0.86 – 2026-11-28
+
+- **Oberfläche vollständig in Deutsch, English, Français; Standard ist Englisch.** Eine früher gewählte Sprache bleibt erhalten. Neuer Katalog `assets/i18n/catalog_gui.json`; auch Standardknöpfe von Qt folgen der Sprache. Feste Zellenwerte (Review, Projekt-Prüfung, Hinweise) werden nur angezeigt übersetzt; Daten, Filter und Ausgaben bleiben deutsch. Web-Version, Handbuch und PDF-/Excel-Inhalte sind nicht übersetzt.
+- **Admin-Dialog** (Menüband „Admin“, passwortgeschützt), übernommen aus P3D Tag Compliance: Lizenz (Positionen je Ausgabelauf, Zeitlimit), Zugriff (Netzwerke, Rechnerbindung), Bereiche / Funktionen sperren (ausgegraut und inaktiv). Ohne Admin-Eintrag gilt die Vollversion. Einstellungen in `configdmin.db`.
+- **Web-Server, HTTPS, Browser und Offline-Bericht** liegen jetzt im Admin-Dialog; die Menüband-Gruppe „Web“ entfällt. Sperre, abgelaufene Lizenz und Zugriffsregeln gelten auch für den Start über Launcher oder `.bat`.
+
+## 1.0.85 – 2026-11-28
+
+- **Multi-Ansicht zoomt wieder auf den gewählten Tag.** Seit dem weiteren Zoom im Einzel-Viewer (1.0.76) zeigten die Felder fast die ganze Zeichnung.
+
+## 1.0.84 – 2026-11-28
+
+- **Fehler behoben: Nach dem Einlesen wurde die erste PDF nicht geladen** (seit 1.0.71). Die automatische Auswahl stand auf der Spalte „Aktiv“, und eine Auswahl dort hat nichts geladen; das galt auch für die Pfeiltasten. Klicks auf den Haken wechseln die PDF weiterhin nicht.
+
+## 1.0.83 – 2026-11-28
+
+- **Tag-Schrift rot bei jedem Fehler:** Review „Korrektur erforderlich“, Projekt-Befund, „?“ im Listenwert, nicht in der Importliste, doppelt oder Multi-Tag. In PDF und Viewer. Die Einfärbung steht jetzt im Seiteninhalt der PDF-Kopie (nicht mehr als Kommentar), damit auch PDF-Programme sie zeigen, die Kommentare selbst neu zeichnen. Das Original bleibt unverändert.
+
+## 1.0.82 – 2026-11-28
+
+- **Bulk-Review:** oben drei Knöpfe **All · WPO · Ersteller** statt der Auswahlliste „sortieren“.
+
+## 1.0.81 – 2026-11-28
+
+- **Review-Stempel im Viewer verschiebbar:** mit der Maus ziehen, Rechtsklick = Position zurücksetzen. Die Lage wird je PDF gemerkt und gilt für Redline-, Multi-Tag- und Kommentar-PDF.
+
+## 1.0.80 – 2026-11-28
+
+- **Spalte „Kommentar“** in der Tag-Tabelle (Desktop und Web): doppelter Tag, Multi-Tag, nicht in Importliste, „?“ im Listenwert. Auch im Excel-/CSV-Export und in der angehängten Reviewtabelle der PDF.
+- **Review-Stempel im Viewer** sichtbar, solange „Kommentare bearbeiten“ an ist (verschiebbar ist er in der PDF).
+- **Bulk-Review sortiert in Ordner** nach WPO oder Ersteller. Dabei wird nach Rückfrage „Autofill OK“ angewendet und gespeichert. WPO = häufigstes WPO der PDF, sonst „Checked“; die Gesamt-Excel bleibt im Hauptordner.
+
+## 1.0.79 – 2026-11-28
+
+- **„?“ im Listenwert wird im Projektmodus als Fehler erkannt** (z. B. `301-30-?-XV-100`): Spalte „Projekt-Prüfung“ = „Code unvollständig“, roter Rahmen, roter Eintrag. Ursache: die Projektprüfung hat nur das aus der PDF gelesene Tag (`XV-100`) geprüft, nie den Wert aus der Importliste. Das „?“ am Ende eines Tags mit Nummer (Doppel-Kennzeichen) zählt nicht.
+- **Tag ohne Listeneintrag:** Bemerkung „nicht in Importliste“ in PDF und Viewer (roter Eintrag), in „Projekt-Hinweis“ (Projektmodus), in der Review-Excel (Review-Kommentar) und in der Reviewtabelle der PDF.
+- **Multi-Tag-PDF** enthält jetzt auch die EMSR-TAG-Einträge (bisher fehlten sie dort).
+
+## 1.0.78 – 2026-11-28
+
+- **Tag-Schrift doppelter Tags rot:** in Redline- und Multi-Tag-PDF und im Viewer erscheint die Beschriftung des Tags selbst rot (Kommentar im Modus „Aufhellen“, die Zeichnung bleibt unverändert). Gilt auch für Multi-Tags mit Eintrag.
+
+## 1.0.77 – 2026-11-28
+
+- **Doppelte und Multi-Tags in roter Schrift:** in der Tag-Tabelle (Spalte „Tag“, Desktop und Web) und beim EMSR-TAG-Eintrag (Text und Linie rot statt blau), im Viewer und in der PDF. Die Rahmenfarben bleiben (grün = Prüfung bestanden).
+
+## 1.0.76 – 2026-11-28
+
+- **Menüband passt sich der Breite an:** Knöpfe nur so breit wie ihr Text; reicht der Platz nicht, zeigen einzelne Gruppen nur Symbole (Text im Tooltip). Web und Hilfe sind standardmäßig eingeklappt.
+- **Assistent** (Menüband „Projekt“): führt Schritt für Schritt durch den Arbeitsablauf, mit Stand, Bild aus dem Handbuch, „Im Programm zeigen“ und „Ja, ausführen“.
+- **Tag-Tabelle und Viewer:** Die Knopfleisten brechen um, das Fenster wird nicht mehr breiter als der Bildschirm. Standardteilung 50 %; die mit der Maus gezogene Größe wird gemerkt (auch nach „2. Monitor“).
+- **Kommentare im Viewer sind standardmäßig an** (Desktop und Web). Der Zoom auf ein Tag zeigt mehr Umfeld.
+- **Grün = Prüfung bestanden:** Der Rahmen eines korrekten Tags bleibt grün; blau sind nur Linie und Textfeld des EMSR-TAG.
+- **Kommentare überdecken sich nicht mehr:** Ist in der Nähe kein Platz, rückt der Eintrag weiter weg (mit Linie). Textfelder haben weißen Hintergrund.
+- **Review-Stempel verschiebbar** (PDF-Stempelkommentar) und auf freier Fläche, wenn möglich oben rechts; Legende um den blauen Eintrag ergänzt.
+
+## 1.0.75 – 2026-11-28
+
+- **EMSR-TAG ins PDF:** Jedes Tag mit Treffer in der Importliste bekommt ein blaues Callout (Kasten ums Tag, Linie, Textfeld) mit den Angaben der Liste, auf der PDF-Ebene „EMSR-TAG“. Standard ist die Listenspalte von Datenlink 2 (Gesamt-Tag).
+- **Spalten wählen:** Rechtsklick auf einen Spaltenkopf der Tag-Tabelle › „… ins PDF schreiben (EMSR-TAG)“. Markierte Spalten zeigen das Symbol „PDF“; mehrere stehen nebeneinander im Callout, ohne Markierung gibt es keine Callouts. Die Auswahl gehört zu den Projekteinstellungen.
+- In der Redline-PDF und im Viewer unter „Kommentare bearbeiten“ (verschiebbar, auch in „PDF erstellen“), ebenso im Web-Server. Blau ersetzt den grünen Rahmen; fehlerhafte Tags bleiben rot gerahmt. Die Multi-Tag-PDF aus dem Menüband bleibt wie bisher.
+
+## 1.0.74 – 2026-11-28
+
+- **Quellordner aktiv/inaktiv:** Unter „Pfade“ hat jeder PDF-Quellordner einen Haken. Nur angehakte Ordner werden gescannt (Desktop und Web-Server); inaktive bleiben in der Liste. Wirksam nach „Speichern“. Ein nicht gefundener Ordner ist mit „✗“ markiert. Gespeichert in `paths.json` (Feld `inactive`), auch in den Projekteinstellungen.
+
+## 1.0.73 – 2026-11-27
+
+- **Launcher: Projekt in die portable Kopie mitnehmen.** Neuer Haken „Include current project“: die Datenbank des geöffneten Projekts (Definitionen, Einstellungen) wird nach `data\projects` der Kopie kopiert. Eine neue Kopie startet gleich mit diesem Projekt. Ein vorhandenes Projekt auf dem Ziel wird nur nach Rückfrage ersetzt (vorher Sicherung `.bak-…`); eigene Einstellungen des Ziels bleiben unverändert.
+- Liegt das gemerkte Projekt nicht mehr am alten Pfad (z. B. anderer Laufwerksbuchstabe des USB-Sticks), wird die gleichnamige Datei im Ordner `data\projects` geöffnet.
+
+## 1.0.72 – 2026-11-27
+
+- **Web-Server wahlweise über HTTPS**, HTTP bleibt Standard. In der App: Menüband „Web“, Knopf „HTTPS“; im Launcher: Haken „HTTPS“; Kommandozeile: `--https` oder `--cert x.crt --key x.key`.
+- Zertifikat: eigenes `server.crt` + `server.key` (PEM, ohne Passwort) in `config\https` im Datenordner, sonst wird einmalig ein selbstsigniertes erzeugt (neues Paket `cryptography`). Der Inhalt und der SHA-256-Fingerabdruck stehen beim Start in der Ausgabe.
+
+## 1.0.71 – 2026-11-27
+
+- **PDF laden nur noch per Doppelklick** (oder Pfeiltasten). Ein Klick und Mehrfachauswahl mit Strg/Umschalt markieren nur, ohne jedes Mal zu laden. Die geladene PDF steht in der Dateiliste fett.
+- **PDFs für den Review auswählen:** neue Spalte **„Aktiv“** in der Dateiliste (Haken je PDF), Knöpfe „Aktiv: alle / keine“ (wirken nur auf die angezeigten Zeilen).
+- **PDF-Namensfilter:** Filtersymbol im Kopf der Spalte „PDF“; je Namensteil (getrennt an „-“ und „_“) mit mehreren Werten eine Liste. Klick öffnet, Doppelklick löscht den Filter; bei aktivem Filter ist das Symbol hervorgehoben.
+- Geprüft wird, was **angehakt ist und der Namensfilter anzeigt** – in Alle Tags, Review Importliste, Tabellen-Vorschau, Export, Review/Bulk, Multi-Tag-PDF und Offline-Bericht; die Kopfzeile nennt „AUSWAHL x von y PDFs“. Anzeigen lässt sich weiter jede PDF. Die Web-Version kennt die Auswahl noch nicht.
+
+## 1.0.70 – 2026-11-27
+
+- **Fehler behoben: möglicher Programmabsturz nach „PDF erstellen – wie angezeigt“** (Hauptviewer und Multi-Ansicht). Beim Auslesen der Ansicht wurde Speicher beschädigt; der Absturz konnte erst später auftreten.
+
+## 1.0.69 – 2026-11-27
+
+- **Fehler behoben: Multi-Tags waren im Redline-PDF grün.** Mit Importliste (Datenlink 2) gelten Tags, die in der Datenbank mehrfach stehen („?“), jetzt als fehlerhaft: roter Rahmen, hellgelb, „Multi Tag Eintrag in Projekt“ mit den Datenbankzeilen im Kommentar und als sichtbarer Eintrag mit Linie wie in der Multi-Tag-PDF. Hat der Review das Tag angenommen („OK“, „Nicht relevant“), bleibt es grün. Gilt für die gewählte PDF und den Bulk.
+- **Review-Excel:** Der Review-Kommentar nennt den Multi-Tag-Eintrag; ohne eigenen Review-Wert steht „Offen“. Die Reviewtabelle im Redline-PDF zeigt die Datenbankzeilen.
+- Die Web-Version ist hier noch nicht angepasst.
+
+## 1.0.68 – 2026-11-27
+
+- **Review / Audit: „Alle Ausgaben nur für PDFs mit Multi-Tags“** (Desktop und Web, unter „PDFs“, Standard aus). Redline-PDF, Multi-Tag-PDF, Review-Excel je PDF und gesamt entstehen dann nur für Zeichnungen mit mindestens einem Multi-Tag. Braucht Datenlink 2.
+
+## 1.0.67 – 2026-11-27
+
+- **Web-Server auf dem Stand der Desktop-App.** Projekt, Projektmodus, Importliste, Datenlink-Felder, „Zeichen ersetzen“, Review-Layer und Stempel übernimmt er so, wie sie am Server-PC eingestellt sind (**nur lesend**); gespeichert wird aus dem Browser nur der Review.
+- Prüfen im Browser: **Prüftypen**, **Projektspalten** mit „Nur Abweichungen“, **Importspalten** mit Abgleich, **2TAG**, Blatt **Review Importliste**, Zeilen aus dem Review nehmen/wiederherstellen/zeigen, **Autofill OK**, PDF-Scan-Spalten, Kopieren/Einfügen/Leeren, Spalten ein-/ausblenden und ordnen. Prüftypen, 2TAG, Abgleich, Spalten und Eintragspositionen gelten je Browser.
+- Viewer: **Multi-Ansicht** (Doppelklick auf ein Multi-Tag; höchstens 6 Vergleichsfelder, der Rest eingeklappt), **Kommentare bearbeiten**, **PDF erstellen** (wie angezeigt oder ganze PDFs mit Kommentaren).
+- Ausgaben: **Multi-Tag-PDF** (auch im Bulk), **Reviewtabelle**, monochrom wie im Viewer, **Excel wie angezeigt**; Redline, Review-Excel und Export mit Projektprüfung. **Handbuch** im Browser.
+- Offline-Bericht: Prüftypen, Projektspalten, Importspalten und aus dem Review genommene Tags wie in der Web-Version.
+- Nicht im Web: Projekt, Projektdefinitionen, Importliste/Kachel-Editor, Pfade, Tag-Muster und Einstellungen ändern; 2. Monitor, Tabellenprofile, Sprachwahl.
+- Intern: Tabellenzeilen und Abgleich nach `core\tables.py` (Desktop und Web nutzen dasselbe); Prüftypen je Anfrage (`type_filter.using`); Projekt-Datenbank im Web nur lesend geöffnet.
+
+## 1.0.66 – 2026-11-27
+
+- **Rote Einträge als Callout:** Text und Linie sind in der PDF ein einziger Kommentar. Verschiebt man das Textfeld in Acrobat, PDF-XChange oder Bluebeam, bleibt die Linie am Tag und wird nachgeführt. Jeder Eintrag hat jetzt eine Linie und einen dünnen Rahmen. Im PDF-Programm geänderte Positionen merkt sich das Tool nicht.
+
+## 1.0.65 – 2026-11-27
+
+- Review-Stempel ergänzt: **Zeichnungsnummer und Rev**, **Name und Stand der Importliste** (Änderungsdatum der Excel-Datei, sonst Importzeitpunkt) und das Feld **„Geprüft von / Datum / Unterschrift“** zum Ausfüllen; Stempel quer in drei Spalten, auf kleinen Blättern kleiner.
+- **Doppelte Tags hellgelb hinterlegt** (durchscheinend) in Multi-Tag-PDF, Viewer, Multi-Ansicht und „wie angezeigt“; Legende ergänzt.
+- PDF „wie angezeigt“: die **PID-Reiter farbig** wie im Viewer (Review-PDF grün, die anderen blau).
+
+## 1.0.64 – 2026-11-27
+
+- **Ein Viewer statt zwei Fenster:** Die Multi-Ansicht erscheint jetzt im PDF-Viewer selbst (auch auf dem 2. Monitor). Einfacher Klick auf ein Tag = Einzelansicht, Doppelklick auf ein Multi-Tag = Multi-Ansicht; Knopf „Einzelansicht“ führt zurück. Ohne 2. Monitor bekommt der Viewer dabei die volle Breite. „Kommentare bearbeiten“ und „PDF erstellen“ gibt es nur noch einmal, in der Viewer-Leiste.
+- **Review-Stempel** in Redline-, Multi-Tag- und Kommentar-PDF: oben rechts auf freier Fläche „AUTOMATISCHER REVIEW“ mit Bereich (Prüftypen), Windows-Benutzer, Datum und Legende; **„NUR ZUM REVIEW“** unter 30° über dem Plankopf. Das Blatt „wie angezeigt“ bekommt eine Stempelzeile. Abschaltbar unter Einstellungen.
+- **Multi-Tag-PDF mit allen Tags:** korrekte Tags werden wie im Viewer **grün** umrahmt (fehlerhafte rot), zusätzlich zu den roten Multi-Tag-Einträgen.
+- **Abfrage bei mehreren PDFs:** „Nur PDFs mit Multi-Tags“ oder „Alle PDFs“ (im Bulk der Haken darunter, Standard: nur mit Multi-Tags). Eine einzeln gewählte PDF wird immer ausgegeben.
+
+## 1.0.63 – 2026-11-27
+
+- **Fehler behoben:** Bei offenem Multi-Review-Fenster folgt es jetzt der Tag-Auswahl: wieder ein Multi-Tag → das Fenster zeigt ihn; ein anderes Tag oder eine andere PDF → das Fenster schließt, der normale Viewer zeigt die Einzelansicht.
+- Multi-Review-Viewer: Auch die **Review-PDF links ist auf das Tag gezoomt**; das gezeigte Tag ist in allen Feldern **rot** umrahmt.
+- Multi-Review-Viewer: Der Reiter der **Review-PDF ist grün**. Neuer Knopf **⛶ Vollbild** je Feld: nur dieses Feld, die anderen klappen ein; nochmal ⛶ stellt die vorherige Anordnung her.
+- **PDF aus dem Viewer erstellen** (Hauptviewer: Leiste „Multi Tag“; Multi-Review-Fenster: oben):
+  - *wie angezeigt:* die gezeigten Ausschnitte mit Rahmen und roten Einträgen, im Multi-Review in der eingestellten Anordnung auf einem Blatt (Vektorgrafik, Monochrom wird übernommen);
+  - *ganze PDF(s) mit Kommentaren:* vollständige Zeichnungen mit den Einträgen an den eingestellten Positionen, bei mehreren Feldern in einer Datei.
+
+## 1.0.62 – 2026-11-27
+
+- **Automatische Platzierung der roten Einträge meidet jetzt die Zeichnung:** gesucht wird die nächste möglichst leere Fläche (ohne Linien, Texte, andere Einträge), bis ca. 160 PDF-Punkte vom Tag. Steht ein Eintrag nicht direkt am Tag, verbindet ihn eine rote Linie. Bereits von Hand verschobene Einträge bleiben, wo sie sind.
+
+## 1.0.61 – 2026-11-27
+
+- Multi-Review-Viewer: je Feld **▁ Einklappen** (die PDF bleibt als Reiter mit ihrem Namen in der Leiste „Eingeklappt“ und kommt per Klick zurück) und **✕ Schließen**. Die sichtbaren Felder teilen sich den Platz neu; Zoom und Lage bleiben.
+- Multi-Review-Viewer: Knopf **„Kommentare bearbeiten“** zeigt in allen Feldern die roten Review-Einträge; sie lassen sich mit der Maus auf freie Flächen ziehen (Rechtsklick: zurücksetzen). Die Positionen sind je PDF dieselben wie im Hauptviewer und gelten für die Multi-Tag-PDF.
+
+## 1.0.60 – 2026-11-27
+
+- **Multi-Tag-Zellen mit roter Schrift** (zusätzlich zu hellgelb, mit 2TAG).
+- **Neu: Multi-Review-Viewer.** Doppelklick auf eine solche Tag-Zelle öffnet ein Fenster: links die aktuelle PDF als ganze Seite, rechts im Raster (3 × 2) die anderen Zeichnungen, auf denen das Tag laut Importliste steht, je mit PID-Nummer als Reiter und auf die Fundstelle gezoomt. Ab der 7. Zeichnung weitere Reiter. Mit zweitem Bildschirm öffnet das Fenster dort. Nicht gescannte Zeichnungen werden benannt.
+
 ## 1.0.59 – 2026-11-27
 
 - **Handbuch erweitert:** eigene Kapitel „Prüftypen“, „2TAG“ und „Multi-Tag-PDF & Kommentare“ mit nummeriertem Ablauf; zu den Themen stehen jetzt die Ansichten der Oberfläche mit Nummern und Erklärungen (dieselben wie im Kapitel „Workflow Schritt für Schritt“). Alle Bildschirmfotos neu erzeugt, neue Ansichten für Pfade, Listenabgleich, Prüftypen, 2TAG, Multi-Tag, Excel-Vorschau und Tabellenbedienung. Texte auf den Stand 1.0.58 gebracht.

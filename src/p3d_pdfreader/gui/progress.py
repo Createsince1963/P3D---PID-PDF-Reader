@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QApplication, QDialog, QHBoxLayout, QLabel, QProgr
 
 from main_gui_kit.theme import LIGHT
 
+from .. import i18n
+
 
 class ProgressDialog(QDialog):
     def __init__(self, title: str, parent=None, steps: int = 1):
@@ -56,6 +58,7 @@ class ProgressDialog(QDialog):
 
     def update_progress(self, percent: int, message: str | None = None, step: int | None = None) -> None:
         percent = max(0, min(100, int(percent)))
+        message = None if message is None else i18n.tr(message)
         if message is not None and message != self._full_message:
             self._full_message = message
             available = self.width() - self._margins[0] - self._margins[2]
@@ -65,7 +68,7 @@ class ProgressDialog(QDialog):
             self.step = step
         self.bar.setValue(percent)
         self.percent_label.setText(f"{percent} %")
-        self.step_label.setText(f"Schritt {self.step} von {self.steps}")
+        self.step_label.setText(i18n.tr(f"Schritt {self.step} von {self.steps}"))
         QApplication.processEvents()
 
     def open(self) -> "ProgressDialog":  # noqa: A003 - bewusst gleicher Name wie Qt, zeigt nicht-blockierend

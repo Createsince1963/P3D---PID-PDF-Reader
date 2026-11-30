@@ -37,16 +37,17 @@ def test_group_heads_on_top_and_settings_after_einlesen(window):
     groups = _group_titles(window.ribbon)
     titles = [g.title.text() for g in groups]
     # Nutzervorgabe 2026-11-21: Einstellungen in der Gruppe Projekt, Ansicht vor Pruefen, neu nummeriert
-    assert titles == ["Projekt", "1  Einlesen", "2  Ansicht", "3  Prüfen", "4  Review / Redline", "5  Export", "Web",
-                      "Hilfe"]
+    assert titles == ["Projekt", "1  Einlesen", "2  Ansicht", "3  Prüfen", "4  Review / Redline", "5  Export", "Hilfe",
+                      "Admin"]
     project = groups[0]
     keys = [k for k, b in window.ribbon.buttons.items() if project.isAncestorOf(b)]
     # Nutzervorgabe 2026-11-22: hinter "Projekt waehlen" die Umschalter 1. Projektmodus 2. Rohrleitungen
-    assert keys == ["project_pick", "project_mode", "pipes", "project_defs", "paths", "patterns", "settings_menu"]
+    assert keys == ["wizard", "project_pick", "project_mode", "pipes", "project_defs", "paths", "patterns", "settings_menu"]
     assert window.ribbon.buttons["pipes"].isCheckable() and window.ribbon.buttons["pipes"].menu() is None
     # Einstellungen › "Layer fuer Review im PDF" (Nutzervorgabe 2026-11-22), umschaltbar und gemerkt
     actions = [a.text() for a in window.settings_menu.actions()]
-    assert actions == ["Layer für Review im PDF"] and window.layer_action.isCheckable()
+    assert actions == ["Layer für Review im PDF", "Review-Stempel und „NUR ZUM REVIEW“ in PDF"]
+    assert window.layer_action.isCheckable() and window.stamp_action.isChecked()
     for group in groups:
         assert group.layout().indexOf(group.title) == 0
         assert group.title.objectName() == "RibbonGroupHead"
@@ -87,21 +88,21 @@ def test_groups_fold_into_stack_of_three(window, app):
     from p3d_pdfreader.gui.main_window import FOLD_KEY
     fold = window.ribbon_fold
     groups = _group_titles(window.ribbon)
-    web, hilfe = groups[-2], groups[-1]
-    # Standard beim ersten Start: nur Projekt offen, die anderen 7 Kopfleisten in einer Reihe
-    assert not groups[0].isHidden() and all(g.isHidden() for g in groups[1:])
+    hilfe, admin = groups[-2], groups[-1]
+    # Standard beim ersten Start (Nutzervorgabe 2026-11-28): nur Hilfe eingeklappt (1.0.86: Web im Admin-Dialog)
+    assert all(not g.isHidden() for g in [*groups[:-2], admin]) and hilfe.isHidden()
     pos = [fold.grid.getItemPosition(fold.grid.indexOf(b))[:2] for b in fold.stack_buttons]
-    assert pos == [(0, c) for c in range(7)]
+    assert pos == [(0, 0)]
     for group in groups:
         fold.set_collapsed(group, False)
     assert fold.stack.isHidden() and last_paths.get_value(FOLD_KEY) == []
-    QTest.mouseClick(web.title, Qt.LeftButton)
-    fold.set_collapsed(hilfe, True)
-    assert web.isHidden() and hilfe.isHidden() and not fold.stack.isHidden()
-    assert last_paths.get_value(FOLD_KEY) == ["Web", "Hilfe"]
-    # wie die beiden blauen Rechtecke: Web oben, Hilfe darunter in derselben Spalte
+    QTest.mouseClick(hilfe.title, Qt.LeftButton)
+    fold.set_collapsed(admin, True)
+    assert hilfe.isHidden() and admin.isHidden() and not fold.stack.isHidden()
+    assert last_paths.get_value(FOLD_KEY) == ["Hilfe", "Admin"]
+    # Hilfe oben, Admin darunter in derselben Spalte
     pos = [fold.grid.getItemPosition(fold.grid.indexOf(b))[:2] for b in fold.stack_buttons]
-    assert [b.text() for b in fold.stack_buttons] == ["Web", "Hilfe"] and pos == [(0, 0), (1, 0)]
+    assert [b.text() for b in fold.stack_buttons] == ["Hilfe", "Admin"] and pos == [(0, 0), (1, 0)]
     # alle einklappen: 8 Gruppen -> zwei Spalten mit je 4 Kopfleisten
     for group in groups:
         fold.set_collapsed(group, True)
@@ -124,7 +125,7 @@ def test_fold_state_restored_on_start(app, tmp_path, monkeypatch):
     w = MainWindow(app, "test")
     try:
         groups = _group_titles(w.ribbon)
-        assert groups[-1].isHidden() and [b.text() for b in w.ribbon_fold.stack_buttons] == ["Hilfe"]
+        assert groups[-2].isHidden() and [b.text() for b in w.ribbon_fold.stack_buttons] == ["Hilfe"]
         assert not w.ribbon_fold.stack_sep.isHidden()
     finally:
         w.close()
@@ -188,3 +189,56 @@ def test_multi_cell_copy_paste_clear(window, app):
 def paths_home():
     from p3d_pdfreader import paths
     return paths.home_dir()
+
+
+def test_ribbon_fits_window_width(window, app):
+    """1.0.76: Auch mit allen Gruppen offen laeuft das Menueband nicht rechts aus dem Fenster."""
+    window.show()
+    for group in window.ribbon_fold.groups:
+        window.ribbon_fold.set_collapsed(group, False)
+    compact = window.ribbon_compact
+    for width in (2400, 1900):
+        window.resize(width, 900)
+        for _ in range(5):
+            app.processEvents()
+        compact.fit()
+        assert compact.needed_width() <= compact.ribbon.width() <= width
+
+
+def test_wizard_steps(window, app):
+    from p3d_pdfreader.gui import wizard
+    window.show_wizard()
+    box = window._wizard
+    sections = wizard.help_sections()
+    assert sections and all(not s.section or s.section in sections for s in box.steps)
+    assert all(not s.button or s.button in window.ribbon.buttons for s in box.steps)
+    for n in range(len(box.steps)):
+        box.list.setCurrentRow(n)
+        box.highlight()
+    for _ in range(5):
+        app.processEvents()
+    box.close()
+
+
+def test_window_not_forced_wide_and_split_is_remembered(window, app):
+    """1.0.76: Leisten brechen um; Tag-Tabelle und Viewer standardmaessig 50 %, gezogene Groesse bleibt gemerkt."""
+    from p3d_pdfreader.gui import last_paths
+    from p3d_pdfreader.gui.main_window import HSPLIT_KEY, MainWindow
+    window.show()
+    window.resize(1900, 900)
+    for _ in range(10):
+        app.processEvents()
+    assert window.minimumSizeHint().width() <= 1900
+    page = window.page
+    left, right = page._hsplit.sizes()
+    assert abs(left - right) <= 0.05 * (left + right)
+    page._hsplit.setSizes([700, 300])
+    page._store_split(page._hsplit, HSPLIT_KEY)
+    share = last_paths.get_value(HSPLIT_KEY)
+    assert share > 0.6
+    page.viewer.set_detached(True)
+    page.viewer.set_detached(False)
+    for _ in range(10):
+        app.processEvents()
+    left, right = page._hsplit.sizes()
+    assert abs(left / (left + right) - share) < 0.05

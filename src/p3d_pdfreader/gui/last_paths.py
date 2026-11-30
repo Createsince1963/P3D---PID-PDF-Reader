@@ -8,6 +8,8 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
 
+from .. import i18n
+
 from ..paths import config_dir
 
 IMPORT, EXPORT = "last_import_dir", "last_export_dir"
@@ -57,13 +59,13 @@ def set_value(key: str, value) -> None:
 
 
 def open_dir(parent, title: str, fallback="", kind: str = IMPORT) -> str:
-    folder = QFileDialog.getExistingDirectory(parent, title, get(kind, fallback))
+    folder = QFileDialog.getExistingDirectory(parent, i18n.tr(title), get(kind, fallback))
     remember(kind, folder)
     return folder
 
 
 def open_files(parent, title: str, filter_: str, fallback="", kind: str = IMPORT) -> list[str]:
-    files, _ = QFileDialog.getOpenFileNames(parent, title, get(kind, fallback), filter_)
+    files, _ = QFileDialog.getOpenFileNames(parent, i18n.tr(title), get(kind, fallback), i18n.tr(filter_))
     if files:
         remember(kind, files[0])
     return files
@@ -75,7 +77,8 @@ def save_file(parent, title: str, name: str, filter_: str, fallback="", kind: st
     from PySide6.QtWidgets import QMessageBox
 
     from ..paths import ensure_timestamp, is_protected
-    path, _ = QFileDialog.getSaveFileName(parent, title, str(Path(get(kind, fallback)) / name), filter_,
+    path, _ = QFileDialog.getSaveFileName(parent, i18n.tr(title), str(Path(get(kind, fallback)) / name),
+                                          i18n.tr(filter_),
                                           options=QFileDialog.DontConfirmOverwrite)
     if not path:
         return ""

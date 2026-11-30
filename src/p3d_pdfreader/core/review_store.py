@@ -33,7 +33,8 @@ CHANGE_VALUES = ["", "Keine", "Tag ändern", "Tag ergänzen", "Tag löschen", "P
 def status_hits(tags, store=None, checker=None) -> tuple[list, list]:
     """Alle Fundstellen nach Review-Status: (korrekt, fehlerhaft), je Tag eine Liste [(Seite, Rechteck)].
     Fehlerhaft = Review "Korrektur erforderlich"; im Projektmodus (``checker``) zusaetzlich Tags, die nicht zur
-    Projektdefinition passen - ausser der Review hat sie als "OK" oder "Nicht relevant" angenommen.
+    Projektdefinition passen - ausser der Review hat sie als "OK" oder "Nicht relevant" angenommen (ein AUDIT-
+    Doppelwert „?“ bleibt trotzdem fehlerhaft).
     Alle anderen gefundenen Tags (auch ohne Review) gelten als korrekt; Review "No Tag" wird gar nicht umrandet."""
     ok, faulty = [], []
     for t in marked_tags(tags, store):
@@ -51,8 +52,24 @@ def is_faulty(tag, store=None, checker=None) -> bool:
     """Ein Tag gilt als fehlerhaft (Viewer und Redline rot) - Regel siehe ``status_hits``."""
     entries = store.entries if store is not None else {}
     review = entries.get(key(tag.type, tag.tag), {}).get("Review", "")
-    return review in REVIEW_FAULTY or (checker is not None and review not in REVIEW_ACCEPTED
-                                       and checker.is_fault(tag.type, tag.tag))
+    if review in REVIEW_FAULTY:
+        return True
+    if checker is None:
+        return False
+    if review in REVIEW_ACCEPTED:                      # angenommen -> gruen, ausser AUDIT-Doppelwert
+        forced = getattr(checker, "is_forced", None)
+        return bool(forced and forced(tag.type, tag.tag))
+    return checker.is_fault(tag.type, tag.tag)
+
+
+def shown_review(values: list, checker, tag_type: str, tag: str) -> list:
+    """Review-Spalten wie angezeigt: ein angenommenes Review („OK“, „Nicht relevant“) gilt bei einem AUDIT-
+    Doppelwert nicht und erscheint als „Korrektur erforderlich“ (1.0.93). Der gespeicherte Eintrag bleibt.
+    ``checker`` = an die PDF gebundener Pruefer (``list_check.bind``)."""
+    forced = getattr(checker, "is_forced", None)
+    if forced and values and values[0] in REVIEW_ACCEPTED and forced(tag_type, tag):
+        return [REVIEW_FAULTY[0], *values[1:]]
+    return values
 
 
 def current_user() -> str:
@@ -82,6 +99,7 @@ class ReviewStore:
         self.entries: dict[str, dict[str, str]] = {}
         self.removed: set[str] = set()                # aus dem Review genommene Tags (Schluessel, 1.0.43)
         self.dirty = False
+        self.auto_only = False                        # ungespeichert ist nur die Automatik beim Laden (1.0.95)
         self.load()
 
     @staticmethod
@@ -143,7 +161,7 @@ class ReviewStore:
         self.entries = {k: {f: str(v.get(f, "") or "") for f in FIELDS} for k, v in entries.items() if isinstance(v, dict)}
         removed = data.get("removed", []) if isinstance(data, dict) else []
         self.removed = {str(k) for k in removed} if isinstance(removed, list) else set()
-        self.dirty = False
+        self.dirty = self.auto_only = False
 
     @staticmethod
     def _read(path: Path | None) -> dict:
@@ -170,7 +188,7 @@ class ReviewStore:
             if not self.db.is_file():
                 raise OSError(f"Projekt-Datenbank nicht gefunden: {self.db}")
             project_store.save_review(self.db, project_store.path_key(self.pdf_path), payload)
-            self.dirty = False
+            self.dirty = self.auto_only = False
             return self.db
         folder = self.history_dir
         folder.mkdir(parents=True, exist_ok=True)
@@ -178,20 +196,22 @@ class ReviewStore:
         while target.exists():                       # gleiche Sekunde: Zaehler statt ueberschreiben
             target, n = folder / f"{self.pdf_path.stem}_Review_{file_timestamp()}_{n}.json", n + 1
         target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        self.dirty = False
+        self.dirty = self.auto_only = False
         return target
 
     def values(self, tag_type: str, tag: str) -> list[str]:
         entry = self.entries.get(key(tag_type, tag), {})
         return [entry.get(f, "") for f in FIELDS]
 
-    def autofill_ok(self, tag_type: str, tag: str, wpo: str = "", check_status: str = "") -> bool:
+    def autofill_ok(self, tag_type: str, tag: str, wpo: str = "", check_status: str = "",
+                    only_empty: bool = False) -> bool:
         """Autofill fuer OK-Werte: gilt fuer Review "OK" oder (leerer Review und Projekt-Pruefung "OK"). Leerer Review
         wird "OK", leeres WPO bekommt ``wpo`` (Checked aus dem Schriftfeld), Datum = heutiges Datum ohne Uhrzeit,
-        User = angemeldeter Benutzer. Rueckgabe: True, wenn der Eintrag geaendert wurde."""
+        User = angemeldeter Benutzer. ``only_empty``: nur leere Reviews (Automatik beim
+        Laden)."""
         entry = self.entries.get(key(tag_type, tag), {})
         review = entry.get("Review", "")
-        if not (review == "OK" or (not review and check_status == "OK")):
+        if (only_empty and review) or not (review == "OK" or (not review and check_status == "OK")):
             return False
         new = dict({f: "" for f in FIELDS}, **entry)
         new["Review"] = "OK"
@@ -201,6 +221,7 @@ class ReviewStore:
         if new == {f: entry.get(f, "") for f in FIELDS}:
             return False
         self.entries[key(tag_type, tag)] = new
+        self.auto_only = only_empty and (self.auto_only or not self.dirty)
         self.dirty = True
         return True
 
@@ -211,7 +232,7 @@ class ReviewStore:
             return [entry.get(f, "") for f in FIELDS]
         entry[field] = value
         entry["Datum"], entry["User"] = timestamp(), current_user()
-        self.dirty = True
+        self.dirty, self.auto_only = True, False
         return [entry.get(f, "") for f in FIELDS]
 
     # --- Tags aus dem Review nehmen (1.0.43, Nutzervorgabe) ---------------------------------------------------------
@@ -230,6 +251,7 @@ class ReviewStore:
                 (self.removed.add if removed else self.removed.discard)(k)
                 changed += 1
         self.dirty = self.dirty or bool(changed)
+        self.auto_only = self.auto_only and not changed
         return changed
 
     def visible(self, tags) -> list:

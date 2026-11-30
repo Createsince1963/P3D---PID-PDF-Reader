@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, Q
 
 from main_gui_kit.theme import LIGHT
 
+from .. import i18n
 from .icons import ribbon_icon
 
 _QSS = f"""
@@ -185,6 +186,7 @@ class Ribbon(QWidget):
     def set_text(self, key: str, text: str) -> None:
         button = self.buttons.get(key)
         if button is not None:
+            text = i18n.tr(text)
             button.setText(text.replace("&", "&&"))
             button.setMinimumWidth(max(button.minimumWidth(), button.fontMetrics().horizontalAdvance(text) + 22))
 

@@ -9,7 +9,11 @@ Ausgabe in ``src/p3d_pdfreader/assets/help``:
 Die Lage jeder Nummer wird aus dem Bedienelement berechnet - nach GUI-Aenderungen einfach neu ausfuehren:
 
     set PYTHONPATH=src;.
-    python tools\\make_help_workflow.py [Ordner mit Beispiel-PDFs]
+    python tools\\make_help_workflow.py [Ordner mit Beispiel-PDFs]          # deutsch: img/, workflow.js
+    python tools\\make_help_workflow.py [Ordner mit Beispiel-PDFs] --en     # englisch: img/en/, workflow_en.js
+
+Die englische Fassung zeigt die englische Oberflaeche; ihre Texte stehen in ``tools/help_workflow_en.json``
+(deutsch -> englisch). Fehlt ein Text, bricht der Lauf ab.
 
 Beispiel-PDFs: Argument, sonst ``P3D_PDFREADER_SAMPLES``, sonst ``%USERPROFILE%\\Downloads\\PID Plots``. Die PDFs werden
 nur gelesen; Nutzerdaten bleiben unberuehrt (eigener Temp-Datenordner). Die Datenlink-Liste im Bild ist eine aus den
@@ -29,9 +33,13 @@ if os.name == "nt":
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 os.environ["P3D_PDFREADER_HOME"] = tempfile.mkdtemp(prefix="p3d_help_wf_")     # Nutzerdaten bleiben unberuehrt
+SCALE = 2                                              # Bilder in doppelter Aufloesung (Handbuch, Assistent)
+os.environ["QT_SCALE_FACTOR"] = str(SCALE)
 
 HELP = ROOT / "src" / "p3d_pdfreader" / "assets" / "help"
 DISPLAY_WIDTH = 1100                                   # Bildbreite im Handbuch (ca.)
+LANG = "en" if "--en" in sys.argv else "de"
+IMG = "img/en" if LANG == "en" else "img"
 SAMPLE_NAMES = ["SGOPS-P-DL1-PID-00-EQPM-001.pdf", "SGOPS-P-DL1-PID-00-EQPM-002.pdf", "SGOPS-P-DL1-PID-00-EQPM-003.pdf"]
 
 
@@ -42,7 +50,9 @@ class Figure:
         from PySide6.QtCore import QRect
         self.name, self.root, self.caption = name, root, caption
         self.pix = root.grab()
-        self.crop = crop if crop is not None else QRect(0, 0, self.pix.width(), self.pix.height())
+        self.dpr = self.pix.devicePixelRatio()
+        self.crop = crop if crop is not None else QRect(0, 0, round(self.pix.width() / self.dpr),
+                                                        round(self.pix.height() / self.dpr))
         self.marks: list[dict] = []
         self._pins: list[tuple[float, float]] = []
 
@@ -69,9 +79,11 @@ class Figure:
                            "title": title, "text": text})
 
     def save(self, out: Path) -> dict:
-        pix = self.pix.copy(self.crop)
+        from PySide6.QtCore import QRect
+        c, d = self.crop, self.dpr                      # Ausschnitt in Bildpunkten; w/h bleiben die Ansichtsmasse
+        pix = self.pix.copy(QRect(round(c.x() * d), round(c.y() * d), round(c.width() * d), round(c.height() * d)))
         pix.save(str(out / f"wf_{self.name}.png"))
-        return {"img": f"img/wf_{self.name}.png", "w": pix.width(), "h": pix.height(), "caption": self.caption,
+        return {"img": f"{IMG}/wf_{self.name}.png", "w": c.width(), "h": c.height(), "caption": self.caption,
                 "marks": self.marks}
 
 
@@ -198,7 +210,7 @@ def topic_steps(app, w, out: Path, group_fig) -> list[dict]:
     model = view.model()
     tag_col = page.tags.headers.index("Tag")
     marked = next((model.index(r, tag_col) for r in range(model.rowCount())
-                   if "Multi Tag" in str(model.index(r, tag_col).data(3) or "")), None)
+                   if "multi tag" in str(model.index(r, tag_col).data(3) or "").lower()), None)
     if marked is not None:
         view.scrollTo(marked, view.ScrollHint.PositionAtTop)
         wait(app, 0.3)
@@ -283,26 +295,84 @@ def topic_steps(app, w, out: Path, group_fig) -> list[dict]:
     return steps
 
 
+def admin_step(app, w, out: Path, group_fig) -> dict:
+    """Admin-Dialog: Reiter Lizenz, Bereiche / Funktionen und Web-Server."""
+    from PySide6.QtWidgets import QTabWidget
+    from p3d_pdfreader.admin import config
+    from p3d_pdfreader.gui.admin_ui import AdminDialog
+    f = group_fig("admin_ribbon", "admin", "Menüband, Gruppe „Admin“")
+    f.mark(w.ribbon.buttons["admin"], "Admin", "Fragt das Admin-Passwort ab und öffnet den Dialog. Das Symbol ist "
+                                               "grün, solange der Web-Server läuft.")
+    figs = [f.save(out)]
+    con = config.connect()
+    dlg = shown(AdminDialog(w, con), app, 860, 560)
+    tabs = dlg.findChild(QTabWidget)
+    for index, name, caption, title, text in (
+            (0, "admin_licence", "Reiter „Lizenz“", "Lizenz", "Positionen je Ausgabelauf und optionales Zeitlimit. "
+                                                              "Ohne Eintrag gilt die Vollversion."),
+            (2, "admin_areas", "Reiter „Bereiche / Funktionen“", "Sperren", "Angehakte Funktionen sind ausgegraut und "
+                                                                            "inaktiv, auch per Tastenkürzel."),
+            (3, "admin_web", "Reiter „Web-Server“", "Web-Server", "Server und HTTPS ein/aus, im Browser öffnen, "
+                                                                  "Offline-Bericht erstellen.")):
+        tabs.setCurrentIndex(index)
+        wait(app, 0.3)
+        f = Figure(name, dlg, caption=caption)
+        f.mark(tabs.tabBar(), title, text, tabs.tabBar().tabRect(index))
+        figs.append(f.save(out))
+    dlg.close()
+    con.close()
+    return {"id": "admin", "title": "Admin: Lizenz, Sperren, Web-Server",
+            "intro": "Nur für Administratoren: passwortgeschützte Einstellungen dieses Rechners.", "figs": figs}
+
+
+def translate(steps: list[dict]) -> None:
+    """Titel, Einleitungen, Bildunterschriften und Markierungstexte ins Englische (``help_workflow_en.json``)."""
+    table = json.loads((ROOT / "tools" / "help_workflow_en.json").read_text(encoding="utf-8"))
+    missing: list[str] = []
+
+    def put(item: dict, key: str) -> None:
+        text = item[key]
+        if text and text not in table:
+            missing.append(text)
+        item[key] = table.get(text, text)
+
+    for step in steps:
+        put(step, "title")
+        put(step, "intro")
+        for fig in step["figs"]:
+            put(fig, "caption")
+            for mark in fig["marks"]:
+                put(mark, "title")
+                put(mark, "text")
+    if missing:
+        raise SystemExit("Fehlende Texte in tools/help_workflow_en.json:\n" + "\n".join(missing))
+
+
 def main() -> None:
     from PySide6.QtCore import QRect, Qt
     from PySide6.QtWidgets import QApplication, QMenu
     app = QApplication.instance() or QApplication([])
-    from p3d_pdfreader import paths
+    from p3d_pdfreader.gui import icons
+    glyph, globe = icons.glyph_icon, icons.globe_icon           # Symbole gross zeichnen (scharf bei 2x)
+    icons.glyph_icon = lambda key, color="#2F80ED", size=32, *a: glyph(key, color, 128, *a)
+    icons.DRAWN["language"] = lambda color="#2F80ED", size=32, *a: globe(color, 128, *a)
+    from p3d_pdfreader import i18n, paths
+    i18n.install(app, LANG)
     from p3d_pdfreader.core.data_link import ImportTable
     from p3d_pdfreader.gui import main_window as mw
     from p3d_pdfreader.gui.tile_editor import TileEditorWindow
     from p3d_pdfreader.gui.review_dialog import ReviewDialog
     from p3d_pdfreader.gui.ribbon import RibbonGroup
 
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get(
-        "P3D_PDFREADER_SAMPLES", Path.home() / "Downloads" / "PID Plots"))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    folder = Path(args[0] if args else os.environ.get("P3D_PDFREADER_SAMPLES", Path.home() / "Downloads" / "PID Plots"))
     samples = [str(folder / n) for n in SAMPLE_NAMES if (folder / n).is_file()]
     if not samples:
         samples = [str(p) for p in sorted(folder.glob("*.pdf"))[:3]]
     if not samples:
         raise SystemExit(f"Keine Beispiel-PDFs in {folder}")
 
-    out = HELP / "img"
+    out = HELP / IMG
     out.mkdir(parents=True, exist_ok=True)
     w = mw.MainWindow(app, "help")
     w.setAttribute(Qt.WA_DontShowOnScreen)
@@ -323,7 +393,7 @@ def main() -> None:
     for r in w.results:
         for t in r.tags:
             if t.type in ("Instrument", "Armatur"):
-                rows.append([r.drawing_no, f"203-17-{t.tag}", t.type.upper(), f"Beispiel {t.tag}", "203-3-11B"])
+                rows.append([r.drawing_no, f"203-17-{t.tag}", t.type.upper(), f"{'Example' if LANG == 'en' else 'Beispiel'} {t.tag}", "203-3-11B"])
     # doppelt angelegte Tags wie in Plant 3D („?“ am Ende, auf einer anderen Zeichnung) fuer 2TAG und Multi-Tag-PDF
     first = [r for r in rows if r[0] == w.results[0].drawing_no and r[2] == "INSTRUMENT"][:4]
     other = w.results[-1].drawing_no
@@ -338,7 +408,7 @@ def main() -> None:
     w._relink()
     w.page.files.table.selectRow(0)
     wait(app, 1.5)
-    w.sources = ["PID Plots (Beispiel)"]               # keine Pfade aus dem Benutzerordner im Bild
+    w.sources = ["PID Plots (sample)" if LANG == "en" else "PID Plots (Beispiel)"]               # keine Pfade aus dem Benutzerordner im Bild
     w._update_bands()
     # Listenspalten der Tag-Tabelle fuer das Bild hinter "Seiten" holen (nur Ansicht im Temp-Datenordner)
     th = w.page.tags.table.horizontalHeader()
@@ -363,8 +433,9 @@ def main() -> None:
 
     # --- Ueberblick -------------------------------------------------------------------------------------------------
     page = w.page
+    w.statusBar().clearMessage()              # kein Benutzerpfad im Bild
     f = Figure("overview", w, caption="Hauptfenster mit Beispiel-PDFs")
-    titles = {g.title.text(): g for g in w.ribbon_fold.groups}
+    titles = {i18n.tr(g.title.text(), "de"): g for g in w.ribbon_fold.groups}
     for title, text in (("Projekt", "Projekt wählen, Projektmodus, Rohrleitungen, Projektdefinitionen, Pfade, "
                                     "Einstellungen."),
                         ("1  Einlesen", "PDFs einlesen und Excel-Liste für den Datenlink importieren."),
@@ -372,8 +443,8 @@ def main() -> None:
                         ("3  Prüfen", "Fundstellen, Filter, Tabelle bearbeiten, Review speichern."),
                         ("4  Review / Redline", "Redline-PDF und Review-Excel erzeugen."),
                         ("5  Export", "Alle Dateien und Tags als Excel oder CSV."),
-                        ("Web", "Web-Server für Kollegen, Offline-Bericht."),
-                        ("Hilfe", "Dieses Handbuch, Info und Sprache.")):
+                        ("Hilfe", "Dieses Handbuch, Info und Sprache (Standard: Englisch)."),
+                        ("Admin", "Passwortgeschützt: Lizenz, Zugriff, Sperren, Web-Server.")):
         f.mark(titles[title].title, f"Menüband: {title.replace('  ', ' ')}", text)
     f.mark(page.header, "Kopfband", "Projekt, Quelle, Anzahl PDFs, Tags, Fehler und (Projektmodus) Abweichungen.")
     f.mark(page.files, "Tabelle 1 – Dateien", "Eine Zeile je PDF mit Schriftfeld-Werten. Auswahl einer Zeile lädt "
@@ -571,7 +642,7 @@ def main() -> None:
     rd = ReviewDialog(1, len(w.results), w, linked=True)
     rd.setAttribute(Qt.WA_DontShowOnScreen)
     rd.cb_multitag.setChecked(True)
-    rd.folder.setText(r"…\Exporte")
+    rd.folder.setText(r"…\Exports" if LANG == "en" else r"…\Exporte")
     rd.show()
     wait(app, 0.3)
     f = Figure("review_dialog", rd, caption="Review Auswahl/Bulk …")
@@ -591,31 +662,34 @@ def main() -> None:
                            "PDFs auf einmal.", "figs": figs})
 
     # --- Schritt 7: Export / Web -----------------------------------------------------------------------------------
-    f = Figure("export", w, united([group_of["xlsx"], group_of["web_server"], group_of["help"]], w)
-               .adjusted(-6, -4, 6, 4), "Menüband, Gruppen „5 Export“, „Web“, „Hilfe“")
+    f = Figure("export", w, united([group_of["xlsx"], group_of["help"], group_of["admin"]], w)
+               .adjusted(-6, -4, 6, 4), "Menüband, Gruppen „5 Export“, „Hilfe“, „Admin“")
     for key, title, text in (
             ("xlsx", "Export Excel …", "Blätter „Dateien“ und „Tags“ über alle PDFs."),
             ("csv", "Export CSV …", "Tags plus _Dateien.csv (Trennzeichen ;)."),
             ("open_exports", "Exportordner", "Ordner mit allen Ausgaben öffnen."),
-            ("web_server", "Web-Server", "Web-Version für Kollegen im Firmennetz starten/stoppen."),
-            ("web_report", "Offline-Bericht …", "Eine HTML-Datei mit Tabellen und Viewer zum Weitergeben."),
+            ("admin", "Admin", "Web-Server und Offline-Bericht (siehe Kapitel „Admin“)."),
             ("help", "Handbuch", "Dieses Handbuch.")):
         f.mark(rb[key], title, text)
     steps.append({"id": "export", "title": "Exportieren und weitergeben",
                   "intro": "Gesamtlisten exportieren oder die Ergebnisse über Web-Server bzw. Offline-Bericht "
-                           "teilen. Jede Tabelle hat zusätzlich das Excel-Symbol in ihrer Ecke.",
+                           "(Admin) teilen. Jede Tabelle hat zusätzlich das Excel-Symbol in ihrer Ecke.",
                   "figs": [f.save(out)]})
 
     steps += topic_steps(app, w, out, group_fig)
+    steps.append(admin_step(app, w, out, group_fig))
     order = ["overview", "project", "paths", "read", "import", "link", "listcheck", "types", "check", "twotag",
-             "multitag", "review", "preview", "export", "tables"]
+             "multitag", "review", "preview", "export", "tables", "admin"]
     steps.sort(key=lambda s: order.index(s["id"]))
 
     w.page.store = None
     w.close()
+    if LANG == "en":
+        translate(steps)
+    name, var = ("workflow_en.js", "WF_EN") if LANG == "en" else ("workflow.js", "WF")
     js = ("/* Erzeugt von tools/make_help_workflow.py - nicht von Hand bearbeiten. */\n"
-          "const WF = " + json.dumps(steps, ensure_ascii=False, indent=1) + ";\n")
-    (HELP / "workflow.js").write_text(js, encoding="utf-8")
+          f"const {var} = " + json.dumps(steps, ensure_ascii=False, indent=1) + ";\n")
+    (HELP / name).write_text(js, encoding="utf-8")
     print(sum(len(s["figs"]) for s in steps), "Bilder,", sum(len(f["marks"]) for s in steps for f in s["figs"]),
           "Markierungen ->", HELP)
 

@@ -190,6 +190,16 @@ class ProjectDB:
         self._migrate()
 
     @classmethod
+    def readonly(cls, path: str | Path) -> "ProjectDB":
+        """Nur lesend oeffnen (Web-Server): kein Schema-Anlegen, keine Migration, keine Schreibzugriffe."""
+        db = cls.__new__(cls)
+        db.path = Path(path).resolve()
+        if not db.path.is_file():
+            raise FileNotFoundError(f"Projekt-Datenbank nicht gefunden: {db.path}")
+        db.con = _ro_connect(db.path)
+        return db
+
+    @classmethod
     def create(cls, path: str | Path, name: str) -> "ProjectDB":
         path = Path(path)
         if path.exists():
@@ -692,6 +702,24 @@ class Checker:
                 self.designs[name] = design
                 self.rules.setdefault(pdf_type, []).append(design)
         self._cache: dict[tuple[str, str], CheckResult] = {}
+        self.code_lists = self._code_lists(db)          # fuer AUDIT: Spaltenname -> erlaubte Codes
+
+    @staticmethod
+    def _code_lists(db: ProjectDB) -> dict[str, frozenset]:
+        """{Schluessel (nur Buchstaben/Ziffern, klein): Codes} der Codelisten und eigenen Listen."""
+        sources = {"building": "def_building_codes", "buildingcode": "def_building_codes",
+                   "system": "def_system_codes", "systemcode": "def_system_codes",
+                   "pipeclass": "def_pipeclass", "pipeclasscode": "def_pipeclass",
+                   "fittingtype": "def_fitting_types", "fittingtypecode": "def_fitting_types",
+                   "functioncode": "def_function_codes"}
+        for table, title, _cols in db.lists():
+            sources.setdefault("".join(c for c in title.casefold() if c.isalnum()), table)
+        out = {}
+        for key, source in sources.items():
+            values = frozenset(str(v).casefold() for v in db.source_values(source))
+            if values:
+                out[key] = values
+        return out
 
     @staticmethod
     def _load(db: ProjectDB, tag_type: str) -> Design | None:

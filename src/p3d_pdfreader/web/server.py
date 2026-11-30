@@ -10,34 +10,37 @@ PyMuPDF ist nicht threadsicher - alle Zugriffe laufen ueber ``PDF_LOCK``."""
 from __future__ import annotations
 
 import argparse
-import io
 import json
 import logging
 import mimetypes
-import re
 import secrets
 import shutil
 import socket
+import ssl
 import sys
 import tempfile
 import threading
 import time
-import zipfile
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from ..constants import APP_NAME
+from ..core import type_filter
 from ..paths import PathSettings, file_timestamp, logs_dir, patterns_file, tool_root
+from . import context, outputs, tls
 
 STATIC = Path(__file__).resolve().parents[1] / "assets" / "web"
-PDF_LOCK = threading.RLock()
+HELP = Path(__file__).resolve().parents[1] / "assets" / "help"      # Handbuch der Desktop-App (nur ausgeliefert)
+MAX_BODY = 8 * 1024 * 1024         # Byte je JSON-Anfrage (Reviewtabelle, "wie angezeigt")
+PDF_LOCK = outputs.PDF_LOCK
 SESSION_TTL = 12 * 3600            # Sekunden ohne Zugriff, dann wird die Sitzung (inkl. Uploads) verworfen
 MAX_UPLOAD = 300 * 1024 * 1024     # Byte je Datei
 MAX_RENDER_PIXELS = 16_000_000
 COOKIE = "p3d_pdfreader_sid"
 log = logging.getLogger("p3d_pdfreader.web")
+HttpError = outputs.HttpError
 
 
 def version() -> str:
@@ -74,9 +77,9 @@ def tag_json(t, store=None) -> dict:
 
 def review_lists() -> dict:
     """Auswahllisten der Audit-Spalten (eine Quelle: core/review_store.py)."""
-    from ..core.review_store import CHANGE_VALUES, REVIEW_FAULTY, REVIEW_VALUES
+    from ..core.review_store import CHANGE_VALUES, REVIEW_ACCEPTED, REVIEW_FAULTY, REVIEW_VALUES
     return {"review_values": list(REVIEW_VALUES), "change_values": list(CHANGE_VALUES),
-            "review_faulty": list(REVIEW_FAULTY)}
+            "review_faulty": list(REVIEW_FAULTY), "review_accepted": list(REVIEW_ACCEPTED)}
 
 
 def review_store(result):
@@ -173,7 +176,7 @@ class App:
 
     def sources(self) -> list[Path]:
         seen, out = set(), []
-        for s in PathSettings.load().sources + self.extra_sources:
+        for s in PathSettings.load().active_sources() + self.extra_sources:
             p = Path(s).resolve()
             if str(p).casefold() not in seen:
                 seen.add(str(p).casefold())
@@ -226,76 +229,15 @@ class App:
         return job
 
 
-# ---- Ausgaben ----------------------------------------------------------------------------------------------------
-def _select_tags(result, keys) -> list:
-    """``keys`` = [[Typ, Tag], ...] (z. B. gefilterte Tabelle) oder None = alle Tags."""
-    if keys is None:
-        return result.tags
-    wanted = {(str(k[0]), str(k[1])) for k in keys if isinstance(k, (list, tuple)) and len(k) == 2}
-    return [t for t in result.tags if (t.type, t.tag) in wanted]
+# ---- Ausgaben (web/outputs.py) -----------------------------------------------------------------------------------
+build_redline = outputs.build_redline
+build_review = outputs.build_review
+build_export_xlsx = outputs.build_export_xlsx
+build_export_csv = outputs.build_export_csv
 
 
-def _stem(result) -> str:
-    return re.sub(r"[^\w.\- ]", "_", result.path.stem)
-
-
-def build_redline(result, keys=None) -> tuple[str, bytes]:
-    from ..core.redline import write_redline
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "redline.pdf"
-        with PDF_LOCK:
-            write_redline(result, out, _select_tags(result, keys))
-        return f"{_stem(result)}_Redline_{file_timestamp()}.pdf", out.read_bytes()
-
-
-def build_review(results: list, keys_by_id: dict | None = None, name: str = "") -> tuple[str, bytes]:
-    from ..core.review import write_review_xlsx
-    tags_by_pdf = {r.path: _select_tags(r, keys_by_id[i]) for i, r in results if keys_by_id and i in keys_by_id}
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "review.xlsx"
-        write_review_xlsx(out, [r for _i, r in results], tags_by_pdf)
-        stem = name or (_stem(results[0][1]) if len(results) == 1 else "Review_gesamt")
-        return f"{stem}_Review_{file_timestamp()}.xlsx", out.read_bytes()
-
-
-def build_export_xlsx(results: list) -> tuple[str, bytes]:
-    from ..core.export import write_xlsx
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp) / "export.xlsx"
-        write_xlsx(out, results)
-        return f"PDF_Reader_Export_{file_timestamp()}.xlsx", out.read_bytes()
-
-
-def build_export_csv(results: list) -> tuple[str, bytes]:
-    """ZIP mit Tags-CSV und ``_Dateien.csv`` (``;``, UTF-8 mit BOM) wie in der Desktop-App."""
-    from ..core.export import FILE_HEADERS, TAG_HEADERS, file_rows, tag_rows, write_csv
-    stamp = file_timestamp()
-    buf = io.BytesIO()
-    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name, headers, rows in ((f"PDF_Reader_Tags_{stamp}.csv", TAG_HEADERS, tag_rows(results)),
-                                    (f"PDF_Reader_Tags_{stamp}_Dateien.csv", FILE_HEADERS, file_rows(results))):
-            zf.write(write_csv(Path(tmp) / name, headers, rows), name)
-    return f"PDF_Reader_CSV_{stamp}.zip", buf.getvalue()
-
-
-def build_bulk(results: list, options: dict, keys_by_id: dict | None = None) -> tuple[str, bytes]:
-    """Review Auswahl/Bulk als ZIP: Redline-PDF je PDF, Review-Excel je PDF, Review-Excel gesamt."""
-    stamp = file_timestamp()
-    folder = f"Review_{stamp}/"
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for fid, r in results:
-            keys = (keys_by_id or {}).get(fid)
-            if options.get("redline"):
-                name, data = build_redline(r, keys)
-                zf.writestr(folder + name, data)
-            if options.get("review_each"):
-                name, data = build_review([(fid, r)], keys_by_id)
-                zf.writestr(folder + name, data)
-        if options.get("review_total") and results:
-            name, data = build_review(results, keys_by_id, "Review_gesamt")
-            zf.writestr(folder + name, data)
-    return f"Review_{stamp}.zip", buf.getvalue()
+def _keys(data) -> dict | None:
+    return {int(k): v for k, v in data.items()} if isinstance(data, dict) and data else None
 
 
 def render_png(result, page: int, zoom: float, clip: tuple | None, mono: bool = False) -> bytes:
@@ -324,13 +266,13 @@ def page_sizes(result) -> list:
         return [[round(p.rect.width, 2), round(p.rect.height, 2)] for p in doc]
 
 
-def lan_addresses(port: int) -> list[str]:
+def lan_addresses(port: int, scheme: str = "http") -> list[str]:
     """Adressen, unter denen Kollegen den Server erreichen (Rechnername und IPv4-Adressen)."""
     host = socket.gethostname()
-    out = [f"http://{host}:{port}/"]
+    out = [f"{scheme}://{host}:{port}/"]
     try:
         for info in socket.getaddrinfo(host, None, socket.AF_INET):
-            url = f"http://{info[4][0]}:{port}/"
+            url = f"{scheme}://{info[4][0]}:{port}/"
             if url not in out and not info[4][0].startswith("127."):
                 out.append(url)
     except OSError:
@@ -339,23 +281,23 @@ def lan_addresses(port: int) -> list[str]:
 
 
 # ---- HTTP --------------------------------------------------------------------------------------------------------
-class HttpError(Exception):
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-
-
 class Handler(BaseHTTPRequestHandler):
     server_version = "P3DPDFReader"
     app: App = None  # type: ignore[assignment]   # wird in make_server gesetzt
+    secure = False                                  # HTTPS (make_server mit context)
 
     def log_message(self, fmt: str, *args) -> None:
         log.info("%s %s", self.address_string(), fmt % args)
 
     # -- Hilfen --
+    @property
+    def _cookie(self) -> str:
+        # eigener Name: ein Secure-Cookie wuerde spaeter das gleichnamige HTTP-Cookie dieses Rechners blockieren
+        return f"{COOKIE}_s" if self.secure else COOKIE
+
     def _session(self) -> Session:
         jar = cookies.SimpleCookie(self.headers.get("Cookie", ""))
-        sid = jar[COOKIE].value if COOKIE in jar else None
+        sid = jar[self._cookie].value if self._cookie in jar else None
         s = self.app.session(sid)
         self._new_sid = s.id if s.id != sid else None
         return s
@@ -367,7 +309,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cache-Control", "no-store")
         if getattr(self, "_new_sid", None):
-            self.send_header("Set-Cookie", f"{COOKIE}={self._new_sid}; Path=/; HttpOnly; SameSite=Strict")
+            secure = "; Secure" if self.secure else ""
+            self.send_header("Set-Cookie", f"{self._cookie}={self._new_sid}; Path=/; HttpOnly; SameSite=Strict{secure}")
         for k, v in (headers or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -386,7 +329,7 @@ class Handler(BaseHTTPRequestHandler):
                       f"filename*=UTF-8''{_quote(name)}"
         self._send(200, data, ctype, {"Content-Disposition": disposition})
 
-    def _body(self, limit: int = 2 * 1024 * 1024) -> bytes:
+    def _body(self, limit: int = MAX_BODY) -> bytes:
         length = int(self.headers.get("Content-Length") or 0)
         if length > limit:
             raise HttpError(413, "Datei zu gross")
@@ -420,11 +363,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             url = urlparse(self.path)
             parts = [unquote(p) for p in url.path.split("/") if p]
+            if parts and parts[0] == "handbuch":
+                return self._help(parts[1:], url.path)
             if not parts or parts[0] != "api":
                 return self._static(url.path)
             s = self._session()
             q = {k: v[-1] for k, v in parse_qs(url.query).items()}
-            self._api(method, parts[1:], q, s)
+            view = self._view()
+            context.apply_tag_edit()
+            with type_filter.using(view.exclude):        # Prueftypen nur fuer diese Anfrage
+                self._api(method, parts[1:], q, s, view)
         except HttpError as exc:
             self._json({"error": str(exc)}, exc.status)
         except KeyError as exc:
@@ -437,6 +385,24 @@ class Handler(BaseHTTPRequestHandler):
             log.exception("Anfrage %s", self.path)
             self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
+    def _view(self) -> context.View:
+        """Ansichtswahl des Browsers aus dem Kopf ``X-View`` (URL-kodiertes JSON)."""
+        raw = self.headers.get("X-View", "")
+        try:
+            return context.View.parse(json.loads(unquote(raw)) if raw else {})
+        except ValueError:
+            return context.View()
+
+    def _help(self, parts: list[str], path: str) -> None:
+        if not parts and not path.endswith("/"):          # relative Verweise (img/...) brauchen den Schraegstrich
+            return self._send(301, b"", "text/plain", {"Location": "/handbuch/"})
+        target = (HELP / "/".join(parts or ["handbuch.html"])).resolve()
+        if not target.is_file() or HELP not in target.parents:
+            raise HttpError(404, "Nicht gefunden")
+        ctype = {".js": "text/javascript", ".html": "text/html"}.get(target.suffix) \
+            or mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        self._send(200, target.read_bytes(), ctype + ("; charset=utf-8" if ctype.startswith("text/") else ""))
+
     def _static(self, path: str) -> None:
         rel = path.lstrip("/") or "index.html"
         target = (STATIC / rel).resolve()
@@ -448,13 +414,16 @@ class Handler(BaseHTTPRequestHandler):
         self._session()                                    # Cookie schon mit der Seite setzen
         self._send(200, target.read_bytes(), ctype)
 
-    def _api(self, method: str, parts: list[str], q: dict, s: Session) -> None:
+    def _api(self, method: str, parts: list[str], q: dict, s: Session, view: context.View) -> None:
         route = (method, parts[0] if parts else "")
         if route == ("GET", "info"):
             sources = self.app.sources()
             return self._json({"app": APP_NAME, "version": version(), **review_lists(),
+                               **context.Shared(view.two_tag).info(),
                                "sources": [{"index": i, "path": str(p), "exists": p.exists()}
                                            for i, p in enumerate(sources)]})
+        if route == ("GET", "types"):                      # Prueftypen-Dialog: Anzahl je Typ ohne Vorfilter
+            return self._json(outputs.type_counts([r for _i, r in self._results(s, None)]))
         if route == ("POST", "scan"):
             if s.job and not s.job.finished:
                 raise HttpError(409, "Es laeuft bereits ein Scan")
@@ -480,13 +449,14 @@ class Handler(BaseHTTPRequestHandler):
         if route == ("GET", "files"):
             if len(parts) == 1:
                 return self._json(s.files())
-            return self._file_api(s, int(parts[1]), parts[2] if len(parts) > 2 else "", q)
+            return self._file_api(s, int(parts[1]), parts[2] if len(parts) > 2 else "", q, view)
         if route == ("GET", "tags"):                       # Blatt "Alle Tags"
+            shared = context.Shared(view.two_tag)
+            plain = context.View(view.exclude, view.two_tag, view.join, False, view.removed)
             rows = []
             for fid, r in self._results(s, None):
-                store = review_store(r)
-                rows.extend({"file": fid, "pdf": r.name, "drawing_no": r.drawing_no, **tag_json(t, store)}
-                            for t in r.tags)
+                rows.extend({"file": fid, "pdf": r.name, "drawing_no": r.drawing_no, **row}
+                            for row in context.tag_rows(r, shared, plain, tag_json))
             return self._json(rows)
         if route == ("POST", "report"):                    # Offline-HTML-Bericht (Variante 1) als Download
             d = self._payload()
@@ -498,38 +468,69 @@ class Handler(BaseHTTPRequestHandler):
                 out = Path(tmp) / "bericht.html"
                 with PDF_LOCK:
                     write_report(results, out, redline=bool(d.get("redline", True)), review=bool(d.get("review", True)),
-                                 title=str(d.get("title") or "Offline-Bericht")[:80])
+                                 title=str(d.get("title") or "Offline-Bericht")[:80], view=view)
                 name = f"PDF_Reader_Bericht_{file_timestamp()}.html"
                 return self._download(name, out.read_bytes())
         if route == ("POST", "audit"):                     # Audit-Spalten speichern (wie "Review speichern")
             d = self._payload()
             r = s.get(int(d["id"]))
             n = save_audit(r, list(d.get("changes") or []), str(d.get("user") or "").strip())
-            store = review_store(r)
-            return self._json({"saved": n, "tags": [tag_json(t, store) for t in r.tags]})
+            return self._json({"saved": n, "tags": context.tag_rows(r, context.Shared(view.two_tag), view, tag_json)})
+        if route == ("POST", "autofill"):                  # Autofill OK: erst zaehlen, mit "apply" speichern
+            d = self._payload()
+            r = s.get(int(d["id"]))
+            shared = context.Shared(view.two_tag)
+            n = outputs.autofill_ok(r, shared, str(d.get("user") or "").strip(), bool(d.get("apply")))
+            return self._json({"changed": n, "tags": context.tag_rows(r, shared, view, tag_json)})
+        if route == ("POST", "remove"):                    # Zeilen aus dem Review nehmen / wiederherstellen
+            d = self._payload()
+            r = s.get(int(d["id"]))
+            n = outputs.set_removed(r, d.get("pairs"), bool(d.get("removed", True)))
+            return self._json({"changed": n, "tags": context.tag_rows(r, context.Shared(view.two_tag), view, tag_json)})
         if route == ("POST", "redline"):
             d = self._payload()
-            return self._download(*build_redline(s.get(int(d["id"])), d.get("tags")))
+            r = s.get(int(d["id"]))
+            shared = context.Shared(view.two_tag)
+            table = outputs.table_view(r, shared, view, d.get("table"))
+            return self._download(*build_redline(r, d.get("tags"), shared.checker, bool(d.get("mono")), table, shared))
         if route == ("POST", "review"):
             d = self._payload()
-            keys = {int(k): v for k, v in (d.get("tags") or {}).items()}
-            return self._download(*build_review(self._results(s, d.get("ids")), keys or None))
+            return self._download(*build_review(self._results(s, d.get("ids")), _keys(d.get("tags")),
+                                                checker=context.Shared().checker))
         if route == ("POST", "bulk"):
             d = self._payload()
-            keys = {int(k): v for k, v in (d.get("tags") or {}).items()}
-            return self._download(*build_bulk(self._results(s, d.get("ids")), d.get("options") or {}, keys or None))
+            return self._download(*outputs.build_bulk(self._results(s, d.get("ids")), d, view))
         if route == ("POST", "export"):
             d = self._payload()
             results = [r for _i, r in self._results(s, d.get("ids"))]
             build = build_export_csv if d.get("format") == "csv" else build_export_xlsx
-            return self._download(*build(results))
+            return self._download(*build(results, context.Shared().checker))
+        if route == ("POST", "multitag"):
+            d = self._payload()
+            return self._download(*outputs.build_multitag(self._results(s, d.get("ids")), d, view))
+        if route == ("GET", "linkreview"):
+            headers, rows, summary = outputs.link_review(self._results(s, None), context.Shared(view.two_tag))
+            return self._json({"headers": headers, "rows": rows, "summary": summary})
+        if route == ("POST", "linkreview"):
+            return self._download(*outputs.link_review_xlsx(self._results(s, None), context.Shared(view.two_tag)))
+        if route == ("POST", "table"):                     # Excel wie angezeigt (Werte kommen aus der Browser-Tabelle)
+            return self._download(*outputs.table_xlsx(self._payload()))
+        if route == ("POST", "references"):                # Multi-Ansicht: andere Zeichnungen mit diesem Tag
+            d = self._payload()
+            return self._json(outputs.references(self._results(s, None), s.get(int(d["id"])), int(d["id"]),
+                                                 str(d.get("type")), str(d.get("tag")), context.Shared(True)))
+        if route == ("POST", "notes"):                     # rote Multi-Tag-Eintraege fuer den Viewer
+            d = self._payload()
+            return self._json(outputs.notes(s.get(int(d["id"])), context.Shared(True), d.get("placed")))
+        if route == ("POST", "viewpdf"):                   # PDF "wie angezeigt"
+            d = self._payload()
+            return self._download(*outputs.build_view_pdf(s, d))
         raise HttpError(404, "Unbekannte Funktion")
 
-    def _file_api(self, s: Session, fid: int, what: str, q: dict) -> None:
+    def _file_api(self, s: Session, fid: int, what: str, q: dict, view: context.View) -> None:
         r = s.get(fid)
         if what == "tags":
-            store = review_store(r)
-            return self._json([tag_json(t, store) for t in r.tags])
+            return self._json(context.tag_rows(r, context.Shared(view.two_tag), view, tag_json))
         if what == "pages":
             return self._json(page_sizes(r))
         if what == "render":
@@ -564,11 +565,27 @@ def _quote(text: str) -> str:
     return quote(text, safe="")
 
 
-def make_server(host: str, port: int, sources: list[str] | None = None) -> ThreadingHTTPServer:
-    handler = type("BoundHandler", (Handler,), {"app": App(sources)})
-    server = ThreadingHTTPServer((host, port), handler)
+def make_server(host: str, port: int, sources: list[str] | None = None,
+                context: ssl.SSLContext | None = None) -> ThreadingHTTPServer:
+    """Mit ``context`` laeuft der Server ueber HTTPS, sonst ueber HTTP."""
+    handler = type("BoundHandler", (Handler,), {"app": App(sources), "secure": context is not None})
+    server = (ThreadingHTTPServer((host, port), handler) if context is None
+              else tls.TlsServer((host, port), handler, context))
     server.daemon_threads = True
     return server
+
+
+def admin_refusal() -> str:
+    """Admin-Einstellungen gelten auch fuer den Start ueber Launcher / .bat. Leer = erlaubt."""
+    from ..admin import config
+    con = config.connect()
+    try:
+        result = config.SEC.enforce(con)
+    finally:
+        con.close()
+    if not result.ok:
+        return result.reason
+    return "vom Administrator gesperrt bzw. Lizenz abgelaufen" if config.locked("web") else ""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -578,6 +595,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--source", action="append", default=[],
                         help="zusaetzlicher Quellordner (mehrfach moeglich), ergaenzt config\\paths.json")
+    parser.add_argument("--https", action="store_true", help="verschlüsselt (https://) statt http://")
+    parser.add_argument("--cert", default="", help="eigenes Zertifikat (PEM), schaltet HTTPS ein")
+    parser.add_argument("--key", default="", help="privater Schlüssel zu --cert (PEM, ohne Passwort)")
     parser.add_argument("--version", action="store_true")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):        # Windows-Konsole (cp1252/cp850): Umlaute nie als Absturzgrund
@@ -593,16 +613,31 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.StreamHandler(),
                                   logging.FileHandler(logs_dir() / "p3d_pdfreader_web.log", encoding="utf-8")])
-    server = make_server(args.host, args.port, args.source)
+    reason = admin_refusal()
+    if reason:
+        log.error("Web-Server nicht gestartet: %s", reason)
+        return 3
+    context, cert_file = None, None
+    if args.https or args.cert or args.key:
+        try:
+            cert_file, key_file = tls.certificate_files(args.cert, args.key)
+            context = tls.server_context(cert_file, key_file)
+        except (tls.TlsError, OSError) as exc:
+            log.error("HTTPS nicht möglich: %s", exc)
+            return 2
+    scheme = "https" if context else "http"
+    server = make_server(args.host, args.port, args.source, context)
     app = server.RequestHandlerClass.app
     print(f"{APP_NAME} Web {version()} läuft auf Port {args.port}.", flush=True)
     if args.host in ("0.0.0.0", ""):
         print("Adressen für Kollegen im Firmennetz:", flush=True)
-        for url in lan_addresses(args.port):
+        for url in lan_addresses(args.port, scheme):
             print(f"  {url}", flush=True)
     else:
-        print(f"  http://{'localhost' if args.host == '127.0.0.1' else args.host}:{args.port}/  (nur dieser PC)",
+        print(f"  {scheme}://{'localhost' if args.host == '127.0.0.1' else args.host}:{args.port}/  (nur dieser PC)",
               flush=True)
+    if cert_file:
+        print("\n".join(tls.describe(cert_file)), flush=True)
     print("Quellordner:", flush=True)
     for p in app.sources() or []:
         print(f"  [{'OK' if p.exists() else 'fehlt'}] {p}", flush=True)

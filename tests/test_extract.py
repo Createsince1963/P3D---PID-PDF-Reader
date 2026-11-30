@@ -149,7 +149,9 @@ def test_redline(tmp_path):
     n = write_redline(r, out)
     assert n == sum(len(t.hits) for t in r.tags)
     with pymupdf.open(out) as doc:
-        annots = list(doc[0].annots())
+        page = doc[0]
+        annots = [a for a in page.annots() if a.type[1] != "Stamp"   # ohne Review-Stempel und rote Schrift
+                  and not a.info["subject"].endswith("Schrift rot")]
         assert len(annots) == 2 * n + 1               # Rahmen + Pos.-Nr. je Fundstelle + Uebersicht
         assert any("Doppelter Tag" in a.info["content"] for a in annots)
     assert read_pdf(SAMPLE).tags                      # Original unveraendert lesbar
@@ -175,7 +177,8 @@ def test_redline_colors_like_viewer(tmp_path):
     write_redline(r, out, [bad, good, dup], store=Store())
     near = lambda a, b: all(abs(x - y) < 0.01 for x, y in zip(a, b))  # noqa: E731
     with pymupdf.open(out) as doc:
-        squares = {a.info["subject"].split("– ")[-1]: a for p in doc for a in p.annots() if a.type[1] == "Square"}
+        squares = {a.info["subject"].split("– ")[-1]: a for p in doc for a in p.annots()
+                   if a.type[1] == "Square" and not a.info["subject"].endswith("Schrift rot")}
         assert near(squares[bad.tag].colors["stroke"], _rgb(LIGHT.err))
         assert near(squares[good.tag].colors["stroke"], _rgb(LIGHT.ok))
         assert near(squares[dup.tag].colors["fill"], _rgb(DIRTY))
@@ -200,7 +203,8 @@ def test_redline_review_layer(tmp_path):
         review = [x for x, v in ocgs.items() if v["name"] == name]
         assert len(review) == 1 and ocgs[review[0]]["on"]
         assert plot_layers <= {v["name"] for v in ocgs.values()}
-        annots = list(doc[0].annots())
+        page = doc[0]
+        annots = [a for a in page.annots() if a.type[1] != "Stamp"]   # Stempel bleibt immer sichtbar
         assert annots and all(a.get_oc() == review[0] for a in annots)
     with pymupdf.open(off) as doc:
         assert name not in {v["name"] for v in doc.get_ocgs().values()}
@@ -331,8 +335,34 @@ def test_autofill_ok_and_review_xlsx_without_xy(tmp_path, monkeypatch):
     assert values[6] and store.dirty
     assert not store.autofill_ok("Instrument", "PV-2", "Y.CHECK", "Regelfehler Projektdefinition")
     assert not store.autofill_ok("Instrument", "PV-3", "Y.CHECK", "")
+    assert not store.autofill_ok("Instrument", "PV-1", "Y.CHECK", "OK", only_empty=True)   # schon bewertet
+    assert store.autofill_ok("Instrument", "PV-5", "Y.CHECK", "OK", only_empty=True)
+    store.save()
+    assert store.autofill_ok("Instrument", "PV-6", "", "OK", only_empty=True) and store.auto_only  # keine Frage
+    store.set("Instrument", "PV-6", "Bemerkung", "x")
+    assert store.dirty and not store.auto_only                                      # eigene Eingabe -> Frage
     store.set("Instrument", "PV-4", "Review", "OK")
     store.set("Instrument", "PV-4", "WPO", "W-1")
     store.autofill_ok("Instrument", "PV-4", "Y.CHECK", "")
     assert store.values("Instrument", "PV-4")[4] == "W-1"            # vorhandenes WPO bleibt
     assert "X" not in review.REVIEW_HEADERS and "Y" not in review.REVIEW_HEADERS
+
+
+def test_inactive_source_is_not_scanned(tmp_path, monkeypatch):
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path / "home"))
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir()
+    b.mkdir()
+    s = PathSettings.load()
+    s.add_source(a)
+    s.add_source(b)
+    s.set_active(a, False)
+    s.save()
+    loaded = PathSettings.load()
+    assert loaded.sources == [str(a.resolve()), str(b.resolve())]
+    assert loaded.existing_sources() == [b.resolve()]
+    assert loaded.add_source(a)                    # erneut hinzufuegen aktiviert wieder
+    assert loaded.existing_sources() == [a.resolve(), b.resolve()]
+    loaded.set_active(a, False)
+    loaded.remove_source(a)
+    assert loaded.inactive == []

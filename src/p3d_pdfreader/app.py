@@ -16,16 +16,6 @@ def version() -> str:
         return "0.0.0"
 
 
-def _german_qt_dialogs(app) -> None:
-    """Standard-Knoepfe und Dateidialoge von Qt auf Deutsch (Ja/Nein, Speichern, Abbrechen ...)."""
-    from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
-    translator = QTranslator(app)
-    if translator.load(QLocale(QLocale.German, QLocale.Germany), "qtbase", "_",
-                       QLibraryInfo.path(QLibraryInfo.TranslationsPath)):
-        app.installTranslator(translator)
-        app._de_translator = translator              # Referenz halten
-
-
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if "--version" in args:
@@ -53,9 +43,11 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication.instance() or QApplication(sys.argv)
     app.setOrganizationName(ORG)
     app.setApplicationName(APP_NAME)
-    _german_qt_dialogs(app)
     from . import i18n
-    i18n.install(app)                                  # Oberflaechensprache (gemerkte Wahl, Standard Deutsch)
+    i18n.install(app)                                  # Oberflaechensprache (gemerkte Wahl, Standard Englisch)
+    from .gui import admin_ui
+    if not admin_ui.guard_startup():                   # Netzwerk- / Rechnerbindung (Admin)
+        return 3
     window = MainWindow(app, version())
     window.show()
     logging.info("Start %s %s", APP_NAME, version())

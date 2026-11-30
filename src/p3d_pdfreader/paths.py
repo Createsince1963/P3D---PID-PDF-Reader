@@ -1,7 +1,7 @@
 r"""Pfadverwaltung (Muster: P3D XCHANGE 0.5.0 ``paths.py``). Keine festen Laufwerksbuchstaben (A: ist nur ein Subst-Laufwerk).
 
 ``home_dir()`` = ``%P3D_PDFREADER_HOME%``, sonst ``<tool_root>\data`` (als EXE ``%LOCALAPPDATA%\P3D_PDFREADER``).
-``config/paths.json`` haelt die Quellordner der PDFs und den Exportordner. Alle Pfade werden ueber ``resolve()``
+``config/paths.json`` haelt die Quellordner der PDFs (je Ordner aktiv/inaktiv) und den Exportordner. Alle Pfade werden ueber ``resolve()``
 normalisiert (Subst-Laufwerke -> C:) und nur so verglichen.
 """
 from __future__ import annotations
@@ -120,9 +120,10 @@ class PathSettings:
 
     FILE = "paths.json"
 
-    def __init__(self, sources: list[str] | None = None, export_dir: str = ""):
+    def __init__(self, sources: list[str] | None = None, export_dir: str = "", inactive: list[str] | None = None):
         self.sources = sources or []
         self.export_dir = export_dir
+        self.inactive = inactive or []          # Teilmenge von sources: bleibt gelistet, wird nicht gescannt
 
     @classmethod
     def file(cls) -> Path:
@@ -137,24 +138,43 @@ class PathSettings:
         if not isinstance(data, dict):
             data = {}
         sources = [str(s) for s in data.get("sources", []) if str(s).strip()]
-        return cls(sources, str(data.get("export_dir", "") or ""))
+        inactive = [str(s) for s in data.get("inactive", []) if str(s) in sources]
+        return cls(sources, str(data.get("export_dir", "") or ""), inactive)
 
     def save(self) -> None:
         try:
-            self.file().write_text(json.dumps({"sources": self.sources, "export_dir": self.export_dir}, indent=2,
-                                              ensure_ascii=False), encoding="utf-8")
+            data = {"sources": self.sources, "inactive": self.inactive, "export_dir": self.export_dir}
+            self.file().write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         except OSError:
             pass
 
     def add_source(self, folder) -> bool:
+        """Ordner aufnehmen; ein schon vorhandener, inaktiver wird wieder aktiv. ``False`` = nichts geaendert."""
         folder = str(Path(folder).resolve())
-        if any(same_path(folder, s) for s in self.sources):
-            return False
+        for s in self.sources:
+            if same_path(folder, s):
+                if self.is_active(s):
+                    return False
+                self.set_active(s, True)
+                return True
         self.sources.append(folder)
         return True
 
     def remove_source(self, folder) -> None:
+        self.set_active(folder, True)
         self.sources = [s for s in self.sources if not same_path(s, folder)]
 
+    def is_active(self, folder) -> bool:
+        return not any(same_path(folder, s) for s in self.inactive)
+
+    def set_active(self, folder, active: bool) -> None:
+        self.inactive = [s for s in self.inactive if not same_path(s, folder)]
+        if not active:
+            self.inactive += [s for s in self.sources if same_path(s, folder)]
+
+    def active_sources(self) -> list[str]:
+        return [s for s in self.sources if self.is_active(s)]
+
     def existing_sources(self) -> list[Path]:
-        return [Path(s) for s in self.sources if Path(s).exists()]
+        """Aktive und vorhandene Quellordner - diese werden gescannt."""
+        return [Path(s) for s in self.active_sources() if Path(s).exists()]

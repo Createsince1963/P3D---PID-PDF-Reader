@@ -71,12 +71,13 @@ def test_viewer_monochrome_and_status_frames(app, tmp_path, monkeypatch):
     preview = page.preview
     result = page._store_result
     on_page = sum(1 for t in result.tags for p, _r in t.hits if p == preview.page)
-    assert len(preview._status_items) == on_page > 0
+    frames = lambda: [i for i in preview._status_items if hasattr(i, "pen")]  # noqa: E731
+    assert len(frames()) == on_page > 0
     ok_pen = preview._status_items[0].pen().color().name()
     first = result.tags[0]
     page.store.set(first.type, first.tag, "Review", "Korrektur erforderlich")
     page._store_changed()
-    colors = {i.pen().color().name() for i in preview._status_items}
+    colors = {i.pen().color().name() for i in frames()}
     assert len(colors) == 2 and ok_pen in colors
     page.viewer.mono_button.setChecked(True)
     assert preview.monochrome and preview._base.pixmap().toImage().isGrayscale()
@@ -113,7 +114,7 @@ def test_no_tag_is_not_marked(tmp_path):
     pos = next(p.pos for p in positions(tags) if p.tag is yes)
     with pymupdf.open(out) as doc:
         page = doc[0]                                             # Seite halten, sonst sind die Annotationen ungueltig
-        annots = list(page.annots())
+        annots = [a for a in page.annots() if a.type[1] != "Stamp"]   # ohne den Review-Stempel (1.0.76)
         assert len(annots) == 3                                   # Rahmen + Pos.-Nr. von VH328 + Uebersicht
         assert [a.info["subject"] for a in annots if a.type[1] == "Square"] == [f"Pos. {pos} – VH328"]
         assert any("nicht markiert): 1" in a.info["content"] for a in annots)

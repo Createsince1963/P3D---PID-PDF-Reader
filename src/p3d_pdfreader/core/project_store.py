@@ -38,6 +38,17 @@ def activate(db_path: str | Path | None) -> None:
     _active = (str(home_dir()), Path(db_path).resolve() if db_path else None)
 
 
+def locate(stored: str | Path) -> Path:
+    """Gemerkter Projektpfad; fehlt die Datei dort (Kopie auf USB / anderem PC: anderer Laufwerksbuchstabe), die
+    gleichnamige Datei im Projektordner des Datenordners."""
+    path = Path(stored)
+    if not path.is_file():
+        local = home_dir() / "projects" / path.name
+        if local.is_file():
+            return local.resolve()
+    return path.resolve()
+
+
 def active() -> Path | None:
     """Projekt-Datenbank, in die Reviews gehoeren; ``None`` = ohne Projekt (Ablage als JSON wie bisher)."""
     if _active is not None and _active[0] == str(home_dir()):
@@ -45,7 +56,7 @@ def active() -> Path | None:
     else:
         try:
             state = json.loads((config_dir() / "state.json").read_text(encoding="utf-8"))
-            path = Path(state["project_db"]).resolve() if state.get("project_db") else None
+            path = locate(state["project_db"]) if state.get("project_db") else None
         except (OSError, ValueError, KeyError, AttributeError, TypeError):
             path = None
     return path if path is not None and path.is_file() else None

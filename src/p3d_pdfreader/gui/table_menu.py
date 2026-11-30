@@ -306,7 +306,7 @@ def install_table_menus(table: QTableView, excel_button: QToolButton | None = No
     model = table.model()
     count = model.columnCount() if model is not None else 0
     table._default_hidden = {c for c in range(count) if table.isColumnHidden(c)}
-    viewport = table.viewport()
+    # Den Viewport nicht merken: sein Python-Objekt kann spaeter ungueltig sein, dann erschien gar kein Menue (1.0.90).
     # Die Richtlinie gehoert auf die Tabelle: Qt reicht den Rechtsklick des Viewports an sie weiter; am Viewport
     # selbst kaeme das Signal nie an. ``pos`` ist trotzdem in Viewport-Koordinaten.
     table.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -316,7 +316,7 @@ def install_table_menus(table: QTableView, excel_button: QToolButton | None = No
         if index.isValid() and table.selectionModel() and not table.selectionModel().isSelected(index):
             table.setCurrentIndex(index)
         show_menu(cell_menu(table, index, on_clear_all=on_clear_all, on_filter=on_filter, on_export=on_export),
-                  viewport.mapToGlobal(pos))
+                  table.viewport().mapToGlobal(pos))
 
     table.customContextMenuRequested.connect(open_menu)
     table._cell_menu_open = open_menu

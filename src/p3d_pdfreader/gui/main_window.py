@@ -9,12 +9,16 @@ from __future__ import annotations
 import html
 
 import os
+from collections import Counter
+import re
+import tempfile
 from contextlib import nullcontext
 from pathlib import Path
 
-from PySide6.QtCore import QModelIndex, QPoint, Qt, QThread, QTimer
-from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QSizePolicy, QAbstractItemView, QApplication, QComboBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu,
+import pymupdf
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QModelIndex, QPoint, Qt, QThread, QTimer
+from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QShortcut
+from PySide6.QtWidgets import (QSizePolicy, QStyle,QAbstractItemView, QApplication, QComboBox, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu,
                                QMessageBox, QSplitter, QStatusBar, QStyledItemDelegate, QTabBar, QTableView,
                                QTabWidget, QToolButton, QVBoxLayout, QWidget)
 
@@ -25,32 +29,44 @@ from main_gui_kit.tables import (MultiColumnFilterProxy, TableAdminBar, TableDat
 from main_gui_kit.theme import LIGHT, ThemeManager
 
 from .. import i18n, paths
+from ..admin import config as admin_config
 from ..constants import APP_NAME
-from ..core import data_link, export, multitag, project_settings, project_store, redline, review, review_table, type_filter
+from ..core import list_check
+from ..core import data_link, export, name_filter, multitag, project_settings, project_store, redline, review, review_table, stamp, type_filter, view_pdf
 from ..core.extract import PdfResult
+from ..core import tables
+from ..core.tables import (CHECK_COL, FILE_COLS, FIRST_FIELD, SCAN_COL, SCAN_COLS, TAG_COLS,
+                           file_row, is_na_row, na_tag_row, scan_values)
 from ..core import tag_edit
 from ..core.project_defs import CHECK_HEADERS, ProjectDB, is_fault_status
-from ..core.review_store import (CHANGE_VALUES, EDIT_FIELDS, FIELDS, REVIEW_VALUES, ReviewStore, marked_tags, status_hits,
+from ..core.review_store import (CHANGE_VALUES, EDIT_FIELDS, FIELDS, REVIEW_VALUES, ReviewStore, marked_tags, shown_review, status_hits,
                                  visible_tags)
+from main_gui_kit.tables import AlignmentDelegate
+
+from . import admin_ui
 from . import appearance, icons, last_paths, table_views, tag_edit_ui
 from .fast_proxy import FastSortProxy
 from .design import DISABLED, NOTE_QSS
-from .paths_dialog import PathsDialog, open_in_explorer
+from .paths_dialog import PathsDialog, open_excel_file, open_in_explorer
 from . import msgbox, project_dialog, table_profiles, web_control
 from .controls import indicator_qss
 from .data_link_ui import LinkController
+from .file_selection import COLUMN as ACTIVE_COLUMN, FileSelection, HeaderFilterButton, NameFilterDialog
 from .icons import excel_icon
+from .multi_viewer import MultiReviewViewer
 from .sheet import label_value_html
 from .progress import ProgressDialog, progress_task
 from .review_dialog import ReviewDialog
 from .type_dialog import TypeDialog
 from .ribbon import Ribbon
+from .ribbon_compact import RibbonCompact
 from .ribbon_fold import RibbonFold
 from .ribbon_heads import apply_group_heads
 from .sheet import SheetHeader, configure_subtabs, mark_active_filters, table_header_qss
 from .table_export import export_table_view, install_excel_corner, preview_table_view
 from .table_menu import install_table_menus
 from .toolstrip import ToolStrip
+from .view_export import panel_of
 from .viewer_panel import ViewerPanel
 from .worker import ScanWorker
 
@@ -61,26 +77,21 @@ LAYER_TIP = ("Redline-PDF: Rahmen, Pos.-Nr. und Kommentare auf eine eigene PDF-E
 PIPES_TIP = ("Rohrleitungsnummern (z. B. TFHR_SS01_001_1\") als Typ „Rohrleitung“ in die Tag-Liste übernehmen – "
              "waagerecht und senkrecht beschriftet. Umschalten liest die PDFs neu ein.")
 
-FILE_COLS = ["PDF", "Zeichnungsnr.", "Erstellt (PDF)", "Ersteller", "Checked", "Rev", "Rev-Datum", "Rev-Text",
-             "Plot-Benutzer", "Anzahl Tags", "Fehler"]
-# FIELDS: Review, Änderung, Neuer Wert, Bemerkung, WPO, Datum, User; CHECK_HEADERS: Projekt-Prüfung, Projekt-Hinweis
-# (nur im Projektmodus sichtbar)
-# SCAN_COLS: Schriftfeld-Werte der PDF, hinten angefuegt; nur sichtbar mit "Aus PDF-Scan übernehmen"
-SCAN_COLS = ["Ersteller", "Checked", "Rev", "Rev-Datum", "Rev-Text"]
-TAG_COLS = ["Typ", "Tag", "Anzahl", "Seiten", *CHECK_HEADERS, *FIELDS, *SCAN_COLS]
-FIRST_FIELD = TAG_COLS.index(FIELDS[0])
-CHECK_COL = TAG_COLS.index(CHECK_HEADERS[0])
-SCAN_COL = len(TAG_COLS) - len(SCAN_COLS)
 SCAN_KEY = "tags_scan_fields"       # config/state.json
-FOLD_KEY = "ribbon_collapsed"       # config/state.json: eingeklappte Menueband-Gruppen
+FOLD_KEY = "ribbon_folded"          # config/state.json: eingeklappte Menueband-Gruppen (neu seit 1.0.76)
+FOLD_DEFAULT = ["Hilfe"]     # Nutzervorgabe 2026-11-28
 SCAN_TIP = ("Aus PDF-Scan übernehmen: Ersteller, Checked, Rev, Rev-Datum und Rev-Text aus dem Schriftfeld der PDF als "
             "Spalten hinten an die Tag-Tabelle anfügen (bleibt eingeschaltet).")
 AUTOFILL_TIP = ("Autofill OK: bei allen Tags mit Review „OK“ (oder leerem Review und Projekt-Prüfung „OK“) Review = OK, "
                 "User und Datum (heute, ohne Uhrzeit) setzen; leeres WPO bekommt den Checked-Wert aus dem Schriftfeld. "
+                "Eingeschaltet (Standard) werden beim Laden einer PDF die noch leeren Reviews automatisch ausgefüllt. "
                 "Danach Speichern.")
+AUTOFILL_KEY = "pdf_autofill_ok"    # config/state.json: Autofill OK beim Laden einer PDF (1.0.95, Standard an)
 ALL_TAG_COLS = ["PDF", "Zeichnungsnr.", "Typ", "Tag", "Anzahl", *CHECK_HEADERS]
 ALL_CHECK_COL = ALL_TAG_COLS.index(CHECK_HEADERS[0])
-VIEWER_SPLIT = (500, 800)           # Standardteilung Tag-Tabelle : Viewer im Hauptfenster
+VIEWER_SPLIT = (500, 500)           # Standardteilung Tag-Tabelle : Viewer im Hauptfenster (50 %, 1.0.76)
+HSPLIT_KEY = "split_tags_viewer"    # config/state.json: Anteil der Tag-Tabelle, vom Nutzer gezogen
+VSPLIT_KEY = "split_files_tags"     # config/state.json: Anteil der Dateiliste, vom Nutzer gezogen
 DATA_LINK_TIP = ("Datenlink: Excel-Liste (z. B. Instrumenten-Gesamtliste) importieren, im Kachel-Editor prüfen und "
                  "bearbeiten, Datenlink 1 (Zeichnung) und 2 (Tag) setzen. In den Tabellen per Rechtsklick auf den "
                  "Spaltenkopf das Datenlink-Feld wählen (Kopf dunkelgrün) – dann erscheinen die Listenspalten.")
@@ -98,32 +109,12 @@ TWO_TAG_TIP = ("2TAG: Plant 3D hängt bei doppelt angelegten Tags in der Datenba
                "PI-100?). Eingeschaltet zählt das „?“ beim Datenlink 2 nicht; die Tag-Zelle wird hellgelb mit dem "
                "Hinweis „Multi Tag Eintrag in Projekt“ (zählt unter „Nur Abweichungen“).")
 REVIEW_TABLE_KEY = "pdf_review_table"      # config/state.json: Reviewtabelle an PDF-Kopien anhaengen (1.0.55)
+OPEN_SOURCE, OPEN_IMPORT = "", ""       # Marken in der Infozeile fuer Ordner- und Excel-Symbol
 NOTE_POS_KEY = "multitag_positions"        # config/state.json: {PDF-Name: {Eintrag: [x, y]}}
 FILES_FOLD_KEY = "files_collapsed"   # config/state.json: Dateiliste eingeklappt (1.0.43)
 PROJECT_MODE_KEY, PROJECT_DB_KEY = "project_mode", "project_db"     # config/state.json
 PROJECT_TIP = ("Projektmodus: Tags werden gegen die Projektdefinitionen geprüft (Codelisten und Tag-Strukturen wie in "
                "P3D Tag Compliance). Aus = Standardmodus ohne Projektdefinitionen.")
-
-
-def file_row(r: list) -> list:
-    """Zeile der Dateiliste (``FILE_COLS``) aus einer Zeile von ``export.file_rows``."""
-    return [r[0], r[1], r[2], r[3], r[5], r[7], r[8], r[9], r[11], r[15], r[17]]
-
-
-def na_tag_row() -> list:
-    """Zeile der Tag-Tabelle fuer eine Importzeile ohne PDF-Tag: alle Tool-Spalten „n.a.“ (Anzahl 0)."""
-    row: list = [data_link.NA] * len(TAG_COLS)
-    row[2] = 0
-    return row
-
-
-def is_na_row(row: list) -> bool:
-    return bool(row) and row[0] == data_link.NA
-
-
-def scan_values(result: PdfResult) -> list[str]:
-    """Schriftfeld-Werte der PDF in der Reihenfolge ``SCAN_COLS`` (wie in der Dateiliste)."""
-    return [result.author_display, result.checked, result.revision, result.revision_date, result.revision_text]
 
 
 class DuplicateModel(TableDataModel):
@@ -156,19 +147,54 @@ class DuplicateModel(TableDataModel):
         return super().data(index, role)
 
 
+class FileModel(DuplicateModel):
+    """Dateiliste mit Haken-Spalte „Aktiv“ (1.0.71). ``toggle(row, on)`` meldet die Aenderung."""
+
+    def __init__(self, headers, rows, count_col, parent=None, *, toggle=None):
+        super().__init__(headers, rows, count_col, parent)
+        self.toggle = toggle
+        self.loaded_row = -1                             # Zeile der geladenen PDF (fett)
+        self.active_col = headers.index(ACTIVE_COLUMN) if ACTIVE_COLUMN in headers else -1
+
+    def flags(self, index):
+        flags = super().flags(index)
+        return flags | Qt.ItemIsUserCheckable if index.isValid() and index.column() == self.active_col else flags
+
+    def data(self, index, role=Qt.DisplayRole):
+        if index.isValid() and role == Qt.FontRole and index.row() == self.loaded_row:
+            font = QFont()
+            font.setBold(True)
+            return font
+        if index.isValid() and index.column() == self.active_col and role == Qt.CheckStateRole:
+            return Qt.Checked if self.rows[index.row()][self.active_col] == "ja" else Qt.Unchecked
+        return super().data(index, role)
+
+    def setData(self, index, value, role=Qt.EditRole):  # noqa: N802
+        if role != Qt.CheckStateRole or index.column() != self.active_col:
+            return False
+        on = Qt.CheckState(value) == Qt.Checked
+        self.rows[index.row()][self.active_col] = "ja" if on else "nein"
+        self.dataChanged.emit(index, index)
+        if self.toggle is not None:
+            self.toggle(index.row(), on)
+        return True
+
+
 class ReviewModel(DuplicateModel):
     """Tag-Tabelle mit Review-Spalten. Im Bearbeiten-Modus sind die Spalten ``EDIT_FIELDS`` editierbar; jede Aenderung
     geht in den ``ReviewStore`` der PDF, der Datum und User (letzte zwei Spalten) automatisch setzt."""
 
     def __init__(self, headers, rows, count_col, parent=None, *, store=None, edit_mode=False, first_field=4,
-                 multi_note=None):
+                 multi_note=None, shown=None):
         super().__init__(headers, rows, count_col, parent)
+        self.shown = shown or (lambda values, tag_type, tag: values)   # AUDIT-Doppelwert: kein „OK“
         self.multi_note = multi_note or (lambda row: "")       # 2TAG-Hinweis je Zeile
         self.store, self.edit_mode, self.first_field = store, edit_mode, first_field
         self._edit_cols = {first_field + i for i in range(len(EDIT_FIELDS))}
         self._edit_brush = QBrush(QColor(appearance.selection_color()))
         self._removed_brush = QBrush(QColor(DISABLED))
         self._fault_brush = QBrush(QColor(appearance.DEFAULT_DIRTY))
+        self._multi_brush = QBrush(QColor(LIGHT.err))
 
     def flags(self, index):
         flags = super().flags(index)
@@ -197,7 +223,8 @@ class ReviewModel(DuplicateModel):
         if not self.can_set(row, column):
             return False
         r = self.rows[row]
-        values = self.store.set(r[0], r[1], EDIT_FIELDS[column - self.first_field], str(value or "").strip())
+        values = self.shown(self.store.set(r[0], r[1], EDIT_FIELDS[column - self.first_field],
+                                           str(value or "").strip()), r[0], r[1])
         r[self.first_field:self.first_field + len(FIELDS)] = values
         self.dataChanged.emit(self.index(row, 0), self.index(row, self.columnCount() - 1))
         return True
@@ -217,7 +244,13 @@ class ReviewModel(DuplicateModel):
                 and not self.is_removed(index.row())):
             note = self.multi_note(self.rows[index.row()])
             if note:                                     # 2TAG: Tag mehrfach im Projekt, Tag-Zelle hellgelb
-                return self._fault_brush if role == Qt.BackgroundRole else note
+                if role == Qt.BackgroundRole:
+                    return self._fault_brush
+                return note + "\nDoppelklick: alle PDFs mit diesem Tag (Multi-Review-Viewer)"
+        if (role == Qt.ForegroundRole and index.isValid() and index.column() == 1
+                and not self.is_removed(index.row())
+                and (self._is_duplicate(index.row()) or self.multi_note(self.rows[index.row()]))):
+            return self._multi_brush                     # doppelter bzw. Multi-Tag: Schrift rot (1.0.77)
         if role == Qt.ToolTipRole and index.isValid() and self.is_removed(index.row()):
             return "Aus dem Review genommen – Rechtsklick › Zeile wiederherstellen"
         if (role == Qt.BackgroundRole and self.edit_mode and index.isValid() and index.column() in self._edit_cols
@@ -236,13 +269,35 @@ class ReviewModel(DuplicateModel):
             return False
         row = self.rows[index.row()]
         field = EDIT_FIELDS[index.column() - self.first_field]
-        values = self.store.set(row[0], row[1], field, str(value or "").strip())
+        values = self.shown(self.store.set(row[0], row[1], field, str(value or "").strip()), row[0], row[1])
         row[self.first_field:self.first_field + len(FIELDS)] = values
         self.dataChanged.emit(self.index(index.row(), 0), self.index(index.row(), self.columnCount() - 1))
         return True
 
 
-class ChoiceDelegate(QStyledItemDelegate):
+class TranslatedStatusBar(QStatusBar):
+    """Meldungen in der Oberflaechensprache."""
+
+    def showMessage(self, message: str, timeout: int = 0) -> None:  # noqa: N802
+        super().showMessage(i18n.tr(message), timeout)
+
+
+# Spalten mit festen Werten / automatischen Hinweisen: nur die Anzeige wird uebersetzt, die Daten bleiben deutsch
+CELL_COLUMNS = {"Aktiv", "Typ", "Review", "Änderung", "Kommentar", "Projekt-Prüfung", "Projekt-Hinweis",
+                "Prüfergebnis", "Prüfstatus"}
+
+
+class CellDelegate(AlignmentDelegate):
+    def initStyleOption(self, option, index):  # noqa: N802
+        super().initStyleOption(option, index)
+        if not option.text or i18n.language() == i18n.SOURCE:
+            return
+        header = index.model().headerData(index.column(), Qt.Horizontal, Qt.DisplayRole)
+        if i18n.tr(str(header), i18n.SOURCE) in CELL_COLUMNS:
+            option.text = "; ".join(i18n.tr(part) for part in option.text.split("; "))
+
+
+class ChoiceDelegate(CellDelegate):
     """Auswahlliste als Editor (Review: feste Werte; Aenderung: Vorschlaege, frei ergaenzbar)."""
 
     def __init__(self, values: list[str], editable: bool, parent=None):
@@ -252,17 +307,20 @@ class ChoiceDelegate(QStyledItemDelegate):
     def createEditor(self, parent, option, index):
         box = QComboBox(parent)
         box.setEditable(self.editable)
-        box.addItems(self.values)
+        for value in self.values:                       # angezeigt uebersetzt, gespeichert deutsch
+            box.addItem(i18n.tr(value), value)
         return box
 
     def setEditorData(self, editor, index):
         value = str(index.data(Qt.EditRole) or "")
-        if editor.findText(value) < 0 and value:
-            editor.addItem(value)
-        editor.setCurrentText(value)
+        if editor.findData(value) < 0 and value:
+            editor.addItem(i18n.tr(value), value)
+        editor.setCurrentIndex(editor.findData(value))
 
     def setModelData(self, editor, model, index):
-        model.setData(index, editor.currentText(), Qt.EditRole)
+        text, i = editor.currentText(), editor.currentIndex()
+        chosen = i >= 0 and editor.itemText(i) == text            # sonst frei eingetippt
+        model.setData(index, editor.itemData(i) if chosen else text, Qt.EditRole)
 
 
 def add_subtab_off_menu(table: QTableView) -> None:
@@ -313,6 +371,7 @@ class DataTable(QWidget):
         self.table.layout_key = key
         self.table.setModel(self.proxy)
         configure_table_view(self.table)
+        self.table.setItemDelegate(CellDelegate(self.table))
         # Zellen markieren wie in Excel (Maus ziehen, Strg/Umschalt); ganze Zeilen ueber die Zeilennummer
         self.table.setSelectionBehavior(QAbstractItemView.SelectItems)
         self.table.horizontalHeader().setStyleSheet(table_header_qss())
@@ -398,6 +457,27 @@ class Sheet(QWidget):
         label.setTextFormat(Qt.RichText)
         label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)     # lange Quelle macht das Fenster nicht breit
         label.setMinimumWidth(1)
+        if OPEN_SOURCE in line or OPEN_IMPORT in line:             # Marken im Band -> anklickbare Symbole
+            style = QApplication.style()
+            for mark, link, icon in (
+                    (OPEN_SOURCE, "source", style.standardIcon(QStyle.SP_DirOpenIcon)),
+                    (OPEN_IMPORT, "import", excel_icon())):
+                line = line.replace(mark, f'<a href="{link}">{_inline_image(icon)}</a>&nbsp;')
+            label.setText(line)
+            label.setTextInteractionFlags(Qt.TextBrowserInteraction)
+            tips = {"source": "PDF-Quellordner öffnen", "import": "Excel-Importliste öffnen"}
+            label.linkHovered.connect(lambda link, w=label: w.setToolTip(i18n.tr(tips.get(link, ""))))
+            label.linkActivated.connect(lambda link: self.window().open_band_link(link))
+
+
+def _inline_image(icon, size: int = 16) -> str:
+    """Symbol als <img> fuer den Rich-Text der Infozeile."""
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(QIODevice.WriteOnly)
+    icon.pixmap(size, size).save(buffer, "PNG")
+    return (f'<img src="data:image/png;base64,{bytes(data.toBase64()).decode()}" width="{size}" height="{size}" '
+            f'style="vertical-align: middle;">')
 
 
 class TagsSheet(Sheet):
@@ -406,7 +486,8 @@ class TagsSheet(Sheet):
         self.win = window
         self._switching = False
         vsplit = QSplitter(Qt.Vertical)
-        self.files = DataTable("files", "Dateien", FILE_COLS)
+        self.files = DataTable("files", "Dateien", [*FILE_COLS, ACTIVE_COLUMN], model_factory=lambda h, rows, c, p:
+                               FileModel(h, rows, c, p, toggle=window.file_toggled))
         strip = ToolStrip("Dateien")
         strip.add("mark_all", "Alle markieren", "columns", self.files.table.selectAll, "Alle PDFs der Liste markieren")
         strip.add("review", "Review markierte …", "review", window.review,
@@ -418,6 +499,14 @@ class TagsSheet(Sheet):
         self.fold_button = strip.add("fold_files", "Einklappen", "fold", self.set_files_collapsed,
                                      "Dateiliste einklappen bzw. wieder aufklappen – die Tag-Tabelle bekommt den Platz",
                                      checkable=True)
+        # 1.0.71: wirkt nur auf die gerade gefilterten (angezeigten) Zeilen
+        at = strip._layout.indexOf(strip.buttons["excel_files"]) + 1
+        for key, text, on, tip in (("active_all", "Aktiv: alle", True, "Alle angezeigten PDFs zum Prüfen anhaken"),
+                                   ("active_none", "Aktiv: keine", False, "Haken aller angezeigten PDFs entfernen")):
+            button = strip.add(key, text, "columns", lambda s=on: window.set_shown_active(s), tip)
+            strip._layout.removeWidget(button)
+            strip._layout.insertWidget(at, button)
+            at += 1
         self.files.layout().insertWidget(1, strip)
         self._place_files_filter(strip)
         vsplit.addWidget(self.files)
@@ -429,16 +518,19 @@ class TagsSheet(Sheet):
         self.tags = DataTable("tags", "Tags der gewählten PDF", TAG_COLS, count_col=2, model_factory=lambda h, rows, c, p:
                               ReviewModel(h, rows, c, p, store=self.store, edit_mode=self.edit_mode,
                                           first_field=FIRST_FIELD,
-                                          multi_note=lambda row: self.multi_note(row, self._store_result)))
+                                          multi_note=lambda row: self.multi_note(row, self._store_result),
+                                          shown=lambda values, tag_type, tag: shown_review(
+                                              values, list_check.bind(self.win.checker, self._store_result),
+                                              tag_type, tag)))
         self.tags.table.setItemDelegateForColumn(FIRST_FIELD, ChoiceDelegate(REVIEW_VALUES, False, self.tags.table))
         self.tags.table.setItemDelegateForColumn(FIRST_FIELD + 1, ChoiceDelegate(CHANGE_VALUES, True, self.tags.table))
         strip = ToolStrip("Tags")
         self.scan_button = strip.add("scan_fields", "Aus PDF-Scan übernehmen", "import", self._toggle_scan_fields,
                                      SCAN_TIP, checkable=True)
         self.scan_button.setChecked(bool(last_paths.get_value(SCAN_KEY, False)))
-        self.autofill_button = strip.add("autofill", "Autofill OK", "syscheck", self.autofill_ok, AUTOFILL_TIP)
-        self.autofill_button.setCheckable(True)          # blau, solange Autofill-Werte ungespeichert sind (1.0.43)
-        self._autofilled = False
+        self.autofill_button = strip.add("autofill", "Autofill OK", "syscheck", self.toggle_autofill, AUTOFILL_TIP,
+                                         checkable=True)
+        self._load_autofill_state()
         self.show_removed = False                        # aus dem Review genommene Tags zeigen (Rechtsklick)
         self.tags.table._cell_menu_hook = self._cell_menu
         self.tags.table._paste_hook, self.tags.table._clear_hook = self.paste_cells, self.clear_cells
@@ -515,9 +607,8 @@ class TagsSheet(Sheet):
         hsplit.addWidget(viewer_host)
         self._viewer_host_layout = host_layout
         self._hsplit, self._viewer_host = hsplit, viewer_host
-        hsplit.setStretchFactor(0, 2)
-        hsplit.setStretchFactor(1, 3)
-        hsplit.setSizes(list(VIEWER_SPLIT))
+        hsplit.setStretchFactor(0, 1)
+        hsplit.setStretchFactor(1, 1)
         # Viewer auf dem 2. Monitor: Hinweis + "Viewer zurückholen" oberhalb der Tag-Tabelle (rechts in der Kopfzeile)
         self.viewer_away = QWidget()
         away = QHBoxLayout(self.viewer_away)
@@ -533,6 +624,10 @@ class TagsSheet(Sheet):
         vsplit.addWidget(hsplit)
         self._place_tags_filter()
         vsplit.setSizes([300, 520])
+        for splitter, key, default in ((hsplit, HSPLIT_KEY, VIEWER_SPLIT), (vsplit, VSPLIT_KEY, (300, 520))):
+            splitter.setChildrenCollapsible(False)             # kein Bereich verschwindet beim Ziehen
+            self._apply_split(splitter, key, default)
+            splitter.splitterMoved.connect(lambda *_a, s=splitter, k=key: self._store_split(s, k))
         self.body_layout.addWidget(vsplit, 1)
 
         # Programmstart: keine Filter in Dateiliste und Tag-Tabelle (auch nicht aus einem benannten Layout, 1.0.39)
@@ -542,7 +637,9 @@ class TagsSheet(Sheet):
         self.fold_button.setChecked(bool(last_paths.get_value(FILES_FOLD_KEY, False)))
         self.files.table.export_name = lambda: "PID_Dateien"
         self.tags.table.export_name = self._tags_export_name
-        self.files.table.selectionModel().currentRowChanged.connect(self._file_changed)
+        # Maus: erst der Doppelklick laedt die PDF (1.0.71); Pfeiltasten und Programm wie bisher
+        self.files.table.selectionModel().currentRowChanged.connect(self._file_current)
+        self.files.table.doubleClicked.connect(self._file_double_clicked)
         # Tag-Navigation: neuer Tag (Klick, Pfeiltasten) -> markieren und zoomen; bei mehreren Fundstellen zuerst die
         # ganze Seite mit allen nummerierten Fundstellen, jeder weitere Klick auf denselben Tag (oder F3) -> naechste.
         self._hit = None            # aktuell gewaehlter Tag
@@ -550,10 +647,31 @@ class TagsSheet(Sheet):
         self._fresh_selection = False
         self.tags.table.selectionModel().currentRowChanged.connect(lambda cur, _prev: self._tag_selected(cur))
         self.tags.table.clicked.connect(self._tag_clicked)
+        self.tags.table.doubleClicked.connect(self._tag_double_clicked)
+        self.multi_viewer = None                       # Multi-Ansicht im Viewer (1.0.60, ab 1.0.64 ohne Fenster)
+        self._multi_tag: tuple | None = None           # (Typ, Tag), das sie zeigt
         for keys, slot in (("F3", self.next_occurrence), ("Shift+F3", self.previous_occurrence)):
             QShortcut(QKeySequence(keys), self, activated=slot, context=Qt.ApplicationShortcut)  # auch im Viewer-Fenster
         self.viewer.detached_changed.connect(self._viewer_detached)
         self.viewer.install(self._viewer_host_layout)
+        button = self.viewer.notes_button              # Kommentare sind beim Start immer an (1.0.76); ohne
+        button.blockSignals(True)                      # Importliste bleibt die Ansicht einfach leer
+        button.setChecked(True)
+        button.blockSignals(False)
+
+    # --- Aufteilung der Bereiche (gemerkt, 1.0.76) --------------------------------------------------------------
+    @staticmethod
+    def _apply_split(splitter, key: str, default: tuple) -> None:
+        share = last_paths.get_value(key)
+        if not isinstance(share, (int, float)) or not 0.05 <= share <= 0.95:
+            share = default[0] / sum(default)
+        splitter.setSizes([round(share * 10000), round((1 - share) * 10000)])
+
+    @staticmethod
+    def _store_split(splitter, key: str) -> None:
+        first, second = splitter.sizes()[:2]
+        if first > 0 and second > 0:
+            last_paths.set_value(key, round(first / (first + second), 4))
 
     # --- Filterfelder (1.0.56) -----------------------------------------------------------------------------------
     def _place_files_filter(self, strip) -> None:
@@ -563,7 +681,7 @@ class TagsSheet(Sheet):
         top.itemAt(0).widget().hide()                           # Beschriftung „Dateien“ steht schon in der Leiste
         top.removeWidget(files.filter)
         top.removeWidget(files.count)
-        at = strip._layout.indexOf(strip.buttons["excel_files"]) + 1
+        at = strip._layout.indexOf(strip.buttons["active_none"]) + 1
         files.filter.setMinimumWidth(120)
         strip._layout.insertWidget(at, files.filter, 1000)      # waechst bis zur Hoechstbreite, dann der Leerraum
         strip._layout.insertWidget(at + 1, files.count)
@@ -633,13 +751,14 @@ class TagsSheet(Sheet):
 
     def _viewer_detached(self, detached: bool) -> None:
         """2. Monitor: Tag-Tabelle ueber die ganze Breite, Zurueckholen-Knopf ueber der Tabelle. Zurueck: Bereich wieder
-        im Standardverhaeltnis (``VIEWER_SPLIT``) teilen."""
+        wie vom Nutzer eingestellt teilen (Standard ``VIEWER_SPLIT``)."""
         self._viewer_host.setVisible(not detached)
         self.viewer_away.setVisible(detached)
-        if not detached:
-            total = max(sum(self._hsplit.sizes()), self._hsplit.width(), sum(VIEWER_SPLIT))
-            left = round(total * VIEWER_SPLIT[0] / sum(VIEWER_SPLIT))
-            self._hsplit.setSizes([left, total - left])
+        if self.multi_viewer is not None:                # Multi-Ansicht ohne 2. Monitor: volle Breite
+            self.tags.setVisible(detached)
+        if not detached:                                 # erst nach dem Einblenden stimmen die Breiten
+            self._apply_split(self._hsplit, HSPLIT_KEY, VIEWER_SPLIT)
+            QTimer.singleShot(0, self, lambda: self._apply_split(self._hsplit, HSPLIT_KEY, VIEWER_SPLIT))
 
     # --- Tag-Tabelle ---------------------------------------------------------------------------------------------
     def _tag_rows(self) -> list[list]:
@@ -651,51 +770,149 @@ class TagsSheet(Sheet):
         PDFs (1.0.40). Aus dem Review genommene Tags nur mit ``include_removed`` (1.0.43)."""
         if result is None:
             return []
-        checker = self.win.checker
-        scan = scan_values(result) if self.scan_button.isChecked() else [""] * len(SCAN_COLS)
+        checker, links = self.win.checker, self.win.links
         tags = type_filter.apply(result.tags) if include_removed or store is None else store.visible(result.tags)
-        rows = [[t.type, t.tag, t.count, t.pages_text,
-                 *(checker.columns(t.type, t.tag, t.count) if checker else ["", ""]),
-                 *(store.values(t.type, t.tag) if store else [""] * len(FIELDS)), *scan]
-                for t in tags]
-        if checker:                                    # 2TAG: Hinweis in der Spalte Projekt-Hinweis
-            for row in rows:
-                note = self.multi_note(row, result)
-                if note:
-                    row[CHECK_COL + 1] = "; ".join(v for v in (row[CHECK_COL + 1], note) if v)
+        rows = tables.base_rows(result, tags, store, checker, self.scan_button.isChecked(), links.link, links.fields)
         # Datenlink 2: Zusatzspalten aus der Importtabelle (Feld per Rechtsklick auf den Spaltenkopf). Abgleich (1.0.38):
         # PDF-Tags -> Liste, Liste -> PDF-Tags oder beide; was in einer Liste fehlt, steht als „n.a.“ da.
-        links = self.win.links
         if links.tags_linked(TAG_COLS):                # 1.0.43: Importspalten ein/aus (Leiste der Tag-Tabelle)
-            field = links.fields.get("tags", "")
-            c, file_value = TAG_COLS.index(field), self.win.file_link_value(result)
-            out = []
-            skip = self.win.dropped_link_rows(result)
-            for i, hits in links.tag_join([tag_edit.apply(r[c]) if field == "Tag" else r[c] for r in rows],
-                                          file_value, skip):
-                row = rows[i] if i is not None else na_tag_row()
-                out.append(row + links.join_values(hits))
-            rows = out
+            rows = [row + links.join_values(hits) for _i, row, hits
+                    in tables.joined_rows(result, rows, links.link, links.fields, links.join_mode)]
         return rows
 
     def multi_note(self, row: list, result: PdfResult | None) -> str:
         """2TAG: „Multi Tag Eintrag in Projekt“ fuer eine Zeile der Tag-Tabelle, sonst ""."""
         links = self.win.links
-        field = links.fields.get("tags", "")
-        if not (links.two_tag and links.active(2) and field in TAG_COLS) or result is None or is_na_row(row):
-            return ""
-        value = row[TAG_COLS.index(field)]
-        if field == "Tag":
-            value = tag_edit.apply(value)
-        return links.link.multi_note(value, self.win.file_link_value(result) if links.active(1) else None)
+        return tables.multi_note(links.link, links.fields, row, result)
+
+    # --- Multi-Review-Viewer (1.0.60) ---------------------------------------------------------------------------
+    def _tag_double_clicked(self, index) -> None:
+        if index.column() != 1:
+            return
+        model = self.tags.proxy.sourceModel()
+        row = model.rows[self.tags.source_row(index)]
+        if self.multi_note(row, self._store_result):
+            self.open_multi_viewer(row[0], row[1])
+
+    def open_multi_viewer(self, tag_type: str, tag_name: str) -> None:
+        """Multi-Ansicht im selben Viewer (1.0.64): aktuelle PDF gross, die anderen Zeichnungen mit diesem Tag daneben.
+        Ohne 2. Monitor bekommt der Viewer die volle Breite (Tag-Tabelle solange ausgeblendet)."""
+        result = self._store_result
+        tag = next((t for t in result.tags if t.type == tag_type and t.tag == tag_name), None) if result else None
+        if tag is None:
+            return
+        link, _value, value_of = self.win.multitag_input(result)
+        current, others = multitag.references(
+            link, result, tag, self.win.results,
+            lambda r: self.win.file_link_value(r) if link.active(1) else None, value_of)
+        self.close_multi_viewer()
+        viewer = MultiReviewViewer(tag.tag, current, others, self.viewer.mono_button.isChecked(),
+                                   self.notes_of, self.move_note, self.reset_note,
+                                   self.export_full, self.export_multi_view)
+        self.multi_viewer, self._multi_tag = viewer, (tag_type, tag_name)
+        if not self.viewer.detached:
+            self.tags.hide()
+        self.viewer.show_multi(viewer)
+        viewer.set_notes(self.viewer.notes_button.isChecked())
+        self.viewer.raise_detached()
+        self.win.statusBar().showMessage(f"{tag.tag}: {len(others)} weitere Zeichnung(en) mit diesem Tag – „Einzelansicht“ "
+                                         "oder Klick auf ein Tag führt zurück.", 8000)
+
+    def close_multi_viewer(self) -> None:
+        """Zurueck zur Einzelansicht."""
+        if self.multi_viewer is None:
+            return
+        self.multi_viewer, self._multi_tag = None, None
+        self.viewer.show_single()
+        self.tags.show()
+        self.refresh_notes()
+
+    # --- PDF aus dem Viewer (1.0.63) -------------------------------------------------------------------------------
+    def _ask_pdf_path(self, parent, stem: str):
+        path = last_paths.save_file(parent, "PDF speichern", f"{stem}_{paths.file_timestamp()}.pdf", "PDF (*.pdf)",
+                                    paths.exports_dir())
+        return Path(path) if path else None
+
+    def _pdf_done(self, parent, path: Path) -> None:
+        answer = QMessageBox.question(parent, "PDF erstellt", f"Gespeichert:\n{paths.display_path(path)}\n\nPDF öffnen?",
+                                      QMessageBox.Yes | QMessageBox.No)
+        if answer == QMessageBox.Yes:
+            os.startfile(path)  # noqa: S606
+
+    def _write_view(self, parent, panels: list, aspect: float, stem: str, title: str) -> None:
+        if not panels:
+            QMessageBox.information(parent, "PDF erstellen", "Keine PDF angezeigt.")
+            return
+        path = self._ask_pdf_path(parent, stem)
+        if path is None:
+            return
+        try:
+            view_pdf.write_view_pdf(path, panels, aspect, title)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.warning(parent, "PDF erstellen", f"PDF konnte nicht geschrieben werden:\n{exc}")
+            return
+        self._pdf_done(parent, path)
+
+    def export_current_view(self) -> None:
+        """Was der Viewer zeigt: die Multi-Anordnung bzw. der Ausschnitt mit Rahmen und Eintraegen."""
+        if self.multi_viewer is not None:
+            self.export_multi_view(self.multi_viewer)
+            return
+        panel = panel_of(self.preview)
+        view = self.preview.viewport()
+        name = self.preview.path.stem if self.preview.path else "Ansicht"
+        self._write_view(self.window(), [panel] if panel else [], view.width() / max(1, view.height()),
+                         f"{name}_Ansicht", name)
+
+    def export_multi_view(self, viewer) -> None:
+        panels, aspect = viewer.view_panels()
+        self._write_view(viewer.window(), panels, aspect, f"MultiReview_{viewer.title}", f"Multi-Review – {viewer.title}")
+
+    def export_current_full(self) -> None:
+        if self.multi_viewer is not None:
+            results = [p.reference.result for p in self.multi_viewer.visible_panes() if p.reference.result]
+        else:
+            results = [self._store_result] if self._store_result is not None else []
+        self.export_full(results)
+
+    def export_full(self, results: list) -> None:
+        """Ganze PDF(s) mit den roten Eintraegen an den eingestellten Positionen, in einer Datei."""
+        parent = self.viewer.window()
+        if not results or not self.win.links.active(2):
+            QMessageBox.information(parent, "PDF erstellen", "Dafür braucht es eine PDF und eine Importliste mit "
+                                    "Datenlink 2.")
+            return
+        stem = results[0].path.stem if len(results) == 1 else "MultiReview"
+        path = self._ask_pdf_path(parent, f"{stem}_Kommentare")
+        if path is None:
+            return
+        try:
+            self.write_full_pdf(results, path)
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.warning(parent, "PDF erstellen", f"PDF konnte nicht geschrieben werden:\n{exc}")
+            return
+        self._pdf_done(parent, path)
+
+    def write_full_pdf(self, results: list, path: Path) -> None:
+        with tempfile.TemporaryDirectory() as folder, pymupdf.open() as out:
+            for n, result in enumerate(results):
+                part = Path(folder) / f"{n}.pdf"
+                written = self.win.write_multitag(result, part, keep_all=True)
+                with pymupdf.open(part if written is not None else result.path) as doc:
+                    out.insert_pdf(doc)
+            out.save(path, garbage=3, deflate=True)
 
     def toggle_two_tag(self, on: bool) -> None:
+        if admin_ui.blocked(self, "data_link"):
+            return
         self.win.links.set_two_tag(on)
         self.win.statusBar().showMessage("2TAG eingeschaltet: „?“ am Ende eines Listen-Tags zählt beim Abgleich nicht."
                                          if on else "2TAG ausgeschaltet.", 8000)
 
     # --- Kommentare im Viewer verschieben (1.0.55) --------------------------------------------------------------
     def toggle_notes(self, on: bool) -> None:
+        if self.multi_viewer is not None:
+            self.multi_viewer.set_notes(on)
         if on and not self.win.links.active(2):
             self.viewer.notes_button.setChecked(False)
             self.win.statusBar().showMessage("Kommentare bearbeiten braucht eine Importliste mit Datenlink 2.", 8000)
@@ -705,33 +922,58 @@ class TagsSheet(Sheet):
             count = len(self.preview._notes)
             self.win.statusBar().showMessage(
                 f"{count} Eintrag/Einträge: mit der Maus ziehen, Rechtsklick = Position zurücksetzen." if count
-                else "Keine doppelten Tags in dieser PDF.", 8000)
+                else "Keine Einträge in dieser PDF.", 8000)
 
     def refresh_notes(self) -> None:
         viewer = getattr(self, "viewer", None)          # waehrend des Aufbaus noch nicht da
         if viewer is None or not hasattr(viewer, "notes_button"):
             return
         result = self._store_result
-        if (not viewer.notes_button.isChecked() or result is None or self.preview.path != result.path
-                or not self.win.links.active(2)):
+        if not viewer.notes_button.isChecked() or result is None or self.preview.path != result.path:
             self.preview.show_notes([])
+            self.preview.show_stamp(None)
             return
+        notes = self.notes_of(result) if self.win.links.active(2) else []
+        self.preview.show_notes(notes)
+        self.preview.show_stamp(self._stamp_preview(result, notes), stamp.position_key(self.preview.page))
+
+    def _stamp_preview(self, result: PdfResult, notes: list):
+        if not stamp.enabled() or result.error:
+            return None
+        page = self.preview.page
+        taken = [pymupdf.Rect(r) for n in notes if n.page == page for r in (n.rect, n.box)]
+        taken += [pymupdf.Rect(r) for t in result.tags for p, r in t.hits if p == page]
         try:
-            notes = multitag.notes_for(result, *self.win.multitag_input(result), self.store,
-                                       self.win.note_positions(result))
+            return stamp.preview(result, page, taken, "redline_multi" if any(not n.emsr for n in notes) else "redline",
+                                 any(n.emsr for n in notes),
+                                 self.win.note_positions(result).get(stamp.position_key(page)))
+        except Exception as exc:  # noqa: BLE001 - Viewer bleibt benutzbar
+            self.win.statusBar().showMessage(f"Stempel nicht darstellbar: {exc}", 8000)
+            return None
+
+    def notes_of(self, result: PdfResult) -> list:
+        """Rote Eintraege einer PDF mit den gemerkten Positionen (Hauptviewer und Multi-Review-Viewer)."""
+        store = self.store if result is self._store_result else None
+        try:
+            return multitag.notes_for(result, *self.win.multitag_input(result), store, self.win.note_positions(result),
+                                      True, self.win.checker)
         except Exception as exc:  # noqa: BLE001 - Viewer bleibt benutzbar
             self.win.statusBar().showMessage(f"Einträge nicht darstellbar: {exc}", 8000)
-            notes = []
-        self.preview.show_notes(notes)
+            return []
 
     def note_moved(self, key: str, x: float, y: float) -> None:
-        self._save_positions(lambda placed: placed.__setitem__(key, [x, y]))
+        self.move_note(self._store_result, key, x, y)
 
     def note_reset(self, key: str) -> None:
-        self._save_positions(lambda placed: placed.pop(key, None) if key else placed.clear())
+        self.reset_note(self._store_result, key)
 
-    def _save_positions(self, change) -> None:
-        result = self._store_result
+    def move_note(self, result, key: str, x: float, y: float) -> None:
+        self._save_positions(result, lambda placed: placed.__setitem__(key, [x, y]))
+
+    def reset_note(self, result, key: str) -> None:
+        self._save_positions(result, lambda placed: placed.pop(key, None) if key else placed.clear())
+
+    def _save_positions(self, result, change) -> None:
         if result is None:
             return
         every = dict(last_paths.get_value(NOTE_POS_KEY, {}) or {})
@@ -767,18 +1009,42 @@ class TagsSheet(Sheet):
             if self.tags.table.isColumnHidden(c) == on:
                 self.tags.table.setColumnHidden(c, not on)
 
-    def autofill_ok(self) -> None:
-        """Alle OK-Werte der gewaehlten PDF: Review OK, User, Datum (ohne Uhrzeit), WPO = Checked (falls leer)."""
+    def _load_autofill_state(self) -> None:
+        self.autofill_button.blockSignals(True)
+        self.autofill_button.setChecked(bool(last_paths.get_value(AUTOFILL_KEY, True)))
+        self.autofill_button.blockSignals(False)
+
+    def toggle_autofill(self, on: bool) -> None:
+        """Schalter „Autofill OK“ (gemerkt): Einschalten füllt auch gleich die geladene PDF aus."""
+        last_paths.set_value(AUTOFILL_KEY, bool(on))
+        if on:
+            self.autofill_ok()
+        else:
+            self.win.statusBar().showMessage("Autofill OK ausgeschaltet.", 6000)
+
+    def auto_autofill(self) -> int:
+        """Beim Laden: nur noch leere Reviews ausfüllen (vorhandene behalten Datum und User). Nicht gespeichert."""
+        if not self.autofill_button.isChecked() or admin_ui.config.locked("edit"):
+            return 0
+        return self._fill_ok(only_empty=True)
+
+    def _fill_ok(self, only_empty: bool = False) -> int:
         result, store = self._store_result, self.store
         if result is None or store is None:
-            self.autofill_button.setChecked(False)
+            return 0
+        checker = list_check.bind(self.win.checker, result)
+        return sum(store.autofill_ok(t.type, t.tag, result.checked,
+                                     checker.columns(t.type, t.tag, t.count)[0] if checker else "", only_empty)
+                   for t in store.visible(result.tags))
+
+    def autofill_ok(self) -> None:
+        """Alle OK-Werte der gewaehlten PDF: Review OK, User, Datum (ohne Uhrzeit), WPO = Checked (falls leer)."""
+        if admin_ui.blocked(self, "edit"):
+            return
+        if self._store_result is None or self.store is None:
             self.win.statusBar().showMessage("Autofill OK: zuerst eine PDF wählen.", 6000)
             return
-        checker = self.win.checker
-        changed = sum(store.autofill_ok(t.type, t.tag, result.checked,
-                                        checker.columns(t.type, t.tag, t.count)[0] if checker else "")
-                      for t in store.visible(result.tags))
-        self._autofilled = self._autofilled or bool(changed)
+        changed = self._fill_ok()
         self._only_duplicates()
         self._store_changed()
         self.win.statusBar().showMessage(f"Autofill OK: {changed} Tag(s) ausgefüllt – zum Übernehmen Speichern."
@@ -855,7 +1121,7 @@ class TagsSheet(Sheet):
         doppelte gelb; Review "No Tag" bleibt ohne Markierung."""
         result = self._store_result
         tags = (self.store.visible(result.tags) if self.store else type_filter.apply(result.tags)) if result else []
-        self.preview.show_status(*status_hits(tags, self.store, self.win.checker))
+        self.preview.show_status(*status_hits(tags, self.store, list_check.bind(self.win.checker, result)))
         self.preview.show_duplicates([t.hits for t in marked_tags(tags, self.store) if t.duplicate])
 
     # --- Bearbeiten-Modus / Speichern -----------------------------------------------------------------------------
@@ -878,9 +1144,6 @@ class TagsSheet(Sheet):
         dirty = bool(self.store and self.store.dirty)
         self.save_button.setEnabled(dirty)
         self.save_button.setText(i18n.tr("Speichern *" if dirty else "Speichern"))
-        if not dirty:                                    # gespeichert, verworfen oder andere PDF
-            self._autofilled = False
-        self.autofill_button.setChecked(self._autofilled)   # blau = Autofill-Werte noch nicht gespeichert (1.0.43)
         self.show_status()
 
     # --- Rechtsklick in der Tag-Tabelle (1.0.43): Einfuegen, Wert uebernehmen, leeren, Zeilen aus Review nehmen ----
@@ -923,6 +1186,8 @@ class TagsSheet(Sheet):
 
     def fill_cells(self, column: int, value: str) -> int:
         """Wert in die Spalte ``column`` aller markierten Zeilen schreiben (nur Review-Spalten)."""
+        if admin_ui.blocked(self, "edit"):
+            return 0
         return self._apply_cells([(r, column, value) for r in self._selected_rows()])
 
     def _target_cells(self) -> list[tuple[int, int]]:
@@ -952,12 +1217,16 @@ class TagsSheet(Sheet):
 
     def clear_cells(self) -> int:
         """Markierte Review-Zellen leeren (gilt wie jede Eingabe nach dem Speichern)."""
+        if admin_ui.blocked(self, "edit"):
+            return 0
         return self._fill_targets("")
 
     def paste_cells(self) -> int:
         """Zwischenablage einfuegen wie in Excel (Tab = Spalte, Zeilenumbruch = Zeile). Ein einzelner Wert geht in alle
         markierten Zellen, ein Block ab der linken oberen markierten Zelle. Nur Review-Spalten echter PDF-Zeilen werden
         beschrieben."""
+        if admin_ui.blocked(self, "edit"):
+            return 0
         text = QApplication.clipboard().text()
         if not text:
             return 0
@@ -1003,6 +1272,8 @@ class TagsSheet(Sheet):
         self._only_duplicates()
 
     def save_review(self) -> bool:
+        if admin_ui.blocked(self, "edit"):
+            return True
         if not (self.store and self.store.dirty):
             return True
         try:
@@ -1015,8 +1286,9 @@ class TagsSheet(Sheet):
         return True
 
     def confirm_unsaved(self) -> bool:
-        """Ungespeicherte Review-Eintraege: Speichern / Verwerfen / Abbrechen. False = Aktion abbrechen."""
-        if not (self.store and self.store.dirty):
+        """Ungespeicherte Review-Eintraege: Speichern / Verwerfen / Abbrechen. False = Aktion abbrechen. Nur
+        automatisch Ausgefuelltes (Autofill beim Laden) fragt nicht: es entsteht beim naechsten Laden neu."""
+        if not (self.store and self.store.dirty) or self.store.auto_only:
             return True
         box = QMessageBox(QMessageBox.Question, "Review-Einträge",
                           f"Ungespeicherte Review-Einträge für „{self.store.pdf_path.name}“ speichern?\n\n"
@@ -1058,9 +1330,24 @@ class TagsSheet(Sheet):
         result = self.current_result()
         return f"{result.path.stem}_Tags" if result else "Tags"
 
-    def _file_changed(self, current: QModelIndex, _previous=None) -> None:
-        if self._switching:
+    def _file_current(self, current: QModelIndex, previous=None) -> None:
+        """Zeilenwechsel: beim Klicken mit der Maus (auch Strg/Umschalt) wird nur markiert, nicht geladen."""
+        if QApplication.mouseButtons() != Qt.NoButton or QApplication.keyboardModifiers() & (Qt.ControlModifier
+                                                                                             | Qt.ShiftModifier):
+            if self._store_result is not None:
+                self.win.statusBar().showMessage("Markiert. Doppelklick lädt die PDF.", 4000)
             return
+        self._file_changed(current, previous)
+
+    def _file_double_clicked(self, index: QModelIndex) -> None:
+        if index.column() < len(FILE_COLS):             # nicht auf dem Haken „Aktiv“
+            self._file_changed(index)
+
+    def _file_changed(self, current: QModelIndex, _previous=None) -> None:
+        if self._switching or not current.isValid():
+            return
+        # Keine Pruefung der Spalte: ``selectRow`` (nach dem Einlesen) und die Pfeiltasten stehen auf „Aktiv“, der ersten
+        # sichtbaren Spalte. Klicks auf den Haken fangen ``_file_current`` und ``_file_double_clicked`` ab (1.0.84).
         result = self.win.result_at(self.files.source_row(current))
         if result is self._store_result:
             return
@@ -1073,6 +1360,8 @@ class TagsSheet(Sheet):
                 self._switching = False
             return
         self._store_result = result
+        self._mark_loaded()
+        self.close_multi_viewer()                      # andere PDF: Einzelansicht
         self._default_tag_filters()                    # 1.0.38: neue PDF -> Filter der Tag-Tabelle auf Standard
         if result is None:
             self.store = None
@@ -1084,6 +1373,15 @@ class TagsSheet(Sheet):
         dups = sum(1 for t in type_filter.apply(result.tags) if t.duplicate) if result else 0
         self.tags.count.setToolTip(i18n.tr(f"{dups} doppelte Tag(s) gelb hinterlegt") if dups else "")
 
+    def _mark_loaded(self) -> None:
+        """Die geladene PDF in der Dateiliste fett zeigen (die Markierung kann davon abweichen)."""
+        model = self.files.proxy.sourceModel()
+        if model is None or not hasattr(model, "loaded_row"):
+            return
+        results = self.win.results
+        model.loaded_row = results.index(self._store_result) if self._store_result in results else -1
+        self.files.table.viewport().update()
+
     def _load_with_progress(self, result: PdfResult) -> None:
         """Tag-Tabelle und PDF der gewaehlten Datei laden - mit Fortschrittsfenster wie in P3D XCHANGE (nach dem Scan
         im bereits offenen Ladedialog als Schritte 2 und 3)."""
@@ -1093,8 +1391,12 @@ class TagsSheet(Sheet):
         with ctx as dlg:
             dlg.update_progress(10, f"Tag-Tabelle lesen: {result.name} ({len(result.tags)} Tags)", first)
             self.store = ReviewStore(result.path)
+            filled = self.auto_autofill()
             self._only_duplicates()
             self._store_changed()
+            if filled:
+                self.win.statusBar().showMessage(f"Autofill OK: {filled} Tag(s) ausgefüllt – zum Übernehmen Speichern.",
+                                                 8000)
             dlg.update_progress(60, f"PDF öffnen und anzeigen: {result.name} ({result.pages} Seite(n))", first + 1)
             self.preview.show_pdf(result.path)
             self.show_status()
@@ -1112,6 +1414,8 @@ class TagsSheet(Sheet):
     def _tag_selected(self, index: QModelIndex) -> None:
         """Neuer Tag gewaehlt: eine Fundstelle -> darauf zoomen; mehrere -> Uebersicht der ganzen Seite."""
         self._hit = self._tag_at(index)
+        if self._hit is not None and (self._hit.type, self._hit.tag) != self._multi_tag:
+            self.close_multi_viewer()                  # einfacher Klick auf ein anderes Tag: Einzelansicht
         # Auswahl per Maus: der folgende clicked() derselben Mausaktion blaettert nicht weiter (per Tastatur kein clicked)
         self._fresh_selection = QApplication.mouseButtons() != Qt.NoButton
         if self._hit is None:
@@ -1121,6 +1425,10 @@ class TagsSheet(Sheet):
         self._show_focus()
 
     def _tag_clicked(self, index: QModelIndex) -> None:
+        if self.multi_viewer is not None:              # einfacher Klick: Einzelansicht
+            self.close_multi_viewer()
+            self._fresh_selection = False
+            return
         if self._fresh_selection:
             self._fresh_selection = False
             return
@@ -1208,6 +1516,7 @@ class MainWindow(QMainWindow):
         self._scan_placeholders = False                # letzter Scan mit Platzhalter-Tags (nur Projektmodus)
         # Datenlink: importierte Excel-Liste, verknuepft ueber Datenlink 1 (Dateien) und 2 (Tags)
         type_filter.activate(last_paths.get_value(type_filter.STATE_KEY, []))
+        self.selection = FileSelection()                 # 1.0.71: Haken „Aktiv“ und PDF-Namensfilter
         self.links = LinkController(self._relink, self.edit_data_link)
 
         central = QWidget()
@@ -1215,16 +1524,26 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
         root.addWidget(HeaderBanner(APP_NAME, version))
-        self.setStatusBar(QStatusBar())
+        self.setStatusBar(TranslatedStatusBar())
+        self._selection_timer = QTimer(self)
+        self._selection_timer.setSingleShot(True)
+        self._selection_timer.setInterval(500)
+        self._selection_timer.timeout.connect(self._apply_selection)
         self.page = TagsSheet(self)                 # vor dem Menueband: es ruft Funktionen der Blaetter auf
-        self.links.install("files", self.page.files, FILE_COLS)
+        self.links.install("files", self.page.files, [*FILE_COLS, ACTIVE_COLUMN])
+        self.name_filter_button = HeaderFilterButton(self.page.files.table, 0, self.edit_name_filter,
+                                                     lambda: self.set_name_filter({}))
+        self._apply_name_filter()
         tag_edit_ui.load()
+        self.links.on_emsr_change = self.page.refresh_notes
+        self.links.on_audit_change = self._audit_changed
         self.links.install("tags", self.page.tags, TAG_COLS,
                            extra=lambda menu, name: tag_edit_ui.header_menu(menu, name, self, self._tag_edit_changed),
                            notes=tag_edit_ui.notes)
         self.all_page = AllTagsSheet()
         self.review_page = LinkReviewSheet()
         self.preview_page = PreviewSheet()
+        self._wizard = None
         self.ribbon = self._build_ribbon()
         self._show_pipes(bool(last_paths.get_value(PIPES_KEY, False)))
         root.addWidget(self.ribbon)
@@ -1248,6 +1567,7 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence.Save, self, activated=self.page.save_review)
         self._restore_project()
         self._update_bands()
+        admin_ui.apply_locks(self)
         self.statusBar().showMessage(f"Datenordner: {paths.home_dir()}", 8000)
 
     # --- Menueband -----------------------------------------------------------------------------------------------
@@ -1260,6 +1580,8 @@ class MainWindow(QMainWindow):
         # Projekt: Projekt waehlen, dann die Umschalter 1. Projektmodus 2. Rohrleitungen (Nutzervorgabe 2026-11-22),
         # Verwaltung der Definitionen
         g = r.group("Projekt")
+        g.large("wizard", "Assis-\ntent", "help", self.show_wizard)
+        r.buttons["wizard"].setToolTip("Assistent: führt Schritt für Schritt durch den Arbeitsablauf")
         self.project_menu = QMenu(self)
         self.project_menu.aboutToShow.connect(self._fill_project_menu)
         g.large("project_pick", "Projekt\nwählen", "project", lambda: None, self.project_menu)
@@ -1283,6 +1605,13 @@ class MainWindow(QMainWindow):
         self.layer_action.setCheckable(True)
         self.layer_action.setChecked(redline.review_layer_enabled())
         self.layer_action.setToolTip(LAYER_TIP)
+        self.stamp_action = self.settings_menu.addAction("Review-Stempel und „NUR ZUM REVIEW“ in PDF",
+                                                         lambda: last_paths.set_value(stamp.STAMP_KEY,
+                                                                                      self.stamp_action.isChecked()))
+        self.stamp_action.setCheckable(True)
+        self.stamp_action.setChecked(stamp.enabled())
+        self.stamp_action.setToolTip("Redline-, Multi-Tag- und Kommentar-PDF: Stempel „Automatischer Review“ (Bereich, "
+                                     "Benutzer, Datum, Legende) oben rechts und „NUR ZUM REVIEW“ über dem Plankopf")
         self.settings_menu.setToolTipsVisible(True)
         g.large("settings_menu", "Einstel-\nlungen", "settings", lambda: None, self.settings_menu)
         r.buttons["settings_menu"].setToolTip("Einstellungen: Layer für Review im PDF")
@@ -1329,17 +1658,6 @@ class MainWindow(QMainWindow):
         g.large("xlsx", "Export\nExcel …", "excel_out", lambda: self.export("xlsx"))
         g.large("csv", "Export\nCSV …", "csv_out", lambda: self.export("csv"))
         g.large("open_exports", "Export-\nordner", "folder", lambda: open_in_explorer(paths.exports_dir()))
-        # Web-Version fuer Kollegen im Firmennetz (Server als eigener Prozess, gui/web_control.py)
-        g = r.group("Web")
-        g.large("web_server", "Web-Server\naus", "connect", self.toggle_web_server)
-        r.buttons["web_server"].setCheckable(True)
-        r.buttons["web_server"].setToolTip(web_control.WEB_TIP)
-        g.large("web_open", "Im Browser\nöffnen", "other", self.open_web_version)
-        r.buttons["web_open"].setToolTip("Web-Version auf diesem PC im Browser öffnen (startet den Server bei Bedarf)")
-        g.large("web_report", "Offline-\nBericht …", "report", self.create_offline_report)
-        r.buttons["web_report"].setToolTip("Offline-HTML-Bericht (markierte oder alle PDFs): eine HTML-Datei mit Tabellen, "
-                                           "Viewer, Audit-Spalten, Redline-PDF und Review-Excel – ohne Server, zum "
-                                           "Weitergeben per Mail, Freigabe oder SharePoint")
         g = r.group("Hilfe")
         g.large("help", "Handbuch", "help", self.show_help)
         g.large("about", "Info", "info", self.show_about)
@@ -1353,16 +1671,34 @@ class MainWindow(QMainWindow):
         self.lang_menu.aboutToShow.connect(self._mark_language)
         g.large("language", "Sprache", "language", lambda: None, self.lang_menu)
         r.buttons["language"].setToolTip("Sprache der Oberfläche: Deutsch, English, Français")
+        g = r.group("Admin")                      # sichtbar, nicht in der eingeklappten Hilfe
+        g.large("admin", "Admin", "settings", lambda: admin_ui.open_admin(self))
+        r.buttons["admin"].setToolTip("Lizenz, Zugriff, gesperrte Bereiche und Web-Server (passwortgeschützt)")
         apply_group_heads(r)                                # dunkelblaue Gruppenueberschriften oben
         # Klick auf eine Kopfleiste klappt die Gruppe ein; gestapelt (4 je Spalte) hinter den sichtbaren, gemerkt.
-        # Beim Start stehen die eingeklappten Kopfleisten in einer Reihe (Nutzervorgabe 2026-11-22)
-        self.ribbon_fold = RibbonFold(r, last_paths.get_value(FOLD_KEY),     # None = Standard: nur Projekt offen
+        # Standard: Web und Hilfe eingeklappt (Nutzervorgabe 2026-11-28); die Breite passt sich dem Fenster an
+        stored = last_paths.get_value(FOLD_KEY)
+        self.ribbon_fold = RibbonFold(r, FOLD_DEFAULT if stored is None else stored,
                                       lambda keys: last_paths.set_value(FOLD_KEY, keys))
+        self.ribbon_compact = RibbonCompact(self.ribbon_fold)
         return r
+
+    def show_wizard(self) -> None:
+        """Nicht modaler Assistent; ein zweiter Klick holt dasselbe Fenster nach vorn."""
+        if admin_ui.blocked(self, "wizard"):
+            return
+        if self._wizard is None:
+            from .wizard import Wizard
+            self._wizard = Wizard(self)
+        self._wizard.show()
+        self._wizard.raise_()
+        self._wizard.activateWindow()
 
     # --- Blaetter ------------------------------------------------------------------------------------------------
     def show_link_review(self) -> None:
         """Review-Tabelle erzeugen und als Blatt zeigen; ohne aktiven Datenlink 2 ein Hinweis."""
+        if admin_ui.blocked(self, "data_link"):
+            return
         if self.links.link is None or not self.links.active(2):
             QMessageBox.information(self, "Review Importliste", "Für die Review-Tabelle zuerst eine Excel-Liste "
                                     "importieren und in der Tag-Tabelle per Rechtsklick auf den Spaltenkopf das "
@@ -1371,7 +1707,8 @@ class MainWindow(QMainWindow):
         with progress_task(self, "Review-Tabelle wird erzeugt", steps=2,
                            message=f"PDF-Tags mit der Importtabelle abgleichen ({len(self.results)} PDFs)") as dlg:
             headers, rows = data_link.review_rows(self.links.link, self._review_input(),
-                                                  set().union(*map(self.dropped_link_rows, self.results)))
+                                                  set().union(*map(self.dropped_link_rows, self.results),
+                                                              self._inactive_link_rows()))
             dlg.update_progress(70, f"Tabelle anzeigen ({len(rows)} Zeilen)", 2)
             self.review_page.tags.headers = headers
             self.review_page.tags.set_rows(rows)
@@ -1381,18 +1718,29 @@ class MainWindow(QMainWindow):
             self.tabs.addTab(self.review_page, "Review Importliste")
         self.tabs.setCurrentWidget(self.review_page)
 
+    def _inactive_link_rows(self) -> set:
+        """Importzeilen abgewaehlter Zeichnungen (gelten nicht als fehlend oder „nicht gescannt“)."""
+        link = self.links.link
+        if link is None or not link.active(1):
+            return set()
+        return {i for r in self.results if not self.selection.active(r) for i in link.file_rows(self.file_link_value(r))}
+
     def dropped_link_rows(self, result: PdfResult) -> set:
         """Importzeilen, die zu Tags abgewaehlter Prueftypen gehoeren (gelten nicht als fehlend)."""
-        link = self.links.link
-        dropped = type_filter.dropped(result.tags)
-        if not dropped or link is None or not link.active(2):
-            return set()
-        value = self.file_link_value(result) if link.active(1) else None
-        typed = self.links.fields.get("tags", "") == "Typ"
-        return {i for t in dropped for i in link.tag_rows(t.type if typed else tag_edit.apply(t.tag), value)}
+        return tables.dropped_link_rows(result, self.links.link, self.links.fields)
+
+    def _audit_changed(self) -> None:
+        """AUDIT-Spalten geaendert: Pruefergebnis in Tabellen, Kopfzeile und Viewer neu."""
+        self._refresh_tags()
+        self.page._only_duplicates()
+        self.page.show_status()
+        if self.checker is None:
+            self.statusBar().showMessage("AUDIT wirkt im Projektmodus (Menüband: Projektmodus einschalten).", 8000)
 
     # --- Prueftypen (1.0.58) ---------------------------------------------------------------------------------------
     def choose_check_types(self) -> None:
+        if admin_ui.blocked(self, "check_types"):
+            return
         dlg = TypeDialog(self.results, type_filter.excluded(), self)
         if dlg.exec() == TypeDialog.Accepted:
             self.set_check_types(dlg.excluded())
@@ -1406,7 +1754,8 @@ class MainWindow(QMainWindow):
         self.page.show_status()
         if self.tabs.indexOf(self.review_page) >= 0 and self.links.active(2):
             self.show_link_review()
-        self.statusBar().showMessage("Prüftypen: " + (f"ohne {', '.join(excluded)}" if excluded else "alle Typen"), 8000)
+        self.statusBar().showMessage(f"Prüftypen: ohne {', '.join(excluded)}" if excluded else "Prüftypen: alle Typen",
+                                     8000)
 
     def _check_types_text(self) -> str:
         """"" ohne Vorfilter, sonst die geprueften Typen der gescannten PDFs."""
@@ -1417,13 +1766,10 @@ class MainWindow(QMainWindow):
 
     def _review_input(self) -> list[tuple]:
         """Je PDF: Name, Wert des Datenlink-Felds der Dateiliste, Tags mit dem Wert des Tag-Felds („Tag“/„Typ“)."""
-        attr = {"Typ": "type"}.get(self.links.fields.get("tags", ""), "tag")
         page = self.page
-        shown = tag_edit.apply if attr == "tag" else (lambda v: v)       # Zeichen-Ersetzung gilt fuer das Tag-Feld
-        return [(r.name, self.file_link_value(r),
-                 [(t.type, tag_edit.apply(t.tag), t.count, t.pages_text, shown(getattr(t, attr)))
-                  for t in (page.store.visible(r.tags) if r is page._store_result and page.store else visible_tags(r))])
-                for r in self.results]
+        return tables.link_review_pdfs(
+            self.active_results(), self.links.fields,
+            lambda r: page.store.visible(r.tags) if r is page._store_result and page.store else visible_tags(r))
 
     def show_all_tags(self) -> None:
         if self.tabs.indexOf(self.all_page) < 0:
@@ -1448,39 +1794,147 @@ class MainWindow(QMainWindow):
 
     def _update_bands(self) -> None:
         source = "; ".join(self.sources) if self.sources else "–"
-        tags = sum(len(type_filter.apply(r.tags)) for r in self.results)
+        tags = sum(len(type_filter.apply(r.tags)) for r in self.active_results())
         errors = sum(1 for r in self.results if r.error)
         t = i18n.tr
-        band = (f"{t('PROJEKT')}  {self.project_label()}   {t('QUELLE')}  {source}   {t('PDFS')}  "
-                f"{len(self.results)}   {t('TAGS')}  {tags}   {t('FEHLER')}  {errors}")
+        opener = OPEN_SOURCE if self.sources else ""
+        band = (f"{t('PROJEKT')}  {self.project_label()}   {t('QUELLE')}  {opener}{source}   {t('PDFS')}  "
+                f"{len(self.results)}   {t('TAGS')}  {tags}")
+        multi = self.multi_tag_count()
+        if multi is not None:
+            band += f"   {t('MULTITAGS')}  {multi}"
+        band += f"   {t('FEHLER')}  {errors}"
         if self.checker is not None:
-            faults = sum(1 for r in self.results for x in type_filter.apply(r.tags)
-                         if self.checker.is_fault(x.type, x.tag))
+            faults = 0
+            for r in self.active_results():
+                checker = list_check.bind(self.checker, r)
+                faults += sum(1 for x in type_filter.apply(r.tags) if checker.is_fault(x.type, x.tag))
             band += f"   {t('ABWEICHUNGEN')}  {faults}"
+        table = self.links.table
+        if table is not None and table.source:           # am Ende: eine lange Zeile schneidet keine Zaehler ab
+            sheet = f" ({t('Blatt')} {table.sheet})" if table.sheet else ""
+            band += f"   {t('IMPORTQUELLE')}  {OPEN_IMPORT}{Path(table.source).name}{sheet}"
         if getattr(self, "ribbon", None) is not None:
             self.ribbon.set_text("check_types", "Prüftypen:\n" + ("gefiltert" if type_filter.excluded() else "alle"))
         if type_filter.excluded():                        # vorne, damit der Vorfilter nicht uebersehen wird
             band = f"{t('PRÜFTYPEN')}  {self._check_types_text()}   {band}"
+        chosen = len(self.active_results())
+        if chosen < len(self.results):                    # vorne, damit die Auswahl nicht uebersehen wird
+            band = f"{t('AUSWAHL')}  {t(f'{chosen} von {len(self.results)} PDFs')}   {band}"
         self.page.set_band(band)
         self.all_page.set_band(band)
+
+    def open_band_link(self, link: str) -> None:
+        """Symbole der Infozeile: PDF-Quellordner bzw. Excel-Importliste oeffnen."""
+        if link == "import" and self.links.table is not None:
+            open_excel_file(self, self.links.table.source)
+        elif link == "source":
+            missing = [s for s in self.sources if not Path(s).exists()]
+            for source in [s for s in self.sources if s not in missing][:3]:
+                open_in_explorer(source)
+            if missing:
+                QMessageBox.warning(self, "Ordner öffnen", "Nicht gefunden:\n" + "\n".join(missing[:5]))
+
+    def multi_tag_count(self) -> int | None:
+        """Multi-Tags der ausgewaehlten PDFs wie in der Multi-Tag-PDF; None ohne Importliste mit Datenlink 2."""
+        if not self.links.active(2):
+            return None
+        results = self.active_results()
+        if not results:
+            return 0
+        link, _value, value_of = self.multitag_input(results[0])        # Datenlink nur einmal aufbauen
+        fields = self.links.fields
+        return sum(len(multitag.find_multi_tags(
+            link, type_filter.apply(r.tags),
+            tables.file_link_value(r, fields) if link.active(1) else None, value_of)) for r in results)
 
     # --- Daten ---------------------------------------------------------------------------------------------------
     def result_at(self, row: int) -> PdfResult | None:
         return self.results[row] if 0 <= row < len(self.results) else None
 
+    # --- Auswahl der PDFs (1.0.71) ------------------------------------------------------------------------------
+    def active_results(self, results: list | None = None) -> list:
+        """Die PDFs, die geprueft werden: angehakt und vom Namensfilter angezeigt."""
+        return [r for r in (self.results if results is None else results) if self.selection.active(r)]
+
+    def file_toggled(self, row: int, on: bool) -> None:
+        result = self.result_at(row)
+        if result is not None and self.selection.set_active([result.name], on):
+            self._selection_changed()
+
+    def set_shown_active(self, on: bool) -> None:
+        """„Aktiv: alle / keine“ fuer die gerade angezeigten Zeilen der Dateiliste."""
+        files = self.page.files
+        shown = [self.result_at(files.source_row(files.proxy.index(row, 0))) for row in range(files.proxy.rowCount())]
+        if self.selection.set_active([r.name for r in shown if r is not None], on):
+            self._fill_active_column()
+            self._selection_changed()
+
+    def edit_name_filter(self) -> None:
+        dlg = NameFilterDialog([r.name for r in self.results], self.selection.filter, self)
+        if dlg.exec() == NameFilterDialog.Accepted:
+            self.set_name_filter(dlg.selection())
+
+    def set_name_filter(self, selection: dict) -> None:
+        self.selection.set_filter(selection)
+        self._apply_name_filter()
+        self._selection_changed()
+
+    def _apply_name_filter(self) -> None:
+        files = self.page.files
+        files.proxy.row_test = (lambda row: self.selection.shown(row[0])) if self.selection.filter else None
+        files.proxy.invalidateFilter()
+        files._count()
+        if getattr(self, "name_filter_button", None) is not None:
+            self.name_filter_button.set_active(bool(self.selection.filter))
+
+    def _fill_active_column(self) -> None:
+        model = self.page.files.proxy.sourceModel()
+        column = len(FILE_COLS)
+        for row, result in zip(model.rows, self.results):
+            row[column] = "nein" if result.name in self.selection.inactive else "ja"
+        if model.rows:
+            model.dataChanged.emit(model.index(0, column), model.index(len(model.rows) - 1, column))
+
+    def _selection_changed(self) -> None:
+        """Alles, was ueber alle PDFs geht, neu aufbauen - gesammelt, damit mehrere Haken nur einmal zaehlen."""
+        self._update_bands()
+        self._selection_timer.start()
+
+    def _apply_selection(self) -> None:
+        self._selection_timer.stop()
+        self._refresh_tags()
+        if self.tabs.indexOf(self.review_page) >= 0 and self.links.active(2):
+            self.show_link_review()
+        self.statusBar().showMessage(f"{len(self.active_results())} von {len(self.results)} PDF(s) werden geprüft.", 6000)
+
+    def _place_active_column(self) -> None:
+        """Spalte „Aktiv“ nach vorne holen, solange sie noch am Standardplatz (ganz hinten) steht."""
+        header = self.page.files.table.horizontalHeader()
+        column = len(FILE_COLS)
+        if column < header.count() and header.visualIndex(column) == header.count() - 1:
+            header.moveSection(header.visualIndex(column), 0)
+            header.resizeSection(column, 60)
+        if getattr(self, "name_filter_button", None) is not None:
+            self.name_filter_button.place()
+
     def _refresh(self) -> None:
-        rows = [file_row(r) for r in export.file_rows(self.results)]
+        rows = [file_row(r) + ["nein" if res.name in self.selection.inactive else "ja"]
+                for res, r in zip(self.results, export.file_rows(self.results))]
         # 1.0.44: Dateiliste zeigt keine Importspalten (nur die Tag-Tabelle); Datenlink 1 wirkt weiter im Abgleich
-        self.page.files.headers = list(FILE_COLS)
+        self.page.files.headers = [*FILE_COLS, ACTIVE_COLUMN]
         self.page.files.set_rows(rows)
+        if self.results:
+            self.selection.filter = name_filter.prune(self.selection.filter, [r.name for r in self.results])
+        self._apply_name_filter()
+        self.page._mark_loaded()
+        for delay in (0, 250):                          # das Kit stellt die gemerkte Ansicht verzoegert her
+            QTimer.singleShot(delay, self._place_active_column)
         self._refresh_tags()
 
     def file_link_value(self, result: PdfResult):
         """Wert des Datenlink-Felds der Dateiliste fuer diese PDF (None ohne Feld)."""
-        field = self.links.fields.get("files", "")
-        if field not in FILE_COLS:
-            return None
-        return file_row(export.file_rows([result])[0])[FILE_COLS.index(field)]
+        return tables.file_link_value(result, self.links.fields)
 
     # --- Datenlink -----------------------------------------------------------------------------------------------
     def _fill_link_menu(self) -> None:
@@ -1497,10 +1951,14 @@ class MainWindow(QMainWindow):
         remove.setEnabled(self.links.table is not None)
 
     def edit_data_link(self, new: bool = False) -> None:
+        if admin_ui.blocked(self, "data_link"):
+            return
         if self.links.edit(self, new=new or self.links.table is None):
             self.statusBar().showMessage("Datenlink: " + self.links.summary().replace("\n", " · "), 12000)
 
     def _remove_data_link(self) -> None:
+        if admin_ui.blocked(self, "data_link"):
+            return
         answer = QMessageBox.question(self, "Datenlink", "Importtabelle entfernen? Die Datenlink-Spalten verschwinden "
                                                          "aus den Tabellen (die Excel-Datei bleibt unverändert).")
         if answer == QMessageBox.Yes:
@@ -1529,6 +1987,7 @@ class MainWindow(QMainWindow):
             page._only_duplicates()
             page.files.table.horizontalHeader().viewport().update()
             page.tags.table.horizontalHeader().viewport().update()
+            page.refresh_notes()                     # Kommentare sind standardmaessig an
         if problems:
             QMessageBox.warning(self, "Datenlink", "\n\n".join(problems))
         if self.tabs.indexOf(self.review_page) >= 0 and self.links.active(2):
@@ -1567,26 +2026,30 @@ class MainWindow(QMainWindow):
         type_filter.activate(last_paths.get_value(type_filter.STATE_KEY, []))     # z. B. nach Projektwechsel
         checker = self.checker
         self.all_page.tags.set_rows([r[:5] + (checker.columns(r[2], r[3], r[4]) if checker else ["", ""])
-                                     for r in export.tag_rows(self.results)])
+                                     for r in export.tag_rows(self.active_results())])
         self.apply_project_columns()
         self._update_bands()
 
     # --- Scan ----------------------------------------------------------------------------------------------------
     def _pick_folder(self) -> None:
+        if admin_ui.blocked(self, "import"):
+            return
         folder = last_paths.open_dir(self, "Ordner mit PDF-Plots wählen")
         if folder:
             self.scan([folder])
 
     def _pick_files(self) -> None:
+        if admin_ui.blocked(self, "import"):
+            return
         files = last_paths.open_files(self, "PDF-Plots wählen", "PDF (*.pdf)")
         if files:
             self.scan(files)
 
     def _toggle_review_layer(self) -> None:
         last_paths.set_value(redline.LAYER_KEY, self.layer_action.isChecked())
-        on = (f"auf der Ebene „{redline.review_layer_name()}“" if self.layer_action.isChecked()
-              else "ohne eigene Ebene")
-        self.statusBar().showMessage(f"Redline-PDF: Review-Kommentare {on}.", 8000)
+        self.statusBar().showMessage(
+            f"Redline-PDF: Review-Kommentare auf der Ebene „{redline.review_layer_name()}“."
+            if self.layer_action.isChecked() else "Redline-PDF: Review-Kommentare ohne eigene Ebene.", 8000)
 
     def pipes_enabled(self) -> bool:
         return self.ribbon.buttons["pipes"].isChecked()
@@ -1602,19 +2065,21 @@ class MainWindow(QMainWindow):
         """Menueband: Rohrleitungen ein/aus. Option merken; eingelesene PDFs mit der neuen Einstellung neu einlesen."""
         self._show_pipes(self.pipes_enabled())
         last_paths.set_value(PIPES_KEY, self.pipes_enabled())
-        on = "werden mit eingelesen" if self.pipes_enabled() else "werden nicht eingelesen"
-        self.statusBar().showMessage(f"Rohrleitungsnummern {on}.", 8000)
+        self.statusBar().showMessage("Rohrleitungsnummern werden mit eingelesen." if self.pipes_enabled()
+                                     else "Rohrleitungsnummern werden nicht eingelesen.", 8000)
         if self.results and self.sources:
             self.scan(list(self.sources))
 
     def scan(self, sources) -> None:
+        if admin_ui.blocked(self, "import"):
+            return
         if self._thread is not None:
             return
         if sources is None:
             sources = paths.PathSettings.load().existing_sources()
             if not sources:
-                QMessageBox.information(self, "Scan", "Keine Quellordner hinterlegt. Bitte unter „Pfade“ einen Ordner "
-                                        "hinzufügen oder „Ordner öffnen“ nutzen.")
+                QMessageBox.information(self, "Scan", "Kein aktiver Quellordner vorhanden. Bitte unter „Pfade“ einen Ordner "
+                                        "hinzufügen oder anhaken, oder „Ordner öffnen“ nutzen.")
                 return
         if not self.page.confirm_unsaved():
             return
@@ -1675,6 +2140,8 @@ class MainWindow(QMainWindow):
 
     # --- Export / Vorschau / Pfade / Info ------------------------------------------------------------------------
     def export(self, kind: str) -> None:
+        if admin_ui.blocked(self, "export"):
+            return
         if not self.results:
             QMessageBox.information(self, "Export", "Noch keine PDFs gescannt.")
             return
@@ -1682,14 +2149,15 @@ class MainWindow(QMainWindow):
         if kind == "xlsx":
             path = last_paths.save_file(self, "Export Excel", f"{name}.xlsx", "Excel (*.xlsx)", paths.exports_dir())
             if path:
-                export.write_xlsx(path, self.results, self.checker)
+                export.write_xlsx(path, admin_config.cut_results(self.active_results()), self.checker, self.review_comments)
         else:
             path = last_paths.save_file(self, "Export CSV (Tags)", f"{name}.csv", "CSV (*.csv)", paths.exports_dir())
             if path:
-                export.write_csv(path, export.tag_headers(False, self.checker),
-                                 export.tag_rows(self.results, False, self.checker))
+                export.write_csv(path, export.tag_headers(False, self.checker, self.review_comments),
+                                 export.tag_rows(admin_config.cut_results(self.active_results()), False, self.checker,
+                                                 self.review_comments))
                 export.write_csv(Path(path).with_name(Path(path).stem + "_Dateien.csv"), export.FILE_HEADERS,
-                                 export.file_rows(self.results))
+                                 export.file_rows(self.active_results()))
         if path:
             answer = QMessageBox.question(self, "Export", f"Gespeichert:\n{paths.display_path(path)}\n\n"
                                           "Ordner öffnen?", QMessageBox.Yes | QMessageBox.No)
@@ -1699,6 +2167,8 @@ class MainWindow(QMainWindow):
     # --- Redline ------------------------------------------------------------------------------------------------
     def redline_current(self) -> None:
         """Redline der gewaehlten PDF; bei aktivem Tabellenfilter wird gefragt: nur gefilterte oder alle Tags."""
+        if admin_ui.blocked(self, "redline"):
+            return
         result = self.page.current_result()
         if result is None:
             QMessageBox.information(self, "Redline-PDF", "Bitte zuerst eine PDF in der Dateiliste wählen.")
@@ -1706,6 +2176,7 @@ class MainWindow(QMainWindow):
         tags = self._choose_tags(result, "Redline-PDF")
         if tags is None:
             return
+        tags = admin_config.cut_tags(tags)
         name = f"{result.path.stem}_Redline_{paths.file_timestamp()}.pdf"
         path = last_paths.save_file(self, "Redline-PDF speichern", name, "PDF (*.pdf)", paths.exports_dir())
         if not path:
@@ -1713,7 +2184,8 @@ class MainWindow(QMainWindow):
         try:
             store = self.page.store if self.page._store_result is result else None   # auch ungespeicherte Eintraege
             count = redline.write_redline(result, path, tags, store=store, checker=self.checker,
-                                          table=self.table_option(result), monochrome=self.monochrome_output)
+                                          table=self.table_option(result), monochrome=self.monochrome_output,
+                                          **self.redline_multi(result))
         except Exception as exc:  # noqa: BLE001
             QMessageBox.warning(self, "Redline-PDF", f"Redline-PDF konnte nicht geschrieben werden:\n{exc}")
             return
@@ -1727,13 +2199,18 @@ class MainWindow(QMainWindow):
     # --- Multi-Tag-PDF (1.0.55) ------------------------------------------------------------------------------------
     def multitag_pdf(self) -> None:
         """Kommentierte Kopie mit allen doppelten Tags: fuer die gewaehlte oder alle gescannten PDFs."""
+        if admin_ui.blocked(self, "multitag"):
+            return
         title = "Multi-Tag-PDF"
         if self.links.link is None or not self.links.active(2):
             QMessageBox.information(self, title, "Zuerst eine Excel-Liste importieren und in der Tag-Tabelle per "
                                     "Rechtsklick auf den Spaltenkopf das Datenlink-Feld setzen (Datenlink 2).")
             return
-        todo = [r for r in self.results if not r.error]
+        todo = [r for r in self.active_results() if not r.error]
         current = self.page.current_result()
+        if admin_config.status().limit is not None:     # Lizenzgrenze: gekuerzte Kopien ausgeben
+            todo = admin_config.cut_results(todo)
+            current = next((r for r in todo if current is not None and r.path == current.path), None)
         if not todo:
             QMessageBox.information(self, title, "Noch keine PDFs eingelesen.")
             return
@@ -1749,10 +2226,15 @@ class MainWindow(QMainWindow):
                 return
             if choice is one:
                 todo = [current]
-        stamp = paths.file_timestamp()
+        keep_all = True                                  # eine gewaehlte PDF immer ausgeben
+        if len(todo) > 1:
+            keep_all = self._ask_all_pdfs(len(todo))
+            if keep_all is None:
+                return
+        stamp_ = paths.file_timestamp()
         if len(todo) == 1:
             path = last_paths.save_file(self, "Multi-Tag-PDF speichern",
-                                        f"{todo[0].path.stem}_MultiTag_{stamp}.pdf", "PDF (*.pdf)", paths.exports_dir())
+                                        f"{todo[0].path.stem}_MultiTag_{stamp_}.pdf", "PDF (*.pdf)", paths.exports_dir())
             if not path:
                 return
             targets, folder = [(todo[0], Path(path))], None
@@ -1761,10 +2243,10 @@ class MainWindow(QMainWindow):
                                          kind=last_paths.EXPORT)
             if not chosen:
                 return
-            folder = Path(chosen) / f"MultiTag_{stamp}"
-            targets = [(r, folder / f"{r.path.stem}_MultiTag_{stamp}.pdf") for r in todo]
+            folder = Path(chosen) / f"MultiTag_{stamp_}"
+            targets = [(r, folder / f"{r.path.stem}_MultiTag_{stamp_}.pdf") for r in todo]
         try:
-            files, count, failed = self.run_multitag(targets)
+            files, count, failed = self.run_multitag(targets, keep_all)
         except OSError as exc:
             QMessageBox.warning(self, title, f"Ausgabe nicht möglich:\n{exc}")
             return
@@ -1779,16 +2261,36 @@ class MainWindow(QMainWindow):
         if answer == QMessageBox.Yes:
             open_in_explorer(folder) if folder else os.startfile(targets[0][1])  # noqa: S606
 
+    def _ask_all_pdfs(self, count: int) -> bool | None:
+        """Nur PDFs mit Multi-Tags (False) oder alle (True) ausgeben; ``None`` = abgebrochen."""
+        box = QMessageBox(QMessageBox.Question, "Multi-Tag-PDF",
+                          "Welche PDFs ausgeben?\n\nKorrekte Tags werden in jeder Ausgabe grün umrahmt.", parent=self)
+        only = box.addButton("Nur PDFs mit Multi-Tags", QMessageBox.AcceptRole)
+        every = box.addButton(f"Alle {count} PDFs", QMessageBox.AcceptRole)
+        box.addButton(QMessageBox.Cancel)
+        box.exec()
+        choice = msgbox.clicked(box, only, every)
+        return None if choice is None else choice is every
+
     def multitag_input(self, result: PdfResult) -> tuple:
         """(Datenlink mit „?“, Dateiwert, Wert je Tag) fuer Multi-Tag-Eintraege - unabhaengig vom Knopf 2TAG."""
-        links = self.links
-        link = data_link.DataLink(links.table, links.fields, two_tag=True)
-        field = links.fields.get("tags", "")
+        return tables.multitag_input(result, self.links.table, self.links.fields)
 
-        def value_of(tag) -> str:
-            return tag.type if field == "Typ" else tag_edit.apply(tag.tag)
+    def redline_multi(self, result: PdfResult) -> dict:
+        """Angaben fuer Multi-Tags im Redline-PDF (ohne Importliste mit Datenlink 2 nur die gesetzten Positionen)."""
+        if not self.links.active(2):
+            return {"placed": self.note_positions(result)}
+        return {"multi": self.multitag_input(result), "placed": self.note_positions(result)}
 
-        return link, self.file_link_value(result) if link.active(1) else None, value_of
+    def review_comments(self, result: PdfResult) -> dict:
+        """Review-Text der Datenbank-Multi-Tags fuer die Review-Excel."""
+        if not self.links.active(2):
+            return {}
+        link, file_value, value_of = self.multitag_input(result)
+        out = multitag.comments(link, result, file_value, value_of)
+        for key, remark in list_check.remarks(link, result.tags, file_value, value_of).items():
+            out[key] = "; ".join(v for v in (out.get(key, ""), remark) if v)
+        return out
 
     def note_positions(self, result: PdfResult) -> dict:
         return dict((last_paths.get_value(NOTE_POS_KEY, {}) or {}).get(result.name, {}))
@@ -1822,14 +2324,30 @@ class MainWindow(QMainWindow):
 
         return review_table.View(headers, widths, cells)
 
-    def write_multitag(self, result: PdfResult, target: Path) -> int | None:
+    def write_multitag(self, result: PdfResult, target: Path, keep_all: bool = False) -> int | None:
         link, file_value, value_of = self.multitag_input(result)
         store = self.page.store if self.page._store_result is result else None       # auch ungespeicherte
         return multitag.write_multitag_pdf(result, target, link, file_value, value_of, store,
                                            placed=self.note_positions(result), table=self.table_option(result),
-                                           monochrome=self.monochrome_output)
+                                           monochrome=self.monochrome_output, checker=self.checker,
+                                           keep_all=keep_all)
 
-    def run_multitag(self, targets: list[tuple[PdfResult, Path]]) -> tuple[int, int, list[str]]:
+    def with_multi_tags(self, results: list[PdfResult]) -> list[PdfResult]:
+        """Nur die PDFs mit mindestens einem Multi-Tag. Nicht pruefbare bleiben drin, ihr Fehler erscheint im Lauf."""
+        out = []
+        with progress_task(self, "Multi-Tags werden gesucht", steps=max(1, len(results))) as dlg:
+            for n, result in enumerate(results, start=1):
+                dlg.update_progress(100 * (n - 1) / len(results), f"„{result.name}“ ({n} von {len(results)})", n)
+                try:
+                    link, file_value, value_of = self.multitag_input(result)
+                    store = self.page.store if self.page._store_result is result else None
+                    if multitag.has_multi_tags(result, link, file_value, value_of, store):
+                        out.append(result)
+                except Exception:  # noqa: BLE001 - eine Datei darf den Lauf nicht abbrechen
+                    out.append(result)
+        return out
+
+    def run_multitag(self, targets: list[tuple[PdfResult, Path]], keep_all: bool = False) -> tuple[int, int, list[str]]:
         """Schreibt die Multi-Tag-PDFs. Rueckgabe: (Dateien, Fundstellen, Fehler)."""
         files, count, failed = 0, 0, []
         for _result, target in targets:
@@ -1838,7 +2356,7 @@ class MainWindow(QMainWindow):
             for n, (result, target) in enumerate(targets, start=1):
                 dlg.update_progress(100 * (n - 1) / len(targets), f"„{result.name}“ ({n} von {len(targets)})", n)
                 try:
-                    found = self.write_multitag(result, target)
+                    found = self.write_multitag(result, target, keep_all)
                 except Exception as exc:  # noqa: BLE001 - eine Datei darf den Lauf nicht abbrechen
                     failed.append(f"{result.name}: {exc}")
                     continue
@@ -1865,10 +2383,11 @@ class MainWindow(QMainWindow):
         if len(visible) == len(total):
             return visible
         box = QMessageBox(QMessageBox.Question, title,
-                          f"In der Tag-Tabelle ist ein Filter aktiv: {len(visible)} von {len(total)} Tags sichtbar"
-                          + (" (Nur doppelte)" if self.page.dup_button.isChecked() else "")
-                          + (" (Nur Abweichungen)" if self.page.fault_button.isChecked() else "")
-                          + ".\n\nWelche Tags ausgeben?",
+                          i18n.tr(f"In der Tag-Tabelle ist ein Filter aktiv: {len(visible)} von {len(total)} Tags "
+                                  "sichtbar")
+                          + (i18n.tr(" (Nur doppelte)") if self.page.dup_button.isChecked() else "")
+                          + (i18n.tr(" (Nur Abweichungen)") if self.page.fault_button.isChecked() else "")
+                          + ".\n\n" + i18n.tr("Welche Tags ausgeben?"),
                           parent=self)
         only = box.addButton(f"Nur gefilterte ({len(visible)})", QMessageBox.AcceptRole)
         every = box.addButton(f"Alle Tags ({len(total)})", QMessageBox.AcceptRole)
@@ -1884,6 +2403,8 @@ class MainWindow(QMainWindow):
 
     def review_excel_current(self) -> None:
         """Review-Excel der gewaehlten PDF (sichtbare Tags): Pos.-Nr., Review-Kommentar, Pruefstatus, Bemerkung."""
+        if admin_ui.blocked(self, "review_xlsx"):
+            return
         result = self.page.current_result()
         if result is None:
             QMessageBox.information(self, "Review-Excel", "Bitte zuerst eine PDF in der Dateiliste wählen.")
@@ -1891,13 +2412,15 @@ class MainWindow(QMainWindow):
         tags = self._choose_tags(result, "Review-Excel")
         if tags is None:
             return
+        tags = admin_config.cut_tags(tags)
         self.page.save_review()                         # gespeicherte Review-Eintraege kommen in die Excel
         name = f"{result.path.stem}_Review_{paths.file_timestamp()}.xlsx"
         path = last_paths.save_file(self, "Review-Excel speichern", name, "Excel (*.xlsx)", paths.exports_dir())
         if not path:
             return
         try:
-            review.write_review_xlsx(path, [result], {result.path: tags}, checker=self.checker)
+            review.write_review_xlsx(path, [result], {result.path: tags}, checker=self.checker,
+                                     multi=self.review_comments)
         except Exception as exc:  # noqa: BLE001
             QMessageBox.warning(self, "Review-Excel", f"Review-Excel konnte nicht geschrieben werden:\n{exc}")
             return
@@ -1914,23 +2437,48 @@ class MainWindow(QMainWindow):
 
     def review(self) -> None:
         """Review / Audit einzeln oder im Bulk: Redline-PDF, Excel je PDF, Gesamt-Excel."""
+        if admin_ui.blocked(self, "review"):
+            return
         if not self.results:
             QMessageBox.information(self, "Review", "Noch keine PDFs eingelesen (Quellordner scannen, Ordner oder "
                                     "Dateien öffnen).")
             return
-        marked = self.marked_results()
-        dlg = ReviewDialog(len(marked), len(self.results), self, linked=self.links.active(2))
+        marked = self.active_results(self.marked_results())
+        every = self.active_results()
+        if not every:
+            QMessageBox.information(self, "Review", "Keine PDF ist zum Prüfen angehakt bzw. vom Namensfilter angezeigt.")
+            return
+        dlg = ReviewDialog(len(marked), len(every), self, linked=self.links.active(2))
         if dlg.exec() != ReviewDialog.Accepted:
             return
-        self.run_review(marked if dlg.options().only_marked else list(self.results), dlg.options())
+        self.run_review(marked if dlg.options().only_marked else every, dlg.options())
 
     def run_review(self, results: list[PdfResult], opts) -> Path | None:
-        todo = [r for r in results if not r.error]
+        todo = admin_config.cut_results([r for r in results if not r.error])
         if not todo:
             return None
-        stamp = paths.file_timestamp()
-        folder = Path(opts.folder) / (f"Review_{stamp}" if opts.subfolder else "")
+        checked = len(todo)
+        filtered = opts.only_multi_all and self.links.active(2)
+        if filtered:
+            todo = self.with_multi_tags(todo)
+            if not todo:
+                QMessageBox.information(self, "Review / Audit", f"{checked} PDF(s) geprüft: keine mit Multi-Tags.\n"
+                                        "Es wurde keine Datei erzeugt.")
+                return None
+        groups: dict = {}
+        if opts.sort_by:
+            if not self.page.confirm_unsaved():
+                return None
+            groups = self._autofill_and_group(todo, opts.sort_by)
+        stamp_ = paths.file_timestamp()
+        folder = Path(opts.folder) / (f"Review_{stamp_}" if opts.subfolder else "")
         folder.mkdir(parents=True, exist_ok=True)
+
+        def target(r: PdfResult, suffix: str) -> Path:
+            """Ausgabedatei je PDF, beim Sortieren im Unterordner (WPO bzw. Ersteller)."""
+            parent = folder / groups[r.path] if r.path in groups else folder
+            parent.mkdir(parents=True, exist_ok=True)
+            return parent / f"{r.path.stem}{suffix}"
         with_multi = opts.multitag and self.links.active(2)
         steps = len(todo) * (int(opts.redline) + int(with_multi) + int(opts.excel_each)) + int(opts.excel_total)
         done, failed, comments, files = 0, [], 0, 0
@@ -1947,12 +2495,14 @@ class MainWindow(QMainWindow):
                 label = f"„{result.name}“ ({i} von {len(todo)})"
                 for enabled, kind, write in (
                         (opts.redline, "Redline", lambda r=result: redline.write_redline(
-                            r, folder / f"{r.path.stem}_Redline_{stamp}.pdf", checker=self.checker,
-                            table=self.table_option(r), monochrome=self.monochrome_output)),
+                            r, target(r, f"_Redline_{stamp_}.pdf"), checker=self.checker,
+                            table=self.table_option(r), monochrome=self.monochrome_output, **self.redline_multi(r))),
                         (with_multi, "Multi-Tag-PDF", lambda r=result: self.write_multitag(
-                            r, folder / f"{r.path.stem}_MultiTag_{stamp}.pdf")),
+                            r, target(r, f"_MultiTag_{stamp_}.pdf"),
+                            keep_all=not opts.multi_only)),
                         (opts.excel_each, "Review-Excel", lambda r=result: review.write_review_xlsx(
-                            folder / f"{r.path.stem}_Review_{stamp}.xlsx", [r], checker=self.checker))):
+                            target(r, f"_Review_{stamp_}.xlsx"), [r], checker=self.checker,
+                            multi=self.review_comments))):
                     if not enabled:
                         continue
                     try:
@@ -1964,8 +2514,8 @@ class MainWindow(QMainWindow):
                     tick(f"{kind}: {label}")
             if opts.excel_total:
                 try:
-                    review.write_review_xlsx(folder / f"PID_Review_gesamt_{stamp}.xlsx", todo,
-                                             checker=self.checker)
+                    review.write_review_xlsx(folder / f"PID_Review_gesamt_{stamp_}.xlsx", todo,
+                                             checker=self.checker, multi=self.review_comments)
                     files += 1
                 except Exception as exc:  # noqa: BLE001
                     failed.append(f"Gesamt-Excel: {exc}")
@@ -1975,8 +2525,11 @@ class MainWindow(QMainWindow):
             dlg.close()
             dlg.deleteLater()
         dups = sum(1 for r in todo for t in type_filter.apply(r.tags) if t.duplicate)
-        text = (f"{len(todo)} PDF(s) geprüft, {files} Datei(en) erzeugt"
-                + (f", {comments} Kommentare" if opts.redline or with_multi else "") + f"\nDoppelte Tags: {dups}\nOrdner: {folder}")
+        text = (i18n.tr(f"{checked} PDF(s) geprüft, ")
+                + (i18n.tr(f"davon {len(todo)} mit Multi-Tags, ") if filtered else "")
+                + i18n.tr(f"{files} Datei(en) erzeugt")
+                + (i18n.tr(f", {comments} Kommentare") if opts.redline or with_multi else "")
+                + i18n.tr(f"\nDoppelte Tags: {dups}\nOrdner: {folder}"))
         if failed:
             text += "\n\nFehler:\n" + "\n".join(failed[:10])
         self.statusBar().showMessage(f"Review: {len(todo)} PDF(s), {files} Datei(en) – {folder}")
@@ -1985,6 +2538,30 @@ class MainWindow(QMainWindow):
         if answer == QMessageBox.Yes:
             open_in_explorer(folder)
         return folder
+
+    def _autofill_and_group(self, results: list[PdfResult], by: str) -> dict:
+        """„Autofill OK“ anwenden und speichern; ``{PDF-Pfad: Ordnername}`` nach WPO bzw. Ersteller."""
+        groups = {}
+        for result in results:
+            current = result is self.page._store_result and self.page.store is not None
+            store = self.page.store if current else ReviewStore(result.path)
+            checker = list_check.bind(self.checker, result)
+            for t in store.visible(result.tags):
+                status = checker.columns(t.type, t.tag, t.count)[0] if checker else ""
+                store.autofill_ok(t.type, t.tag, result.checked, status)
+            if store.dirty:
+                store.save()
+            if by == "WPO":                               # haeufigstes WPO der PDF, sonst „Checked“ aus dem Schriftfeld
+                found = Counter(w for t in store.visible(result.tags) if (w := store.values(t.type, t.tag)[
+                    FIELDS.index("WPO")].strip()))
+                name = found.most_common(1)[0][0] if found else result.checked
+            else:
+                name = result.author_display
+            safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", str(name or "")).strip(" .")
+            groups[result.path] = safe or f"ohne_{by}"
+        self.page._only_duplicates()
+        self.page._store_changed()
+        return groups
 
     def preview_columns(self) -> list[int]:
         """Spalten der Tag-Tabelle wie vom Nutzer eingestellt: sichtbare, in angezeigter Reihenfolge."""
@@ -2000,7 +2577,7 @@ class MainWindow(QMainWindow):
         cols = self.preview_columns()
         headers = ["PDF", "Zeichnungsnr."] + [page.tags.headers[c] for c in cols]
         rows = []
-        for n, result in enumerate(self.results, start=1):
+        for n, result in enumerate(self.active_results(), start=1):
             store = page.store if result is page._store_result else ReviewStore(result.path)  # auch ungespeicherte
             for row in page.tag_rows_for(result, store):
                 rows.append([result.name, result.drawing_no, *(row[c] if c < len(row) else "" for c in cols)])
@@ -2010,6 +2587,8 @@ class MainWindow(QMainWindow):
 
     def show_table_preview(self) -> None:
         """Tabellen-Vorschau als Blatt (1.0.40, vorher Dialog mit festen Spalten und X/Y)."""
+        if admin_ui.blocked(self, "export"):
+            return
         if not self.results:
             QMessageBox.information(self, "Tabellen-Vorschau", "Noch keine PDFs eingelesen.")
             return
@@ -2027,6 +2606,8 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.preview_page)
 
     def edit_paths(self) -> None:
+        if admin_ui.blocked(self, "settings"):
+            return
         PathsDialog(self).exec()
 
     # --- Projektmodus ---------------------------------------------------------------------------------------------
@@ -2038,9 +2619,9 @@ class MainWindow(QMainWindow):
     def _restore_project(self) -> None:
         """Projektmodus und Projekt vom letzten Mal (config/state.json); fehlt die Datei, startet der Standardmodus."""
         path = str(last_paths.get_value(PROJECT_DB_KEY, "") or "")
-        if path and Path(path).is_file():
+        if path and project_store.locate(path).is_file():
             try:
-                self.project = ProjectDB(path)
+                self.project = ProjectDB(project_store.locate(path))
             except Exception:  # noqa: BLE001 - defekte Datenbank: Standardmodus
                 self.project = None
         project_store.activate(self.project.path if self.project else None)
@@ -2048,6 +2629,8 @@ class MainWindow(QMainWindow):
 
     def toggle_project_mode(self) -> None:
         """Menueband: Projektmodus ein/aus. Ohne Projekt wird zuerst eines gewaehlt (uebernehmen, oeffnen, anlegen)."""
+        if admin_ui.blocked(self, "project"):
+            return
         on = self.ribbon.buttons["project_mode"].isChecked()
         if on and self.project is None:
             if not self._choose_project():
@@ -2099,6 +2682,9 @@ class MainWindow(QMainWindow):
             self.load_project_settings(ask=previous is None)
             self._settings_stamp = None
             self.autosave_project()
+            if self.page.auto_autofill():
+                self.page._only_duplicates()
+                self.page._store_changed()
         return True
 
     def autosave_project(self) -> None:
@@ -2120,7 +2706,8 @@ class MainWindow(QMainWindow):
     def _set_mode(self, on: bool, quiet: bool = False) -> None:
         """Projektmodus setzen (an nur mit Projekt) und Tabellen, Viewer-Rahmen und Kopfband neu aufbauen."""
         on = bool(on and self.project is not None)
-        self.checker = self.project.checker() if on else None
+        self.checker = (list_check.ListChecker(self.project.checker(), lambda: (self.links.link, self.links.fields))
+                        if on else None)
         self.ribbon.buttons["project_mode"].setChecked(on)
         self.ribbon.set_text("project_mode", "Projekt-\nmodus: an" if on else "Projekt-\nmodus: aus")
         # Symbol gruen, solange der Projektmodus an ist (Kit-Farbe ``ok``, Nutzervorgabe 2026-11-21)
@@ -2260,6 +2847,7 @@ class MainWindow(QMainWindow):
         self._show_pipes(bool(last_paths.get_value(PIPES_KEY, False)))
         self.layer_action.setChecked(redline.review_layer_enabled())
         self.page.scan_button.setChecked(bool(last_paths.get_value(SCAN_KEY, False)))
+        self.page._load_autofill_state()
         self._relink()
         tag_edit_ui.load()
         self._tag_edit_changed()
@@ -2270,6 +2858,8 @@ class MainWindow(QMainWindow):
 
     def edit_project_definitions(self) -> None:
         """Verwaltung der Projektdefinitionen; nach Aenderungen wird die Pruefung neu aufgebaut."""
+        if admin_ui.blocked(self, "project"):
+            return
         if self.project is None and not self._choose_project():
             return
         dlg = project_dialog.ProjectDefinitionsDialog(self.project, self)
@@ -2304,13 +2894,41 @@ class MainWindow(QMainWindow):
         self.page.viewer._page_changed(self.page.preview.page, self.page.preview.page_count())
 
     # --- Web-Version ---------------------------------------------------------------------------------------------
+    web_dialog_buttons: dict = {}                        # Knoepfe des offenen Admin-Dialogs (Reiter "Web-Server")
+
     def _web_button(self, on: bool) -> None:
-        button = self.ribbon.buttons["web_server"]
-        button.setChecked(on)
-        button.setText("Web-Server\nan" if on else "Web-Server\naus")
-        button.setIcon(icons.glyph_icon("connect", LIGHT.ok, 32) if on else icons.ribbon_icon("connect", 32))
+        """Laufender Server: Admin-Symbol im Menueband gruen; im Admin-Dialog Knopf "an"."""
+        self.ribbon.buttons["admin"].setIcon(icons.glyph_icon("connect", LIGHT.ok, 32) if on
+                                             else icons.ribbon_icon("settings", 32))
+        button = self.web_dialog_buttons.get("web_server")
+        if button is not None:
+            button.setChecked(on)
+            button.setText(i18n.tr("Web-Server\nan" if on else "Web-Server\naus"))
+            button.setIcon(icons.glyph_icon("connect", LIGHT.ok, 32) if on else icons.ribbon_icon("connect", 32))
+
+    def _https_button(self, on: bool) -> None:
+        button = self.web_dialog_buttons.get("web_https")
+        if button is not None:
+            button.setChecked(on)
+            button.setText(i18n.tr("HTTPS\nan" if on else "HTTPS\naus"))
+
+    def refresh_web_buttons(self) -> None:
+        self._web_button(hasattr(self, "_web") and self._web.own_running)
+        self._https_button(web_control.https_wanted())
+
+    def toggle_https(self) -> None:
+        on = not web_control.https_wanted()
+        web_control.set_https(on)
+        self._https_button(on)
+        if hasattr(self, "_web") and self._web.own_running:      # laufenden eigenen Server neu starten
+            self._web.stop()
+            self.toggle_web_server()
+        else:
+            self.statusBar().showMessage(f"Der Web-Server startet mit {'https' if on else 'http'}://", 6000)
 
     def toggle_web_server(self) -> None:
+        if admin_ui.blocked(self, "web"):
+            return
         if not hasattr(self, "_web"):
             self._web = web_control.WebServerControl()
         if self._web.own_running:
@@ -2320,6 +2938,7 @@ class MainWindow(QMainWindow):
             return
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
+            self._web.https = web_control.https_wanted()
             result = self._web.start()
         finally:
             QApplication.restoreOverrideCursor()
@@ -2328,20 +2947,28 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Web-Server", result)
             return
         self._web_button(result == "started")
-        urls = "\n".join(web_control.addresses(self._web.port))
+        urls = "\n".join(web_control.addresses(self._web.port, self._web.scheme))
+        note = ""
+        if self._web.scheme == "https":
+            from ..web import tls
+            note = (f"\n\nHTTPS-Zertifikat: {tls.folder()}\nBei einem selbstsignierten Zertifikat warnt der "
+                    "Browser, bis ihm vertraut wird.")
         intro = ("Der Web-Server läuft." if result == "started" else
                  f"Auf Port {self._web.port} läuft bereits ein Web-Server (z. B. aus dem Launcher oder "
                  "start_web_server.bat) – er wird genutzt.")
-        QMessageBox.information(self, "Web-Server", f"{intro}\n\nAdressen für Kollegen im Firmennetz:\n{urls}\n\n"
+        QMessageBox.information(self, "Web-Server", f"{intro}\n\nAdressen für Kollegen im Firmennetz:\n{urls}{note}\n\n"
                                 "Quellordner: Einstellungen › Pfade dieses PCs. Der Server läuft, bis du ihn hier "
                                 "ausschaltest oder die App schließt.")
 
     def create_offline_report(self) -> None:
         """Variante 1: Offline-HTML-Bericht der markierten (sonst aller) PDFs (``web/report.py``)."""
+        if admin_ui.blocked(self, "web"):
+            return
         from PySide6.QtWidgets import QFileDialog, QProgressDialog
 
         from ..web import report
-        results = [r for r in (self.marked_results() or self.results) if not r.error]
+        results = admin_config.cut_results(
+            [r for r in self.active_results(self.marked_results() or None) if not r.error])
         if not results:
             QMessageBox.information(self, "Offline-Bericht", "Noch keine PDFs eingelesen.")
             return
@@ -2351,11 +2978,12 @@ class MainWindow(QMainWindow):
                 "Trotzdem erstellen?\n\nTipp: nur die benötigten PDFs markieren.") != QMessageBox.Yes:
             return
         start = paths.exports_dir() / f"PDF_Reader_Bericht_{paths.file_timestamp()}.html"
-        target, _ = QFileDialog.getSaveFileName(self, "Offline-Bericht speichern", str(start), "HTML (*.html)")
+        target, _ = QFileDialog.getSaveFileName(self, i18n.tr("Offline-Bericht speichern"), str(start), "HTML (*.html)")
         if not target:
             return
         target = paths.ensure_timestamp(target)
-        dlg = QProgressDialog("Offline-Bericht wird erstellt …", "Abbrechen", 0, len(results), self)
+        dlg = QProgressDialog(i18n.tr("Offline-Bericht wird erstellt …"), i18n.tr("Abbrechen"), 0, len(results),
+                              self)
         dlg.setWindowTitle("Offline-Bericht")
         dlg.setMinimumDuration(0)
 
@@ -2377,6 +3005,8 @@ class MainWindow(QMainWindow):
             os.startfile(str(out))  # noqa: S606
 
     def open_web_version(self) -> None:
+        if admin_ui.blocked(self, "web"):
+            return
         if not hasattr(self, "_web"):
             self._web = web_control.WebServerControl()
         if not web_control.port_open(self._web.port):
@@ -2400,6 +3030,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.page.viewer.close_window()
+        self.page.close_multi_viewer()
         if hasattr(self, "_web"):
             self._web.stop()                               # nur einen selbst gestarteten Server beenden
         if self.project is not None:

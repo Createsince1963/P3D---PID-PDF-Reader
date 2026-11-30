@@ -5,8 +5,8 @@ im Stapel hinter den sichtbaren Gruppen - je Spalte 4 Kopfleisten untereinander 
 eine neue Spalte.
 Klick auf eine gestapelte Kopfleiste klappt die Gruppe an ihrer urspruenglichen Stelle wieder auf.
 
-Standard (noch nichts gemerkt): nur die erste Gruppe (Projekt) offen, alle anderen eingeklappt. Beim Start stehen die
-eingeklappten Kopfleisten in einer Reihe nebeneinander; nach dem ersten Ein-/Aufklappen wird wieder gestapelt.
+Ohne Vorgabe (``collapsed=None``) ist nur die erste Gruppe offen; die App gibt Web und Hilfe als eingeklappt vor. Ist
+hoechstens eine Gruppe offen, stehen die Kopfleisten beim Start in einer Reihe, sonst gestapelt.
 
 ``ribbon.py`` (Kopie aus P3D XCHANGE) bleibt unveraendert; Aussehen der Kopfleisten wie ``ribbon_heads``."""
 from __future__ import annotations
@@ -54,7 +54,8 @@ class RibbonFold(QObject):
         body.insertWidget(body.count() - 1, self.stack_sep)
         body.insertWidget(body.count() - 1, self.stack)
         self.stack_buttons: list[QPushButton] = []
-        self.one_row = True                                # Startansicht: Kopfleisten in einer Reihe
+        # nur Kopfleisten (fast alles eingeklappt): in einer Reihe; sonst platzsparend untereinander
+        self.one_row = len(self.collapsed) >= len(self.groups) - 1
         for group in self.groups:
             group.title.setCursor(Qt.PointingHandCursor)
             group.title.setToolTip(COLLAPSE_TIP)

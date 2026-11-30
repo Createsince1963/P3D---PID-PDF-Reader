@@ -44,6 +44,9 @@ Ein PC oder Server startet den Web-Server, Kollegen öffnen die Adresse im Brows
   - Launcher, Karte „Variant 2 · Web server“: Port (Standard 8765), „Reachable in the network“, Start / Stop / Open in browser. Die Adressen für die Kollegen stehen im Log, z. B. `http://<Rechnername>:8765/`.
   - Alternativ `start_web_server.bat` (ohne Argumente im Netzwerk erreichbar, Port 8765) oder `python -m p3d_pdfreader.web --host 0.0.0.0 --port 8765 [--source "\\server\freigabe\PID Plots"]`.
   - Beim ersten Start fragt Windows eventuell nach einer Firewall-Freigabe für Python.
+- **HTTP oder HTTPS:** HTTP ist Standard. HTTPS: Knopf „HTTPS“ in der App, Haken „HTTPS“ im Launcher oder `--https`.
+  - Eigenes Zertifikat (z. B. von der IT): `server.crt` und `server.key` (PEM, Schlüssel ohne Passwort) nach `config\https` im Datenordner legen, oder `--cert`/`--key`.
+  - Sonst wird dort `selfsigned.crt`/`selfsigned.key` erzeugt: Rechnername, `localhost` und IPv4-Adressen, 825 Tage gültig. Die Browser warnen, bis `selfsigned.crt` auf dem PC des Kollegen als vertrauenswürdig installiert ist. Die `.key`-Datei nie weitergeben.
 - **PDFs einlesen:**
   - „Quellordner scannen“ (F5) liest die Quellordner des **Server-PCs**: `config\paths.json`, im Desktop-Tool unter Projekt › Pfade, plus `--source`. UNC-Freigaben sind möglich.
   - „PDFs hochladen“ oder PDFs ins Browserfenster ziehen liest Dateien vom PC des Kollegen.
@@ -82,7 +85,7 @@ Ein PC oder Server startet den Web-Server, Kollegen öffnen die Adresse im Brows
 | **3 Prüfen** | Fundstelle zurück / weiter (Umschalt+F3 / F3), Nur doppelte Tags, Nur Projektabweichungen, Review Importliste, Filter zurücksetzen, Tabelle bearbeiten, Review speichern |
 | **4 Review / Redline** | Review Auswahl/Bulk, Redline-PDF der gewählten PDF, Review-Excel der gewählten PDF |
 | **5 Export** | Export Excel, Export CSV, Exportordner öffnen |
-| **Hilfe** | Handbuch (interaktive HTML-Datei `assets\help\handbuch.html`), Info, **Sprache** (Deutsch / English / Français, wirkt sofort, wird gemerkt) |
+| **Hilfe** | Handbuch (interaktive HTML-Datei `assets\help\handbuch.html`, Deutsch / English umschaltbar, Standard Englisch), Info, **Sprache** (Deutsch / English / Français, wirkt sofort, wird gemerkt) |
 
 Jede Gruppe hat oben eine dunkelblaue Überschrift; ein Klick darauf klappt die Gruppe ein (Zustand wird gemerkt). Die direkten Funktionen sitzen zusätzlich als Tab-Buttons in Leisten über den Bereichen:
 - **Dateien:** Alle markieren, Review markierte …, Excel, rechts **Einklappen/Aufklappen** (Dateiliste ein-/ausklappen, gemerkt)

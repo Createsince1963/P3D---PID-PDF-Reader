@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-                               QListWidget, QListWidgetItem, QVBoxLayout)
+                               QListWidget, QListWidgetItem, QMessageBox, QVBoxLayout)
 
 from main_gui_kit.buttons import ButtonKind, action_button
 
@@ -21,6 +21,18 @@ def open_in_explorer(path) -> None:
         os.startfile(str(path if path.is_dir() else path.parent))  # noqa: S606 - nur Explorer oeffnen
 
 
+EXCEL_SUFFIXES = (".xlsx", ".xlsm", ".xls", ".csv")
+
+
+def open_excel_file(parent, path) -> None:
+    """Die Excel-Liste der Importtabelle mit dem Standardprogramm oeffnen (nur Tabellendateien)."""
+    file = Path(path) if path else None
+    if file is None or file.suffix.lower() not in EXCEL_SUFFIXES or not file.is_file():
+        QMessageBox.warning(parent, "Excel öffnen", f"Datei nicht gefunden:\n{path or '–'}")
+        return
+    os.startfile(str(file))  # noqa: S606 - Tabellendatei des Nutzers
+
+
 class PathsDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -29,10 +41,11 @@ class PathsDialog(QDialog):
         self.settings = paths.PathSettings.load()
         root = QVBoxLayout(self)
 
-        box = QGroupBox("PDF-Quellordner (werden beim Scan durchsucht, inkl. Unterordner)")
+        box = QGroupBox("PDF-Quellordner (Haken = wird beim Scan durchsucht, inkl. Unterordner)")
         lay = QVBoxLayout(box)
         self.list = QListWidget()
         self.list.itemDoubleClicked.connect(lambda item: open_in_explorer(item.data(Qt.UserRole)))
+        self.list.itemChanged.connect(self._toggled)
         lay.addWidget(self.list)
         row = QHBoxLayout()
         for text, kind, slot in (("Hinzufügen", ButtonKind.SECONDARY, self._add),
@@ -73,13 +86,20 @@ class PathsDialog(QDialog):
         self._fill()
 
     def _fill(self) -> None:
+        self.list.blockSignals(True)
         self.list.clear()
         for s in self.settings.sources:
             ok = Path(s).exists()
-            item = QListWidgetItem(("✓  " if ok else "✗  ") + s)
+            item = QListWidgetItem(s if ok else "✗  " + s)
             item.setData(Qt.UserRole, s)
             item.setToolTip("vorhanden" if ok else "Ordner nicht gefunden")
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            item.setCheckState(Qt.Checked if self.settings.is_active(s) else Qt.Unchecked)
             self.list.addItem(item)
+        self.list.blockSignals(False)
+
+    def _toggled(self, item: QListWidgetItem) -> None:
+        self.settings.set_active(item.data(Qt.UserRole), item.checkState() == Qt.Checked)
 
     def _add(self) -> None:
         folder = last_paths.open_dir(self, "PDF-Quellordner wählen")

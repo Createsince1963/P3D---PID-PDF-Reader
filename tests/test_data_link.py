@@ -164,7 +164,7 @@ def test_main_window_link_fields_and_columns(app, tmp_path, monkeypatch):
                        tags=[Tag(tag="XV-332", type="Instrument"), Tag(tag="XV-777", type="Instrument")])
     w.results = [result]
     w._refresh()
-    assert w.page.files.headers == main_window.FILE_COLS          # ohne Datenlink-Feld keine Zusatzspalten
+    assert w.page.files.headers == [*main_window.FILE_COLS, "Aktiv"]      # ohne Datenlink-Feld keine Zusatzspalten
     # Rechtsklick-Menue des Spaltenkopfs: Eintrag "als Datenlink-Feld setzen"
     from PySide6.QtWidgets import QMenu
     menu = QMenu()
@@ -173,7 +173,7 @@ def test_main_window_link_fields_and_columns(app, tmp_path, monkeypatch):
     act.trigger()
     assert w.links.fields == {"files": "Zeichnungsnr."}
     # 1.0.44: Dateiliste zeigt keine Importspalten, Datenlink 1 bleibt aktiv (Abgleich)
-    assert w.page.files.headers == main_window.FILE_COLS
+    assert w.page.files.headers == [*main_window.FILE_COLS, "Aktiv"]
     assert w.links.active(1) and w.links.link.columns
     assert len(w.links.link.file_rows("SGOPS-P-DL1-PID-00-EQPM-124")) == 3
     w.links.set_field("tags", "Tag")
@@ -505,7 +505,8 @@ def test_multitag_pdf(app, tmp_path, monkeypatch):
     out = tmp_path / "out.pdf"
     assert multitag.write_multitag_pdf(result, out, link, "PID-B", layer=True) == 3
     with pymupdf.open(out) as doc:
-        texts = [a.info["content"] for a in doc[0].annots() if a.type[1] == "FreeText"]
+        texts = [a.info["content"] for a in doc[0].annots() if a.type[1] == "FreeText"
+                 and a.info["subject"].startswith("Multi Tag")]
     assert len(texts) == 3
     assert "201-18-050-QI-001   PID-A\n201-18-050-QI-001?   PID-B" in [t.replace("\r", "\n") for t in texts]
     assert any("XV-1: 2× in dieser PDF" in t for t in texts) and src.read_bytes() == before
@@ -570,8 +571,14 @@ def test_note_positions_and_review_table(app, tmp_path, monkeypatch):
     out = tmp_path / "m.pdf"
     assert w.run_multitag([(result, out)]) == (1, 1, [])
     with pymupdf.open(out) as doc:
-        kinds = sorted(a.type[1] for a in doc[0].annots())
-        assert kinds == ["FreeText", "Line", "Square"] and doc.page_count == 2
+        kinds = sorted(a.type[1] for a in doc[0].annots()
+                       if a.type[1] != "Stamp" and not a.info["subject"].endswith("Schrift rot")
+                       and not a.info["subject"].startswith("EMSR-TAG"))
+        assert kinds == ["FreeText", "Square"] and doc.page_count == 2             # Linie steckt im Callout
+        label = next(a for a in doc[0].annots() if a.type[1] == "FreeText"
+                     and a.info["subject"].startswith("Multi Tag"))
+        assert doc.xref_get_key(label.xref, "IT")[1] == "/FreeTextCallout"
+        assert doc.xref_get_key(label.xref, "CL")[0] == "array"
         text = doc[1].get_text()
         assert "Reviewpunkte" in text and "QI-001" in text and "201-18-050-QI-001?" in text
     page.note_reset("")
@@ -633,6 +640,18 @@ def test_bulk_multitag_view_table_monochrome(app, tmp_path, monkeypatch):
         assert "Datenlink-Treffer" in text and "Anzahl" not in text and "201-18-050-QI-001?" in text
     page.viewer.mono_button.setChecked(False)
     page.review_table_button.setChecked(False)
+    # alle Ausgaben nur fuer PDFs mit Multi-Tags: die zweite Zeichnung (ohne) bekommt nichts
+    other = tmp_path / "c.pdf"
+    other.write_bytes(src.read_bytes())
+    clean = PdfResult(path=other, drawing_no="PID-C", tags=[Tag(tag="TI-9", type="Instrument", rect=(1, 1, 9, 9))])
+    folder = w.run_review([result, clean], ReviewOptions(redline=True, excel_each=True, excel_total=False,
+                                                         subfolder=False, folder=str(tmp_path / "only"),
+                                                         only_multi_all=True))
+    assert sorted(p.name.split("_")[0] for p in folder.iterdir()) == ["b", "b"]
+    told = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    assert w.run_review([clean], ReviewOptions(folder=str(tmp_path / "none"), only_multi_all=True)) is None
+    assert "keine mit Multi-Tags" in told[0] and not (tmp_path / "none").exists()
     w.close()
 
 
@@ -726,4 +745,446 @@ def test_check_types_prefilter(app, tmp_path, monkeypatch):
         assert len(page.tags.rows()) == 2
     finally:
         type_filter.activate([])
+    w.close()
+
+
+def test_multi_review_viewer(app, tmp_path, monkeypatch):
+    """1.0.60: rote Schrift und Doppelklick -> aktuelle PDF plus die anderen Zeichnungen mit diesem Tag."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from p3d_pdfreader import paths
+    from p3d_pdfreader.core import multitag
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui import main_window
+    _two_tag_table().save(paths.config_dir())
+    results = []
+    for name in ("PID-A", "PID-B"):
+        src = tmp_path / f"{name}.pdf"
+        with pymupdf.open() as doc:
+            doc.new_page()
+            doc.save(src)
+        results.append(PdfResult(path=src, drawing_no=name,
+                                 tags=[Tag(tag="QI-001", type="Instrument", rect=(100, 100, 140, 110))]))
+    w = main_window.MainWindow(app, "test")
+    w.results = results
+    w._refresh()
+    w.links.set_field("files", "Zeichnungsnr.")
+    w.links.set_field("tags", "Tag")
+    page = w.page
+    page.files.table.setCurrentIndex(page.files.proxy.index(1, 0))
+    page.two_tag_button.setChecked(True)
+    model = page.tags.proxy.sourceModel()
+    assert model.data(model.index(0, 1), Qt.ForegroundRole) is not None
+    link = w.multitag_input(results[1])[0]
+    main, others = multitag.references(link, results[1], results[1].tags[0], results, w.file_link_value)
+    assert main.drawing == "PID-B" and main.entries == ["201-18-050-QI-001?"]
+    assert [(r.drawing, r.result is results[0], r.tag.tag) for r in others] == [("PID-A", True, "QI-001")]
+    page._tag_double_clicked(page.tags.proxy.index(0, 1))
+    viewer = page.multi_viewer
+    assert viewer is not None and viewer.cells[0].tabText(0) == "PID-A"
+    assert page.viewer.stack.currentWidget() is viewer and not viewer.isWindow()      # kein zweites Fenster
+    app.processEvents()
+    assert viewer.main_pane.loaded and viewer.panes[0].loaded
+    page.close_multi_viewer()
+    many = [multitag.Reference(f"PID-{i}", [f"t{i}"]) for i in range(8)]
+    big = main_window.MultiReviewViewer("x", main, many)
+    assert len(big.cells) == 6 and big.cells[0].count() == 2 and big.cells[5].count() == 1
+    big.close()
+    w.close()
+
+
+def test_multi_viewer_fold_and_close(app):
+    """1.0.61: einklappen (Reiter mit PDF-Name, zurueckholbar) und schliessen; Raster teilt sich neu auf."""
+    from p3d_pdfreader.core import multitag
+    from p3d_pdfreader.gui.multi_viewer import MultiReviewViewer
+    refs = [multitag.Reference(f"PID-{i}", [f"t{i}"]) for i in range(3)]
+    v = MultiReviewViewer("x", multitag.Reference("PID-MAIN", []), refs)
+    v.show()
+    first = v.panes[0]
+    v.cells[0].cornerWidget().layout().itemAt(1).widget().click()          # einklappen
+    assert first in v.folded and v.folded[first].text() == "PID-0" and len(v.cells) == 2
+    assert v.folded_bar.isVisible()
+    v.folded[first].click()
+    assert not v.folded and len(v.cells) == 3 and v.cells[0].currentWidget() is first
+    v.cells[0].cornerWidget().layout().itemAt(2).widget().click()          # schliessen
+    assert first in v.closed and len(v.cells) == 2 and not v.folded
+    v.fold(v.main_pane)
+    assert v.main_tabs is None and not v.main_host.isVisible()
+    v.unfold(v.main_pane)
+    assert v.main_tabs is not None and v.main_host.isVisible()
+    for pane in list(v.panes):
+        v.close_pane(pane)
+    assert not v.cells and v.empty.isVisible()
+    v.close()
+
+
+def test_multi_viewer_notes_move(app, tmp_path, monkeypatch):
+    """1.0.61: Eintraege im Multi-Review-Viewer zeigen und verschieben; Position gilt je PDF."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from p3d_pdfreader import paths
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui import main_window
+    _two_tag_table().save(paths.config_dir())
+    results = []
+    for name in ("PID-A", "PID-B"):
+        src = tmp_path / f"{name}.pdf"
+        with pymupdf.open() as doc:
+            doc.new_page()
+            doc.save(src)
+        results.append(PdfResult(path=src, drawing_no=name,
+                                 tags=[Tag(tag="QI-001", type="Instrument", rect=(100, 100, 140, 110))]))
+    w = main_window.MainWindow(app, "test")
+    w.results = results
+    w._refresh()
+    w.links.set_field("files", "Zeichnungsnr.")
+    w.links.set_field("tags", "Tag")
+    page = w.page
+    page.files.table.setCurrentIndex(page.files.proxy.index(1, 0))
+    page.two_tag_button.setChecked(True)
+    page.open_multi_viewer("Instrument", "QI-001")
+    viewer = page.multi_viewer
+    app.processEvents()
+    page.viewer.notes_button.setChecked(True)
+    other = viewer.panes[0]
+    note = other.preview._notes[0]
+    assert viewer.main_pane.preview._notes and not note.moved
+    other.preview.note_moved.emit(note.key, 250.0, 300.0)
+    app.processEvents()
+    moved = other.preview._notes[0]
+    assert moved.moved and moved.rect[:2] == (250.0, 300.0)
+    assert w.note_positions(results[0]) == {note.key: [250.0, 300.0]} and not w.note_positions(results[1])
+    other.preview.note_reset.emit("")
+    app.processEvents()
+    assert not other.preview._notes[0].moved
+    page.viewer.notes_button.setChecked(False)
+    assert not other.preview._notes
+    page.close_multi_viewer()
+    w.close()
+
+
+def test_free_space_avoids_drawing(tmp_path):
+    """1.0.62: Linien und Texte ueber dem Tag - der Eintrag weicht auf eine freie Flaeche aus."""
+    import pymupdf
+    from p3d_pdfreader.core import free_space
+    src = tmp_path / "d.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=600, height=400)
+        for y in range(120, 196, 4):                       # schraffierter Bereich oberhalb des Tags
+            page.draw_line((150, y), (380, y))
+        doc.save(src)
+    with pymupdf.open(src) as doc:
+        page = doc[0]
+        ink = free_space.ink_map(page)
+        assert free_space.ink_map(page) is ink                       # gemerkt
+        assert ink.share(200, 130, 300, 190) > 0.2 and ink.share(450, 300, 500, 350) == 0
+        box = pymupdf.Rect(240, 200, 290, 215)
+        x, y, near = free_space.find_spot(ink, box, 120, 40, page.rect, [box])
+        assert ink.share(x, y, x + 120, y + 40) == 0 and y >= box.y1 and near
+        # ohne Hindernis steht er direkt ueber dem Tag
+        free = pymupdf.Rect(440, 300, 490, 315)
+        assert free_space.find_spot(ink, free, 80, 30, page.rect, [free])[:2] == (440, 269)
+
+
+def test_view_pdf_and_maximize(app, tmp_path, monkeypatch):
+    """1.0.63: gruener Review-Reiter, Vollbild, PDF wie angezeigt und ganze PDFs mit Kommentaren."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from p3d_pdfreader import paths
+    from p3d_pdfreader.core import view_pdf
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui import main_window, multi_viewer
+    _two_tag_table().save(paths.config_dir())
+    results = []
+    for name in ("PID-A", "PID-B"):
+        src = tmp_path / f"{name}.pdf"
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=600, height=400)
+            page.insert_text((110, 108), "QI-001")
+            page.set_rotation(90 if name == "PID-A" else 0)
+            doc.save(src)
+        results.append(PdfResult(path=src, drawing_no=name,
+                                 tags=[Tag(tag="QI-001", type="Instrument", rect=(100, 100, 140, 110))]))
+    w = main_window.MainWindow(app, "test")
+    w.results = results
+    w._refresh()
+    w.links.set_field("files", "Zeichnungsnr.")
+    w.links.set_field("tags", "Tag")
+    page = w.page
+    page.files.table.setCurrentIndex(page.files.proxy.index(1, 0))
+    page.two_tag_button.setChecked(True)
+    page.open_multi_viewer("Instrument", "QI-001")
+    v = page.multi_viewer
+    app.processEvents()
+    page.viewer.notes_button.setChecked(True)
+    assert multi_viewer.REVIEW_COLOR in v.main_tabs.styleSheet() and not v.cells[0].styleSheet()
+    app.processEvents()
+    main_view = v.main_pane.preview
+    seen = main_view.mapToScene(main_view.viewport().rect()).boundingRect()
+    assert seen.width() < 0.6 * main_view.sceneRect().width() and main_view._marks   # auch links auf das Tag gezoomt
+    assert main_view._marks[0].pen().color().name() == main_window.LIGHT.err.lower()
+    v.cells[0].cornerWidget().layout().itemAt(0).widget().click()         # Vollbild der Vergleichs-PDF
+    app.processEvents()
+    assert v.main_tabs is None and len(v.cells) == 1 and v.main_pane in v.folded
+    v.maximize(v.panes[0])
+    assert v.main_tabs is not None and not v.folded
+    app.processEvents()
+    panels, aspect = v.view_panels()
+    assert [p.title for p in panels] == ["PID-B", "PID-A"] and panels[0].texts and aspect > 0
+    assert panels[0].tab_color == multi_viewer.REVIEW_COLOR and panels[1].tab_color != panels[0].tab_color
+    assert any(fill and fill[0] > 0.95 and fill[2] < 0.9 for _r, _s, _w, fill, _o in panels[0].rects)   # hellgelb
+    out = tmp_path / "view.pdf"
+    assert view_pdf.write_view_pdf(out, panels, aspect, "Test") == 2
+    with pymupdf.open(out) as doc:
+        text = doc[0].get_text()
+        assert doc.page_count == 1 and "PID-A" in text and "201-18-050-QI-001?" in text
+    full = tmp_path / "full.pdf"
+    page.write_full_pdf(results, full)
+    with pymupdf.open(full) as doc:
+        assert doc.page_count == 2 and all(list(p.annots()) for p in doc)
+    page.close_multi_viewer()
+    w.close()
+
+
+def test_multi_viewer_follows_selection(app, tmp_path, monkeypatch):
+    """1.0.64: ein Viewer - einfacher Klick Einzelansicht, Doppelklick auf Multi-Tag Multi-Ansicht."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from p3d_pdfreader import paths
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui import main_window
+    _two_tag_table().save(paths.config_dir())
+    src = tmp_path / "a.pdf"
+    with pymupdf.open() as doc:
+        doc.new_page()
+        doc.save(src)
+    tags = [Tag(tag=n, type="Instrument", rect=(100, y, 140, y + 10), hits=[(0, (100, y, 140, y + 10))])
+            for n, y in (("201-18-050-QI-001", 100), ("PI-002", 200), ("301-30-010-QI-001", 300))]
+    w = main_window.MainWindow(app, "test")
+    w.results = [PdfResult(path=src, drawing_no="PID-A", tags=tags)]
+    w._refresh()
+    w.links.set_field("files", "Zeichnungsnr.")
+    w.links.set_field("tags", "Tag")
+    page = w.page
+    page.files.table.setCurrentIndex(page.files.proxy.index(0, 0))
+    page.two_tag_button.setChecked(True)
+    row = {page.tags.proxy.index(r, 1).data(): r for r in range(page.tags.proxy.rowCount())}
+    select = lambda name: page.tags.table.setCurrentIndex(page.tags.proxy.index(row[name], 1))
+    select("201-18-050-QI-001")
+    w.show()
+    page.open_multi_viewer("Instrument", "201-18-050-QI-001")
+    assert page.viewer.stack.currentWidget() is page.multi_viewer and page.tags.isHidden()
+    assert page.viewer.strip.isHidden() and not page.viewer.single_button.isHidden()
+    page.viewer.single_button.click()                   # Knopf Einzelansicht
+    assert page.multi_viewer is None and not page.tags.isHidden() and not page.viewer.strip.isHidden()
+    page.open_multi_viewer("Instrument", "201-18-050-QI-001")
+    select("PI-002")                                    # einfacher Klick, auch auf ein Multi-Tag: Einzelansicht
+    assert page.multi_viewer is None and page.viewer.stack.currentWidget() is page.preview
+    page.tags.table.doubleClicked.emit(page.tags.proxy.index(row["PI-002"], 1))
+    assert page.multi_viewer is not None and page.multi_viewer.title == "PI-002"
+    page.tags.table.clicked.emit(page.tags.proxy.index(row["PI-002"], 1))   # einfacher Klick auf dasselbe Tag
+    assert page.multi_viewer is None
+    page.tags.table.doubleClicked.emit(page.tags.proxy.index(row["301-30-010-QI-001"], 1))
+    assert page.multi_viewer is None                     # kein Multi-Eintrag
+    select("301-30-010-QI-001")
+    assert page.preview._marks
+    w.close()
+
+
+def test_review_stamp(app, tmp_path, monkeypatch):
+    """1.0.64: Stempel mit Bereich, Benutzer, Datum, Legende und „NUR ZUM REVIEW“ ueber dem Plankopf; abschaltbar."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from p3d_pdfreader.core import redline, stamp, type_filter
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui import last_paths
+    for rotation in (0, 90):
+        src = tmp_path / f"s{rotation}.pdf"
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=1191, height=842)
+            back = page.derotation_matrix
+            page.set_rotation(rotation)
+            wide, high = page.rect.width, page.rect.height
+            for text, at in (("DRAWING TITLE:", (wide * 0.67, high * 0.83)), ("SIZE:", (wide * 0.957, high * 0.95)),
+                             ("NOTES:", (wide * 0.67, high * 0.05))):
+                page.insert_text(pymupdf.Point(at) * page.derotation_matrix, text, fontsize=8, rotate=rotation)
+            doc.save(src)
+        _two_tag_table().__class__(source=str(tmp_path / "Liste.xlsx"), headers=["Tag"], rows=[["A"]]).save(
+            __import__("p3d_pdfreader.paths", fromlist=["config_dir"]).config_dir())
+        result = PdfResult(path=src, drawing_no="PID-77", revision="C",
+                           tags=[Tag(tag="XV-1", type="Armatur", rect=(100, 100, 130, 110)),
+                                           Tag(tag="TI-1", type="Instrument", rect=(100, 200, 130, 210))])
+        type_filter.activate(["Armatur"])
+        try:
+            redline.write_redline(result, tmp_path / "r.pdf", layer=False)
+        finally:
+            type_filter.activate([])
+        with pymupdf.open(tmp_path / "r.pdf") as doc:
+            page = doc[0]
+            # 1.0.76: der Stempel ist ein verschiebbarer Stempelkommentar; zum Lesen in den Seiteninhalt einbacken
+            assert [a.type[1] for a in page.annots() if a.info["subject"] == "Review-Stempel"] == ["Stamp"]
+            doc.bake()
+            page = doc[0]
+            text = page.get_text()
+            assert "AUTOMATISCHER REVIEW" in text and "Bereich:  Instrument" in text and "Datum:" in text
+            assert "doppelt auf dem Blatt" in text and stamp.WATERMARK in text
+            assert "Zeichnung:  PID-77   Rev C" in text and "Importliste:  Liste.xlsx" in text and "Stand Liste:" in text
+            assert all(field in text for field in stamp.SIGN_FIELDS)
+            if rotation == 0:
+                block, found = stamp.title_block(page)
+                mark = page.search_for(stamp.WATERMARK, quads=True)[0]
+                assert found and block.contains(mark.rect.tl + (mark.rect.br - mark.rect.tl) / 2)
+                assert mark.ur.y < mark.ul.y                          # Schrift steigt nach rechts
+                head = page.search_for("AUTOMATISCHER REVIEW")[0]
+                assert head.x1 < 800 and head.y0 < 200                 # oben, links neben der Notizspalte
+    last_paths.set_value(stamp.STAMP_KEY, False)
+    redline.write_redline(result, tmp_path / "off.pdf", layer=False)
+    with pymupdf.open(tmp_path / "off.pdf") as doc:
+        doc.bake()
+        assert "AUTOMATISCHER" not in doc[0].get_text()
+
+
+def test_multitag_all_tags_and_selection(app, tmp_path, monkeypatch):
+    """1.0.64: korrekte Tags gruen; PDFs ohne Multi-Tag nur mit „alle PDFs“."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from main_gui_kit.theme import LIGHT
+    from p3d_pdfreader.core import multitag
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui.review_dialog import ReviewDialog
+    src = tmp_path / "b.pdf"
+    with pymupdf.open() as doc:
+        doc.new_page(width=600, height=400)
+        doc.save(src)
+    ok = Tag(tag="TI-9", type="Instrument", rect=(100, 100, 140, 110), hits=[(0, (100, 100, 140, 110))])
+    result = PdfResult(path=src, drawing_no="PID-B", tags=[ok])
+    link = DataLink(_two_tag_table(), {"files": "Zeichnungsnr.", "tags": "Tag"}, two_tag=True)
+    assert multitag.write_multitag_pdf(result, tmp_path / "skip.pdf", link, "PID-B") is None
+    assert multitag.write_multitag_pdf(result, tmp_path / "all.pdf", link, "PID-B", keep_all=True) == 0
+    green = tuple(int(LIGHT.ok[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    with pymupdf.open(tmp_path / "all.pdf") as doc:
+        colors = [a.colors["stroke"] for a in doc[0].annots() if a.type[1] == "Square"]
+        assert len(colors) == 1 and all(abs(a - b) < 0.01 for a, b in zip(colors[0], green))
+    dlg = ReviewDialog(0, 3, None, linked=True)
+    dlg.cb_multitag.setChecked(True)
+    assert dlg.cb_multi_only.isEnabled() and dlg.options().multi_only
+    dlg.cb_multi_only.setChecked(False)
+    assert not dlg.options().multi_only
+    dlg.cb_only_multi_all.setChecked(True)
+    assert dlg.options().only_multi_all and not dlg.cb_multi_only.isEnabled()
+    dlg.cb_only_multi_all.setChecked(False)
+    assert dlg.cb_multi_only.isEnabled()
+    assert not ReviewDialog(0, 3, None, linked=False).options().only_multi_all
+    assert not multitag.has_multi_tags(result, link, "PID-B")
+
+
+def test_redline_and_excel_mark_database_multi_tags(app, tmp_path, monkeypatch):
+    """1.0.69: Datenbank-Multi-Tags im Redline rot mit Eintrag, in der Review-Excel mit Review-Text; angenommen = gruen."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    import pymupdf
+    from openpyxl import load_workbook
+    from main_gui_kit.theme import LIGHT
+    from p3d_pdfreader.core import multitag, redline, review
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.core.review_store import ReviewStore
+    src = tmp_path / "b.pdf"
+    with pymupdf.open() as doc:
+        doc.new_page()
+        doc.save(src)
+
+    def tag(name, y):
+        return Tag(tag=name, type="Instrument", rect=(100, y, 140, y + 10), hits=[(0, (100, y, 140, y + 10))])
+
+    result = PdfResult(path=src, drawing_no="PID-B", tags=[tag("QI-001", 100), tag("TI-9", 300)])
+    link = DataLink(_two_tag_table(), {"files": "Zeichnungsnr.", "tags": "Tag"}, two_tag=True)
+    red = tuple(int(LIGHT.err[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
+    def frames(path):
+        with pymupdf.open(path) as doc:
+            page = doc[0]
+            out = {a.info["subject"].split(" – ")[1]: (tuple(a.colors["stroke"]), a.info["content"])
+                   for a in page.annots() if a.type[1] == "Square"}
+            texts = [a.info["content"] for a in page.annots() if a.type[1] == "FreeText"]
+        return out, texts
+
+    def is_red(color):
+        return all(abs(a - b) < 0.01 for a, b in zip(color, red))
+
+    redline.write_redline(result, tmp_path / "plain.pdf", layer=False)
+    assert not is_red(frames(tmp_path / "plain.pdf")[0]["QI-001"][0])            # ohne Importliste wie bisher
+    redline.write_redline(result, tmp_path / "multi.pdf", layer=False, multi=(link, "PID-B", lambda t: t.tag))
+    marks, texts = frames(tmp_path / "multi.pdf")
+    assert is_red(marks["QI-001"][0]) and not is_red(marks["TI-9"][0])
+    assert "Multi Tag Eintrag in Projekt" in marks["QI-001"][1] and "201-18-050-QI-001?" in marks["QI-001"][1]
+    assert any("201-18-050-QI-001?" in t for t in texts)
+    store = ReviewStore(src)
+    store.set("Instrument", "QI-001", "Review", "OK")
+    redline.write_redline(result, tmp_path / "ok.pdf", layer=False, store=store, multi=(link, "PID-B", lambda t: t.tag))
+    assert not is_red(frames(tmp_path / "ok.pdf")[0]["QI-001"][0])               # vom Review angenommen
+    review.write_review_xlsx(tmp_path / "r.xlsx", [result], multi=lambda r: multitag.comments(link, r, "PID-B"))
+    sheet = load_workbook(tmp_path / "r.xlsx")["Review"]
+    head = [c.value for c in sheet[1]]
+    rows = {row[head.index("Tag")]: row for row in sheet.iter_rows(min_row=2, values_only=True)}
+    text = rows["QI-001"][head.index("Review-Kommentar") if "Review-Kommentar" in head else head.index("Review") - 1]
+    assert "Multi Tag Eintrag in Projekt" in str(rows["QI-001"]) and rows["QI-001"][head.index("Review")] == "Offen"
+    assert "Multi Tag" not in str(rows["TI-9"]) and text
+
+
+def test_name_filter_core():
+    from p3d_pdfreader.core import name_filter as nf
+    names = ["SGOPS-P-CU1-PID-00-UWWX-002.pdf", "SGOPS-P-DL1-PID-00-EQPM-001.pdf",
+             "SGOPS-P-DL1-PID-00-EQPM-005 (2).pdf", "SGOPS-P-DL1-PID-00-EQPM-001_SHEET 2.pdf"]
+    found = dict(nf.segments(names))
+    assert sorted(found) == [2, 5, 6, 7]                       # SGOPS, P, PID, 00 haben nur einen Wert
+    assert [v for v, _n in found[6]] == ["001", "002", "005"] and found[7][-1] == (nf.NONE, 3)
+    assert nf.matches(names[1], {2: {"DL1"}, 5: {"EQPM"}}) and not nf.matches(names[0], {2: {"DL1"}})
+    assert nf.prune({2: {"DL1", "XX"}, 5: {"YY"}}, names) == {2: {"DL1"}}
+
+
+def test_file_selection_in_window(app, tmp_path, monkeypatch):
+    """1.0.71: Haken und Namensfilter bestimmen, welche PDFs geprueft werden; Mausklick laedt erst beim Doppelklick."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    from p3d_pdfreader.core.extract import PdfResult, Tag
+    from p3d_pdfreader.gui import last_paths, main_window
+    from p3d_pdfreader.gui.file_selection import NameFilterDialog
+    w = main_window.MainWindow(app, "test")
+    w.results = [PdfResult(path=tmp_path / f"SG-{area}-EQPM-{n}.pdf", tags=[Tag(tag=f"{area}-{n}", type="Equipment")])
+                 for area, n in (("CU1", "002"), ("DL1", "001"), ("DL1", "002"))]
+    w._refresh()
+    app.processEvents()
+    files = w.page.files
+    active = files.headers.index("Aktiv")
+    assert [r[active] for r in files.rows()] == ["ja"] * 3 and len(w.all_page.tags.rows()) == 3
+    # Auswahl per Programm bzw. Pfeiltasten laedt auch, wenn die Zeile auf „Aktiv“ steht (1.0.84: nach dem Einlesen)
+    files.table.selectRow(2)
+    assert w.page._store_result is w.results[2]
+    # Mausklick/Strg-Klick laedt nicht, Doppelklick laedt
+    w.page.files.table.setCurrentIndex(files.proxy.index(0, 0))
+    assert w.page._store_result is w.results[0]
+    monkeypatch.setattr(QApplication, "keyboardModifiers", staticmethod(lambda: Qt.ControlModifier))
+    files.table.setCurrentIndex(files.proxy.index(1, 0))
+    assert w.page._store_result is w.results[0]
+    files.table.doubleClicked.emit(files.proxy.index(1, 0))
+    assert w.page._store_result is w.results[1] and files.proxy.sourceModel().loaded_row == 1
+    monkeypatch.undo()
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path))
+    model = files.proxy.sourceModel()
+    assert model.setData(model.index(1, active), Qt.Unchecked, Qt.CheckStateRole)
+    w._apply_selection()
+    assert [r.name for r in w.active_results()] == ["SG-CU1-EQPM-002.pdf", "SG-DL1-EQPM-002.pdf"]
+    assert len(w.all_page.tags.rows()) == 2 and last_paths.get_value("files_inactive") == ["SG-DL1-EQPM-001.pdf"]
+    dlg = NameFilterDialog([r.name for r in w.results], {}, w)
+    assert sorted(dlg.lists) == [1, 3] and dlg.selection() == {}
+    dlg.lists[1].item(0).setCheckState(Qt.Unchecked)             # CU1 weg
+    w.set_name_filter(dlg.selection())
+    w._apply_selection()
+    assert files.proxy.rowCount() == 2 and w.name_filter_button.property("filtered")
+    assert [r.name for r in w.active_results()] == ["SG-DL1-EQPM-002.pdf"]
+    assert "AUSWAHL" in w.page.header.text_box.itemAt(0).widget().text()
+    w.set_shown_active(False)                                    # nur die angezeigten
+    assert w.active_results() == [] and "SG-CU1-EQPM-002.pdf" not in w.selection.inactive
+    w.set_shown_active(True)
+    assert len(w.active_results()) == 2
+    w.name_filter_button._clear()                                # Doppelklick: Filter loeschen
+    assert files.proxy.rowCount() == 3 and not w.name_filter_button.property("filtered")
     w.close()

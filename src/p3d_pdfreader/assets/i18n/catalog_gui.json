@@ -1,0 +1,3289 @@
+{
+ "_info": "Ergaenzung 1.0.86: vollstaendige Oberflaeche. Schluessel = deutscher Originaltext.",
+ "Oberflaeche": {
+  "AUDIT „{0}“: „{1}“ ist in der P3D-Datenbank doppelt („?“)": {
+   "en": "AUDIT “{0}”: “{1}” is duplicated in the P3D database (“?”)",
+   "fr": "AUDIT « {0} » : « {1} » est en double dans la base P3D (« ? »)"
+  },
+  "Audit-Abweichung": {
+   "en": "Audit deviation",
+   "fr": "Écart d'audit"
+  },
+  "AUDIT-Spalten (Projektmodus)": {
+   "en": "AUDIT columns (project mode)",
+   "fr": "Colonnes AUDIT (mode projet)"
+  },
+  "„{0}“ prüfen (AUDIT, Projektmodus)": {
+   "en": "Check “{0}” (AUDIT, project mode)",
+   "fr": "Contrôler « {0} » (AUDIT, mode projet)"
+  },
+  "AUDIT wirkt im Projektmodus (Menüband: Projektmodus einschalten).": {
+   "en": "AUDIT works in project mode (ribbon: switch project mode on).",
+   "fr": "AUDIT agit en mode projet (ruban : activer le mode projet)."
+  },
+  "AUDIT: nicht in Importliste ({0})": {
+   "en": "AUDIT: not in import list ({0})",
+   "fr": "AUDIT : absent de la liste d'import ({0})"
+  },
+  "AUDIT „{0}“: Wert fehlt": {
+   "en": "AUDIT “{0}”: value missing",
+   "fr": "AUDIT « {0} » : valeur manquante"
+  },
+  "AUDIT „{0}“: „{1}“ enthält „?“ (Code fehlt)": {
+   "en": "AUDIT “{0}”: “{1}” contains “?” (code missing)",
+   "fr": "AUDIT « {0} » : « {1} » contient « ? » (code manquant)"
+  },
+  "AUDIT „{0}“: „{1}“ passt nicht zum PDF-Tag „{2}“": {
+   "en": "AUDIT “{0}”: “{1}” does not match PDF tag “{2}”",
+   "fr": "AUDIT « {0} » : « {1} » ne correspond pas au tag PDF « {2} »"
+  },
+  "AUDIT „{0}“: verschiedene Werte „{1}“": {
+   "en": "AUDIT “{0}”: different values “{1}”",
+   "fr": "AUDIT « {0} » : valeurs différentes « {1} »"
+  },
+  "AUDIT „{0}“: „{1}“ fehlt in der Projektdefinition": {
+   "en": "AUDIT “{0}”: “{1}” missing in project definition",
+   "fr": "AUDIT « {0} » : « {1} » absent de la définition du projet"
+  },
+  "Multi Tag Eintrag in Projekt": {
+   "en": "Multi tag entry in project",
+   "fr": "Entrée multi-tag dans le projet"
+  },
+  "Nicht in Liste": {
+   "en": "Not in list",
+   "fr": "Absent de la liste"
+  },
+  "Zeichnung nicht gescannt": {
+   "en": "Drawing not scanned",
+   "fr": "Plan non analysé"
+  },
+  "Prüfergebnis": {
+   "en": "Check result",
+   "fr": "Résultat du contrôle"
+  },
+  "Zeichnung (Tool)": {
+   "en": "Drawing (tool)",
+   "fr": "Plan (outil)"
+  },
+  "Keine Kopfzeile gefunden (Blatt leer?).": {
+   "en": "No header row found (empty sheet?).",
+   "fr": "Aucune ligne d'en-tête trouvée (feuille vide ?)."
+  },
+  "Spalte {0}": {
+   "en": "Column {0}",
+   "fr": "Colonne {0}"
+  },
+  " (Liste)": {
+   "en": " (list)",
+   "fr": " (liste)"
+  },
+  "Ordner": {
+   "en": "Folder",
+   "fr": "Dossier"
+  },
+  "Nicht in Importliste": {
+   "en": "Not in import list",
+   "fr": "Absent de la liste d'import"
+  },
+  "Importliste: „{0}“ enthält „?“ (Code fehlt)": {
+   "en": "Import list: “{0}” contains “?” (code missing)",
+   "fr": "Liste d'import : « {0} » contient « ? » (code manquant)"
+  },
+  "(ohne)": {
+   "en": "(none)",
+   "fr": "(sans)"
+  },
+  "Rohrleitung": {
+   "en": "Pipe line",
+   "fr": "Tuyauterie"
+  },
+  "Instrument (Blase), z. B. TIT130 (Kuerzel + Nummer ohne Trennzeichen; TIT-130 ist falsch)": {
+   "en": "Instrument (bubble), e.g. TIT130 (code + number without separator; TIT-130 is wrong)",
+   "fr": "Instrument (bulle), p. ex. TIT130 (code + numéro sans séparateur ; TIT-130 est faux)"
+  },
+  "Code unvollständig": {
+   "en": "Code incomplete",
+   "fr": "Code incomplet"
+  },
+  "Projekt-Prüfung": {
+   "en": "Project check",
+   "fr": "Contrôle projet"
+  },
+  "Projekt-Hinweis": {
+   "en": "Project note",
+   "fr": "Remarque projet"
+  },
+  "ja": {
+   "en": "yes",
+   "fr": "oui"
+  },
+  "Quelle und Projekt": {
+   "en": "Source and project",
+   "fr": "Source et projet"
+  },
+  "PDF-Prüfregeln": {
+   "en": "PDF check rules",
+   "fr": "Règles de contrôle PDF"
+  },
+  "Einstellungen (Trennzeichen)": {
+   "en": "Settings (separators)",
+   "fr": "Paramètres (séparateurs)"
+  },
+  "Equipment auf dem Plot, z. B. 111PMP01 (Unit + Function code + laufende Nummer)": {
+   "en": "Equipment on the plot, e.g. 111PMP01 (unit + function code + sequence number)",
+   "fr": "Équipement sur le tracé, p. ex. 111PMP01 (unité + code fonction + numéro d'ordre)"
+  },
+  "Armatur auf dem Plot, z. B. VH340 (Fitting type + laufende Nummer)": {
+   "en": "Valve on the plot, e.g. VH340 (fitting type + sequence number)",
+   "fr": "Robinetterie sur le tracé, p. ex. VH340 (type d'accessoire + numéro d'ordre)"
+  },
+  "Rohrleitung auf dem Plot, z. B. 203_17_112PFC_ST10_013_1\" oder TFHR_SS01_001_1\"": {
+   "en": "Pipe line on the plot, e.g. 203_17_112PFC_ST10_013_1\" or TFHR_SS01_001_1\"",
+   "fr": "Tuyauterie sur le tracé, p. ex. 203_17_112PFC_ST10_013_1\" ou TFHR_SS01_001_1\""
+  },
+  "Schlauch auf dem Plot, z. B. 151_HOS_206_1\"": {
+   "en": "Hose on the plot, e.g. 151_HOS_206_1\"",
+   "fr": "Flexible sur le tracé, p. ex. 151_HOS_206_1\""
+  },
+  "Instrument (Blase), z. B. TIT-130 (Kuerzel + Nummer, vom PDF Reader mit - verbunden)": {
+   "en": "Instrument (bubble), e.g. TIT-130 (code + number, joined with - by the PDF Reader)",
+   "fr": "Instrument (bulle), p. ex. TIT-130 (code + numéro, reliés par - par le PDF Reader)"
+  },
+  "Unbekannte Tabelle: {0}": {
+   "en": "Unknown table: {0}",
+   "fr": "Table inconnue : {0}"
+  },
+  "Buchstaben/Ziffern ohne Trennzeichen": {
+   "en": "Letters/digits without separator",
+   "fr": "Lettres/chiffres sans séparateur"
+  },
+  "Konstante „{0}“": {
+   "en": "Constant “{0}”",
+   "fr": "Constante « {0} »"
+  },
+  "{0}: zusätzliche Zeichen am Ende": {
+   "en": "{0}: additional characters at the end",
+   "fr": "{0} : caractères en trop à la fin"
+  },
+  "{0}: Segment „{1}“ passt nicht ({2}{3})": {
+   "en": "{0}: segment “{1}” does not match ({2}{3})",
+   "fr": "{0} : le segment « {1} » ne correspond pas ({2}{3})"
+  },
+  "Projekt-Datenbank nicht gefunden: {0}": {
+   "en": "Project database not found: {0}",
+   "fr": "Base de données du projet introuvable : {0}"
+  },
+  "Datei existiert bereits: {0}": {
+   "en": "File already exists: {0}",
+   "fr": "Le fichier existe déjà : {0}"
+  },
+  "Listenname: Kleinbuchstaben, Ziffern und _ , mit einem Buchstaben beginnend (max. 30).": {
+   "en": "List name: lower-case letters, digits and _ , starting with a letter (max. 30).",
+   "fr": "Nom de liste : minuscules, chiffres et _ , commençant par une lettre (30 max.)."
+  },
+  "„{0}“ ist der Name einer festen Tabelle – bitte anderen Namen wählen.": {
+   "en": "“{0}” is the name of a fixed table – please choose another name.",
+   "fr": "« {0} » est le nom d'une table fixe – veuillez choisir un autre nom."
+  },
+  "Eine Liste braucht mindestens eine Spalte.": {
+   "en": "A list needs at least one column.",
+   "fr": "Une liste a besoin d'au moins une colonne."
+  },
+  "Eine Liste „{0}“ gibt es schon.": {
+   "en": "A list “{0}” already exists.",
+   "fr": "Une liste « {0} » existe déjà."
+  },
+  "Nur Listen lassen sich löschen, feste Tabellen nicht.": {
+   "en": "Only lists can be deleted, not fixed tables.",
+   "fr": "Seules les listes peuvent être supprimées, pas les tables fixes."
+  },
+  "Quelle und Projekt sind dieselbe Datei.": {
+   "en": "Source and project are the same file.",
+   "fr": "La source et le projet sont le même fichier."
+  },
+  "{0}; {1}× auf einer Seite": {
+   "en": "{0}; {1}× on one page",
+   "fr": "{0} ; {1}× sur une page"
+  },
+  " bzw. Trennzeichen „{0}“": {
+   "en": " or separator “{0}”",
+   "fr": " ou séparateur « {0} »"
+  },
+  "Die Spalten einer festen Tabelle lassen sich nicht ändern.": {
+   "en": "The columns of a fixed table cannot be changed.",
+   "fr": "Les colonnes d'une table fixe ne peuvent pas être modifiées."
+  },
+  "Jede Spalte braucht einen Namen.": {
+   "en": "Every column needs a name.",
+   "fr": "Chaque colonne a besoin d'un nom."
+  },
+  "{0}: {1} (Schlüssel doppelt?)": {
+   "en": "{0}: {1} (duplicate key?)",
+   "fr": "{0} : {1} (clé en double ?)"
+  },
+  "Keine Projektdefinitionen (Tabellen def_*) in {0}.": {
+   "en": "No project definitions (tables def_*) in {0}.",
+   "fr": "Aucune définition de projet (tables def_*) dans {0}."
+  },
+  "liste": {
+   "en": "list",
+   "fr": "liste"
+  },
+  "Tag enthält „?“": {
+   "en": "Tag contains “?”",
+   "fr": "Le tag contient « ? »"
+  },
+  "{0} „{1}“ ist ein Platzhalter": {
+   "en": "{0} “{1}” is a placeholder",
+   "fr": "{0} « {1} » est un caractère générique"
+  },
+  "Trennzeichen „{0}“ statt „{1}“ ({2})": {
+   "en": "Separator “{0}” instead of “{1}” ({2})",
+   "fr": "Séparateur « {0} » au lieu de « {1} » ({2})"
+  },
+  "Tag segments: Spalte pos muss eine Zahl sein ({0}, {1})": {
+   "en": "Tag segments: column pos must be a number ({0}, {1})",
+   "fr": "Tag segments : la colonne pos doit être un nombre ({0}, {1})"
+  },
+  "{0} „{1}“ nicht in {2}": {
+   "en": "{0} “{1}” not in {2}",
+   "fr": "{0} « {1} » absent de {2}"
+  },
+  "{0} „{1}“ enthält „?“": {
+   "en": "{0} “{1}” contains “?”",
+   "fr": "{0} « {1} » contient « ? »"
+  },
+  "Projekt-Datenbank {0}: {1}": {
+   "en": "Project database {0}: {1}",
+   "fr": "Base de données du projet {0} : {1}"
+  },
+  "\nSeite: {0}": {
+   "en": "\nPage: {0}",
+   "fr": "\nPage : {0}"
+  },
+  "\nDoppelter Tag: Fundstelle {0} / {1} auf dieser Seite": {
+   "en": "\nDuplicate tag: occurrence {0} / {1} on this page",
+   "fr": "\nTag en double : occurrence {0} / {1} sur cette page"
+  },
+  "Übersicht": {
+   "en": "Overview",
+   "fr": "Vue d'ensemble"
+  },
+  "\nReview „No Tag“ (nicht markiert): {0}": {
+   "en": "\nReview “No Tag” (not marked): {0}",
+   "fr": "\nRevue « No Tag » (non marqué) : {0}"
+  },
+  "{0} – Redline\nDatei: {1}\nErstellt: {2}\nTags: {3} ({4})\nPositionen: {5} (Pos.-Nr. wie in der Review-Excel)\nRahmen grün = korrekt, rot = fehlerhaft: {6} Tag(s)\nDoppelte Tags (gelb hinterlegt): {7}": {
+   "en": "{0} – Redline\nFile: {1}\nCreated: {2}\nTags: {3} ({4})\nItems: {5} (item no. as in the review Excel)\nGreen frame = correct, red = faulty: {6} tag(s)\nDuplicate tags (yellow background): {7}",
+   "fr": "{0} – Redline\nFichier : {1}\nCréé : {2}\nTags : {3} ({4})\nPositions : {5} (n° de pos. comme dans l'Excel de revue)\nCadre vert = correct, rouge = en défaut : {6} tag(s)\nTags en double (fond jaune) : {7}"
+  },
+  "\nEMSR-TAG (blau, Ebene „{0}“): {1} Tag(s)": {
+   "en": "\nEMSR-TAG (blue, layer “{0}”): {1} tag(s)",
+   "fr": "\nEMSR-TAG (bleu, calque « {0} ») : {1} tag(s)"
+  },
+  "\nMulti-Tag in der Datenbank (rot, mit Eintrag): {0}": {
+   "en": "\nMulti tag in the database (red, with entry): {0}",
+   "fr": "\nMulti-tag dans la base (rouge, avec entrée) : {0}"
+  },
+  "Seite": {
+   "en": "Page",
+   "fr": "Page"
+  },
+  "Anzahl auf Seite": {
+   "en": "Count on page",
+   "fr": "Nombre sur la page"
+  },
+  "Doppelter Tag – Fundstelle {0}/{1} prüfen": {
+   "en": "Duplicate tag – check occurrence {0}/{1}",
+   "fr": "Tag en double – vérifier l'occurrence {0}/{1}"
+  },
+  "Wert": {
+   "en": "Value",
+   "fr": "Valeur"
+  },
+  "Projekt-Befunde (Fundstellen)": {
+   "en": "Project findings (occurrences)",
+   "fr": "Constats du projet (occurrences)"
+  },
+  "Klärung": {
+   "en": "Clarification",
+   "fr": "À clarifier"
+  },
+  "Nicht relevant": {
+   "en": "Not relevant",
+   "fr": "Non pertinent"
+  },
+  "Keine": {
+   "en": "None",
+   "fr": "Aucune"
+  },
+  "Tag ändern": {
+   "en": "Change tag",
+   "fr": "Modifier le tag"
+  },
+  "Tag ergänzen": {
+   "en": "Add to tag",
+   "fr": "Compléter le tag"
+  },
+  "Tag löschen": {
+   "en": "Delete tag",
+   "fr": "Supprimer le tag"
+  },
+  "Position prüfen": {
+   "en": "Check position",
+   "fr": "Vérifier la position"
+  },
+  "Doppelten Tag auflösen": {
+   "en": "Resolve duplicate tag",
+   "fr": "Résoudre le tag en double"
+  },
+  "Datenbank / Bemerkung": {
+   "en": "Database / remark",
+   "fr": "Base de données / remarque"
+  },
+  "NUR ZUM REVIEW": {
+   "en": "FOR REVIEW ONLY",
+   "fr": "POUR REVUE UNIQUEMENT"
+  },
+  "Geprüft von:": {
+   "en": "Checked by:",
+   "fr": "Vérifié par :"
+  },
+  "alle Typen": {
+   "en": "all types",
+   "fr": "tous les types"
+  },
+  "fehlerhaft / Abweichung": {
+   "en": "faulty / deviation",
+   "fr": "en défaut / écart"
+  },
+  "doppelt auf dem Blatt": {
+   "en": "duplicate on the sheet",
+   "fr": "en double sur la feuille"
+  },
+  "Stand Liste:  {0}": {
+   "en": "List as of:  {0}",
+   "fr": "État de la liste :  {0}"
+  },
+  "Eintrag aus der Liste (rot: doppelt / Multi)": {
+   "en": "Entry from the list (red: duplicate / multi)",
+   "fr": "Entrée de la liste (rouge : double / multi)"
+  },
+  "Eintrag: Tag und PID der Datenbank": {
+   "en": "Entry: tag and PID from the database",
+   "fr": "Entrée : tag et PID de la base"
+  },
+  "Linie: Eintrag gehört zu diesem Tag": {
+   "en": "Line: entry belongs to this tag",
+   "fr": "Ligne : l'entrée appartient à ce tag"
+  },
+  "Multi-Tag der Datenbank (mit Eintrag)": {
+   "en": "Multi tag of the database (with entry)",
+   "fr": "Multi-tag de la base (avec entrée)"
+  },
+  "Zeichnung:  {0}": {
+   "en": "Drawing:  {0}",
+   "fr": "Plan :  {0}"
+  },
+  "Bitte ein Zeichen zum Ersetzen angeben.": {
+   "en": "Please enter a character to replace.",
+   "fr": "Veuillez indiquer un caractère à remplacer."
+  },
+  "Das Ersatzzeichen darf das gesuchte Zeichen nicht enthalten.": {
+   "en": "The replacement must not contain the searched character.",
+   "fr": "Le remplacement ne doit pas contenir le caractère recherché."
+  },
+  "„{0}“ → „{1}“": {
+   "en": "“{0}” → “{1}”",
+   "fr": "« {0} » → « {1} »"
+  },
+  "Tabelle": {
+   "en": "Table",
+   "fr": "Tableau"
+  },
+  "Tabelle 1 – Dateien": {
+   "en": "Table 1 – files",
+   "fr": "Tableau 1 – fichiers"
+  },
+  "Tabelle 2 – Tags": {
+   "en": "Table 2 – tags",
+   "fr": "Tableau 2 – tags"
+  },
+  "Excel-Liste für den Datenlink wählen": {
+   "en": "Select Excel list for the data link",
+   "fr": "Choisir la liste Excel pour le lien de données"
+  },
+  "Keine Importtabelle.": {
+   "en": "No import table.",
+   "fr": "Aucune table d'import."
+  },
+  "Excel-Liste": {
+   "en": "Excel list",
+   "fr": "Liste Excel"
+  },
+  "Die Datei ließ sich nicht lesen:\n{0}": {
+   "en": "The file could not be read:\n{0}",
+   "fr": "Le fichier n'a pas pu être lu :\n{0}"
+  },
+  "{0} Zeilen aus {1}": {
+   "en": "{0} rows from {1}",
+   "fr": "{0} lignes de {1}"
+  },
+  "Datenlink {0}: „{1}“ ↔ {2} „{3}“ ({4})": {
+   "en": "Data link {0}: “{1}” ↔ {2} “{3}” ({4})",
+   "fr": "Lien de données {0} : « {1} » ↔ {2} « {3} » ({4})"
+  },
+  "„{0}“ als Datenlink-Feld setzen (Datenlink {1})": {
+   "en": "Set “{0}” as data link field (data link {1})",
+   "fr": "Définir « {0} » comme champ de lien (lien de données {1})"
+  },
+  "„{0}“ ins PDF schreiben ({1})": {
+   "en": "Write “{0}” into the PDF ({1})",
+   "fr": "Écrire « {0} » dans le PDF ({1})"
+  },
+  " (Blatt „{0}“)": {
+   "en": " (sheet “{0}”)",
+   "fr": " (feuille « {0} »)"
+  },
+  "Teile des PDF-Namens (getrennt an „-“ und „_“). Nur angehakte Werte werden angezeigt und geprüft.": {
+   "en": "Parts of the PDF name (split at “-” and “_”). Only ticked values are shown and checked.",
+   "fr": "Parties du nom PDF (séparées à « - » et « _ »). Seules les valeurs cochées sont affichées et contrôlées."
+  },
+  "Filter löschen": {
+   "en": "Clear filter",
+   "fr": "Effacer le filtre"
+  },
+  "PDF-Namensfilter aktiv – Klick: ändern, Doppelklick: Filter löschen": {
+   "en": "PDF name filter active – click: change, double-click: clear filter",
+   "fr": "Filtre de nom PDF actif – clic : modifier, double-clic : effacer"
+  },
+  "PDF-Namensfilter – Klick: Listen öffnen": {
+   "en": "PDF name filter – click: open lists",
+   "fr": "Filtre de nom PDF – clic : ouvrir les listes"
+  },
+  "alle": {
+   "en": "all",
+   "fr": "tout"
+  },
+  "keine": {
+   "en": "none",
+   "fr": "aucun"
+  },
+  "Die PDF-Namen unterscheiden sich in keinem Teil.": {
+   "en": "The PDF names do not differ in any part.",
+   "fr": "Les noms PDF ne diffèrent dans aucune partie."
+  },
+  "Die Original-PDF ist schreibgeschützt und wird nie überschrieben.\nBitte einen anderen Namen oder Ordner wählen.": {
+   "en": "The original PDF is read-only and is never overwritten.\nPlease choose another name or folder.",
+   "fr": "Le PDF d'origine est protégé et n'est jamais écrasé.\nVeuillez choisir un autre nom ou dossier."
+  },
+  "Redline-PDF: Rahmen, Pos.-Nr. und Kommentare auf eine eigene PDF-Ebene „Review_TT.MM.JJJJ“ (Datum der Erstellung) legen – in Acrobat, PDF-XChange oder Bluebeam unter „Ebenen“ ein- und ausblendbar. Gilt auch für Bulk, Web-Server und Offline-Bericht.": {
+   "en": "Redline PDF: put frames, item numbers and comments on a separate PDF layer “Review_DD.MM.YYYY” (creation date) – can be shown or hidden under “Layers” in Acrobat, PDF-XChange or Bluebeam. Also applies to bulk, web server and offline report.",
+   "fr": "PDF redline : placer cadres, n° de pos. et commentaires sur un calque PDF séparé « Review_JJ.MM.AAAA » (date de création) – affichable ou masquable sous « Calques » dans Acrobat, PDF-XChange ou Bluebeam. Vaut aussi pour le lot, le serveur web et le rapport hors ligne."
+  },
+  "Aus PDF-Scan übernehmen: Ersteller, Checked, Rev, Rev-Datum und Rev-Text aus dem Schriftfeld der PDF als Spalten hinten an die Tag-Tabelle anfügen (bleibt eingeschaltet).": {
+   "en": "Take over from PDF scan: append author, checked, rev, rev date and rev text from the PDF title block as columns at the end of the tag table (stays on).",
+   "fr": "Reprendre de l'analyse PDF : ajouter à la fin du tableau des tags les colonnes auteur, vérificateur, rév., date et texte de rév. du cartouche (reste activé)."
+  },
+  "Autofill OK: bei allen Tags mit Review „OK“ (oder leerem Review und Projekt-Prüfung „OK“) Review = OK, User und Datum (heute, ohne Uhrzeit) setzen; leeres WPO bekommt den Checked-Wert aus dem Schriftfeld. Eingeschaltet (Standard) werden beim Laden einer PDF die noch leeren Reviews automatisch ausgefüllt. Danach Speichern.": {
+   "en": "Autofill OK: for all tags with review “OK” (or empty review and project check “OK”) set review = OK, user and date (today, without time); an empty WPO gets the checked value from the title block. When on (default), still empty reviews are filled automatically when a PDF is loaded. Then save.",
+   "fr": "Autofill OK : pour tous les tags avec revue « OK » (ou revue vide et contrôle projet « OK »), définir revue = OK, utilisateur et date (aujourd'hui, sans heure) ; un WPO vide reçoit la valeur « vérifié » du cartouche. Activé (par défaut), les revues encore vides sont remplies automatiquement au chargement d'un PDF. Puis enregistrer."
+  },
+  "Datenlink: Excel-Liste (z. B. Instrumenten-Gesamtliste) importieren, im Kachel-Editor prüfen und bearbeiten, Datenlink 1 (Zeichnung) und 2 (Tag) setzen. In den Tabellen per Rechtsklick auf den Spaltenkopf das Datenlink-Feld wählen (Kopf dunkelgrün) – dann erscheinen die Listenspalten.": {
+   "en": "Data link: import an Excel list (e.g. master instrument list), check and edit it in the tile editor, set data link 1 (drawing) and 2 (tag). In the tables, right-click a column header to choose the data link field (header dark green) – the list columns then appear.",
+   "fr": "Lien de données : importer une liste Excel (p. ex. liste générale des instruments), la vérifier et la modifier dans l'éditeur à tuiles, définir les liens 1 (plan) et 2 (tag). Dans les tableaux, clic droit sur l'en-tête pour choisir le champ de lien (en-tête vert foncé) – les colonnes de la liste apparaissent alors."
+  },
+  "2TAG: Plant 3D hängt bei doppelt angelegten Tags in der Datenbank ein „?“ an (PDF PI-100, Liste PI-100?). Eingeschaltet zählt das „?“ beim Datenlink 2 nicht; die Tag-Zelle wird hellgelb mit dem Hinweis „Multi Tag Eintrag in Projekt“ (zählt unter „Nur Abweichungen“).": {
+   "en": "2TAG: Plant 3D appends a “?” in the database to tags created twice (PDF PI-100, list PI-100?). When on, the “?” is ignored for data link 2; the tag cell turns light yellow with the note “Multi tag entry in project” (counts under “Deviations only”).",
+   "fr": "2TAG : Plant 3D ajoute un « ? » dans la base aux tags créés en double (PDF PI-100, liste PI-100?). Activé, le « ? » est ignoré pour le lien 2 ; la cellule du tag devient jaune clair avec la mention « Entrée multi-tag dans le projet » (compte sous « Écarts uniquement »)."
+  },
+  "Projektmodus: Tags werden gegen die Projektdefinitionen geprüft (Codelisten und Tag-Strukturen wie in P3D Tag Compliance). Aus = Standardmodus ohne Projektdefinitionen.": {
+   "en": "Project mode: tags are checked against the project definitions (code lists and tag structures as in P3D Tag Compliance). Off = standard mode without project definitions.",
+   "fr": "Mode projet : les tags sont contrôlés selon les définitions du projet (listes de codes et structures de tags comme dans P3D Tag Compliance). Désactivé = mode standard sans définitions."
+  },
+  "nein": {
+   "en": "no",
+   "fr": "non"
+  },
+  "Nur Abweichungen": {
+   "en": "Deviations only",
+   "fr": "Écarts uniquement"
+  },
+  "Projektmodus: nur Tags mit Befund zeigen (Code unvollständig, Code fehlt, Regelfehler)": {
+   "en": "Project mode: show only tags with a finding (code incomplete, code missing, rule error)",
+   "fr": "Mode projet : afficher seulement les tags avec constat (code incomplet, code manquant, erreur de règle)"
+  },
+  "Vorschau": {
+   "en": "Preview",
+   "fr": "Aperçu"
+  },
+  "Excel-Export der Tag-Tabelle vorher ansehen": {
+   "en": "View the Excel export of the tag table beforehand",
+   "fr": "Voir au préalable l'export Excel du tableau des tags"
+  },
+  "Kopie der PDF mit rotem Eintrag über jedem doppelten Tag (mit „?“ in der Importliste oder mehrfach in der PDF): komplettes Tag und PID-Nummer aus der Datenbank": {
+   "en": "Copy of the PDF with a red entry above each duplicate tag (with “?” in the import list or several times in the PDF): complete tag and PID number from the database",
+   "fr": "Copie du PDF avec une entrée rouge au-dessus de chaque tag en double (avec « ? » dans la liste d'import ou plusieurs fois dans le PDF) : tag complet et n° PID de la base"
+  },
+  "Eingeschaltet bekommen Multi-Tag-PDF und Redline-PDF am Ende zusätzliche Seiten mit allen Reviewpunkten (Spalten wie in der Tag-Tabelle eingestellt)": {
+   "en": "When on, multi tag PDF and redline PDF get additional pages at the end with all review points (columns as set in the tag table)",
+   "fr": "Activé, le PDF multi-tag et le PDF redline reçoivent à la fin des pages supplémentaires avec tous les points de revue (colonnes comme dans le tableau des tags)"
+  },
+  "{0}: {1} weitere Zeichnung(en) mit diesem Tag – „Einzelansicht“ oder Klick auf ein Tag führt zurück.": {
+   "en": "{0}: {1} further drawing(s) with this tag – “Single view” or clicking a tag takes you back.",
+   "fr": "{0} : {1} autre(s) plan(s) avec ce tag – « Vue simple » ou un clic sur un tag ramène en arrière."
+  },
+  "PDF speichern": {
+   "en": "Save PDF",
+   "fr": "Enregistrer le PDF"
+  },
+  "Gespeichert:\n{0}\n\nPDF öffnen?": {
+   "en": "Saved:\n{0}\n\nOpen PDF?",
+   "fr": "Enregistré :\n{0}\n\nOuvrir le PDF ?"
+  },
+  "Datenlinks anzeigen": {
+   "en": "Show data links",
+   "fr": "Afficher les liens de données"
+  },
+  "Aus dem Review genommene zeigen ({0})": {
+   "en": "Show items removed from review ({0})",
+   "fr": "Afficher les éléments retirés de la revue ({0})"
+  },
+  "Review gespeichert (neuer Stand, PDF unverändert): {0}": {
+   "en": "Review saved (new version, PDF unchanged): {0}",
+   "fr": "Revue enregistrée (nouvelle version, PDF inchangé) : {0}"
+  },
+  "Prüfergebnis: PDF-Tags ↔ Importtabelle (Datenlink 1 und 2)": {
+   "en": "Check result: PDF tags ↔ import table (data link 1 and 2)",
+   "fr": "Résultat du contrôle : tags PDF ↔ table d'import (liens 1 et 2)"
+  },
+  "Prüfergebnisse": {
+   "en": "Check results",
+   "fr": "Résultats du contrôle"
+  },
+  "Tabellen-Vorschau": {
+   "en": "Table preview",
+   "fr": "Aperçu du tableau"
+  },
+  "Tags aller PDFs – Spalten wie in der Tag-Tabelle": {
+   "en": "Tags of all PDFs – columns as in the tag table",
+   "fr": "Tags de tous les PDF – colonnes comme dans le tableau des tags"
+  },
+  "Projekt anlegen, öffnen oder aus P3D Tag Compliance übernehmen": {
+   "en": "Create or open a project, or take it over from P3D Tag Compliance",
+   "fr": "Créer ou ouvrir un projet, ou le reprendre de P3D Tag Compliance"
+  },
+  "Projekt-\nmodus: aus": {
+   "en": "Project\nmode: off",
+   "fr": "Mode\nprojet : non"
+  },
+  "Projekt-\ndefinitionen …": {
+   "en": "Project\ndefinitions …",
+   "fr": "Définitions\ndu projet …"
+  },
+  "Projektdefinitionen verwalten: Codelisten, Listen, Tag-Strukturen, Prüfregeln, Excel, Übernahme aus Tag Compliance": {
+   "en": "Manage project definitions: code lists, lists, tag structures, check rules, Excel, takeover from Tag Compliance",
+   "fr": "Gérer les définitions du projet : listes de codes, listes, structures de tags, règles, Excel, reprise de Tag Compliance"
+  },
+  "Review-Stempel und „NUR ZUM REVIEW“ in PDF": {
+   "en": "Review stamp and “FOR REVIEW ONLY” in PDF",
+   "fr": "Cachet de revue et « POUR REVUE UNIQUEMENT » dans le PDF"
+  },
+  "Redline-, Multi-Tag- und Kommentar-PDF: Stempel „Automatischer Review“ (Bereich, Benutzer, Datum, Legende) oben rechts und „NUR ZUM REVIEW“ über dem Plankopf": {
+   "en": "Redline, multi tag and comment PDF: stamp “Automated review” (scope, user, date, legend) top right and “FOR REVIEW ONLY” above the title block",
+   "fr": "PDF redline, multi-tag et commentaires : cachet « Revue automatique » (portée, utilisateur, date, légende) en haut à droite et « POUR REVUE UNIQUEMENT » au-dessus du cartouche"
+  },
+  "Liste\nimportieren": {
+   "en": "Import\nlist",
+   "fr": "Importer\nune liste"
+  },
+  "Tabellenprofil speichern …": {
+   "en": "Save table profile …",
+   "fr": "Enregistrer le profil de tableaux …"
+  },
+  "Tabellenprofil laden …": {
+   "en": "Load table profile …",
+   "fr": "Charger un profil de tableaux …"
+  },
+  "Ansicht aller Tabellen (Spalten, Breiten, Sortierung, Filter) als Datei speichern oder laden": {
+   "en": "Save or load the view of all tables (columns, widths, sorting, filters) as a file",
+   "fr": "Enregistrer ou charger la vue de tous les tableaux (colonnes, largeurs, tri, filtres) dans un fichier"
+  },
+  "Prüftypen:\nalle": {
+   "en": "Check types:\nall",
+   "fr": "Types :\ntous"
+  },
+  "Prüftypen wählen: Vorfilter für die gesamte Prüfung (z. B. nur Equipment oder nur Instrument)": {
+   "en": "Choose check types: pre-filter for the whole check (e.g. only equipment or only instruments)",
+   "fr": "Choisir les types contrôlés : préfiltre de tout le contrôle (p. ex. seulement équipements ou instruments)"
+  },
+  "Nur Projekt-\nabweichungen": {
+   "en": "Project\ndeviations only",
+   "fr": "Écarts du\nprojet seuls"
+  },
+  "Review-Tabelle: PDF-Tags mit der Importtabelle abgleichen (OK, Nicht in Liste, Fehlt im PDF, Zeichnung nicht gescannt)": {
+   "en": "Review table: compare PDF tags with the import table (OK, not in list, missing in PDF, drawing not scanned)",
+   "fr": "Tableau de revue : comparer les tags PDF à la table d'import (OK, absent de la liste, manquant dans le PDF, plan non analysé)"
+  },
+  "Web-Server\naus": {
+   "en": "Web server\noff",
+   "fr": "Serveur web\narrêté"
+  },
+  "HTTPS\naus": {
+   "en": "HTTPS\noff",
+   "fr": "HTTPS\nnon"
+  },
+  "Web-Server verschlüsselt starten (https://). Ohne eigenes Zertifikat wird ein selbstsigniertes erzeugt; die Browser warnen dann, bis ihm vertraut wird.": {
+   "en": "Start the web server encrypted (https://). Without your own certificate a self-signed one is created; browsers warn until it is trusted.",
+   "fr": "Démarrer le serveur web chiffré (https://). Sans certificat propre, un certificat auto-signé est créé ; les navigateurs avertissent tant qu'il n'est pas approuvé."
+  },
+  "Im Browser\nöffnen": {
+   "en": "Open in\nbrowser",
+   "fr": "Ouvrir dans le\nnavigateur"
+  },
+  "Web-Version auf diesem PC im Browser öffnen (startet den Server bei Bedarf)": {
+   "en": "Open the web version on this PC in the browser (starts the server if needed)",
+   "fr": "Ouvrir la version web sur ce PC dans le navigateur (démarre le serveur si besoin)"
+  },
+  "Offline-HTML-Bericht (markierte oder alle PDFs): eine HTML-Datei mit Tabellen, Viewer, Audit-Spalten, Redline-PDF und Review-Excel – ohne Server, zum Weitergeben per Mail, Freigabe oder SharePoint": {
+   "en": "Offline HTML report (selected or all PDFs): one HTML file with tables, viewer, audit columns, redline PDF and review Excel – without a server, to pass on by mail, share or SharePoint",
+   "fr": "Rapport HTML hors ligne (PDF sélectionnés ou tous) : un seul fichier HTML avec tableaux, visionneuse, colonnes d'audit, PDF redline et Excel de revue – sans serveur, à transmettre par mail, partage ou SharePoint"
+  },
+  "{0} von {1} PDF(s) werden geprüft.": {
+   "en": "{0} of {1} PDF(s) are checked.",
+   "fr": "{0} PDF sur {1} sont contrôlés."
+  },
+  "Excel-Liste importieren …": {
+   "en": "Import Excel list …",
+   "fr": "Importer une liste Excel …"
+  },
+  "Review-Tabelle (Prüfergebnisse) …": {
+   "en": "Review table (check results) …",
+   "fr": "Tableau de revue (résultats) …"
+  },
+  "Importtabelle entfernen? Die Datenlink-Spalten verschwinden aus den Tabellen (die Excel-Datei bleibt unverändert).": {
+   "en": "Remove import table? The data link columns disappear from the tables (the Excel file stays unchanged).",
+   "fr": "Supprimer la table d'import ? Les colonnes de lien disparaissent des tableaux (le fichier Excel reste inchangé)."
+  },
+  "Ordner mit PDF-Plots wählen": {
+   "en": "Select folder with PDF plots",
+   "fr": "Choisir le dossier des tracés PDF"
+  },
+  "PDF-Plots wählen": {
+   "en": "Select PDF plots",
+   "fr": "Choisir des tracés PDF"
+  },
+  "auf der Ebene „{0}“": {
+   "en": "on layer “{0}”",
+   "fr": "sur le calque « {0} »"
+  },
+  "ohne eigene Ebene": {
+   "en": "without a separate layer",
+   "fr": "sans calque séparé"
+  },
+  "werden mit eingelesen": {
+   "en": "are read in",
+   "fr": "sont lus"
+  },
+  "werden nicht eingelesen": {
+   "en": "are not read in",
+   "fr": "ne sont pas lus"
+  },
+  "Redline-PDF speichern": {
+   "en": "Save redline PDF",
+   "fr": "Enregistrer le PDF redline"
+  },
+  "Gespeichert:\n{0}\n\n{1} Kommentar(e){2}\n\nPDF öffnen?": {
+   "en": "Saved:\n{0}\n\n{1} comment(s){2}\n\nOpen PDF?",
+   "fr": "Enregistré :\n{0}\n\n{1} commentaire(s){2}\n\nOuvrir le PDF ?"
+  },
+  "{0} Datei(en), {1} Fundstelle(n) markiert:\n{2}{3}\n\n{4} öffnen?": {
+   "en": "{0} file(s), {1} occurrence(s) marked:\n{2}{3}\n\nOpen {4}?",
+   "fr": "{0} fichier(s), {1} occurrence(s) marquée(s) :\n{2}{3}\n\nOuvrir {4} ?"
+  },
+  "Welche PDFs ausgeben?\n\nKorrekte Tags werden in jeder Ausgabe grün umrahmt.": {
+   "en": "Which PDFs should be output?\n\nCorrect tags get a green frame in every output.",
+   "fr": "Quels PDF produire ?\n\nLes tags corrects sont encadrés en vert dans chaque sortie."
+  },
+  "Nur PDFs mit Multi-Tags": {
+   "en": "Only PDFs with multi tags",
+   "fr": "Seulement les PDF avec multi-tags"
+  },
+  "Alle {0} PDFs": {
+   "en": "All {0} PDFs",
+   "fr": "Les {0} PDF"
+  },
+  "Review-Excel speichern": {
+   "en": "Save review Excel",
+   "fr": "Enregistrer l'Excel de revue"
+  },
+  "Gespeichert:\n{0}\n\nDatei öffnen?": {
+   "en": "Saved:\n{0}\n\nOpen file?",
+   "fr": "Enregistré :\n{0}\n\nOuvrir le fichier ?"
+  },
+  "\nDoppelte Tags: {0}\nOrdner: {1}": {
+   "en": "\nDuplicate tags: {0}\nFolder: {1}",
+   "fr": "\nTags en double : {0}\nDossier : {1}"
+  },
+  "Review: {0} PDF(s), {1} Datei(en) – {2}": {
+   "en": "Review: {0} PDF(s), {1} file(s) – {2}",
+   "fr": "Revue : {0} PDF, {1} fichier(s) – {2}"
+  },
+  "Standard (ohne Projektdefinitionen)": {
+   "en": "Standard (without project definitions)",
+   "fr": "Standard (sans définitions de projet)"
+  },
+  "Für den Projektmodus ist noch kein Projekt gewählt.\n\nProjektdefinitionen aus P3D Tag Compliance übernehmen, ein vorhandenes Projekt öffnen oder ein neues anlegen?": {
+   "en": "No project has been selected for project mode yet.\n\nTake over project definitions from P3D Tag Compliance, open an existing project or create a new one?",
+   "fr": "Aucun projet n'est encore choisi pour le mode projet.\n\nReprendre les définitions de P3D Tag Compliance, ouvrir un projet existant ou en créer un ?"
+  },
+  "Aus Tag Compliance …": {
+   "en": "From Tag Compliance …",
+   "fr": "Depuis Tag Compliance …"
+  },
+  "Projekt öffnen …": {
+   "en": "Open project …",
+   "fr": "Ouvrir un projet …"
+  },
+  "Neues Projekt …": {
+   "en": "New project …",
+   "fr": "Nouveau projet …"
+  },
+  "Aus Tag Compliance übernehmen …": {
+   "en": "Take over from Tag Compliance …",
+   "fr": "Reprendre de Tag Compliance …"
+  },
+  "Projekt speichern (mit allen Einstellungen)": {
+   "en": "Save project (with all settings)",
+   "fr": "Enregistrer le projet (avec tous les paramètres)"
+  },
+  "Projekt speichern unter …": {
+   "en": "Save project as …",
+   "fr": "Enregistrer le projet sous …"
+  },
+  "Projektordner öffnen": {
+   "en": "Open project folder",
+   "fr": "Ouvrir le dossier du projet"
+  },
+  "Projekt „{0}“ mit allen Einstellungen gespeichert.": {
+   "en": "Project “{0}” saved with all settings.",
+   "fr": "Projet « {0} » enregistré avec tous les paramètres."
+  },
+  "Projekt speichern unter": {
+   "en": "Save project as",
+   "fr": "Enregistrer le projet sous"
+  },
+  "Einstellungen des Projekts „{0}“ geladen.": {
+   "en": "Settings of project “{0}” loaded.",
+   "fr": "Paramètres du projet « {0} » chargés."
+  },
+  "\n\nHTTPS-Zertifikat: {0}\nBei einem selbstsignierten Zertifikat warnt der Browser, bis ihm vertraut wird.": {
+   "en": "\n\nHTTPS certificate: {0}\nWith a self-signed certificate the browser warns until it is trusted.",
+   "fr": "\n\nCertificat HTTPS : {0}\nAvec un certificat auto-signé, le navigateur avertit tant qu'il n'est pas approuvé."
+  },
+  "Der Web-Server läuft.": {
+   "en": "The web server is running.",
+   "fr": "Le serveur web fonctionne."
+  },
+  "Auf Port {0} läuft bereits ein Web-Server (z. B. aus dem Launcher oder start_web_server.bat) – er wird genutzt.": {
+   "en": "A web server is already running on port {0} (e.g. from the launcher or start_web_server.bat) – it is used.",
+   "fr": "Un serveur web fonctionne déjà sur le port {0} (p. ex. via le lanceur ou start_web_server.bat) – il est utilisé."
+  },
+  "{0}\n\nAdressen für Kollegen im Firmennetz:\n{1}{2}\n\nQuellordner: Einstellungen › Pfade dieses PCs. Der Server läuft, bis du ihn hier ausschaltest oder die App schließt.": {
+   "en": "{0}\n\nAddresses for colleagues on the company network:\n{1}{2}\n\nSource folders: Settings › Paths of this PC. The server runs until you switch it off here or close the app.",
+   "fr": "{0}\n\nAdresses pour les collègues sur le réseau de l'entreprise :\n{1}{2}\n\nDossiers source : Paramètres › Chemins de ce PC. Le serveur fonctionne jusqu'à son arrêt ici ou la fermeture de l'application."
+  },
+  "Offline-Bericht speichern": {
+   "en": "Save offline report",
+   "fr": "Enregistrer le rapport hors ligne"
+  },
+  "Offline-Bericht wird erstellt …": {
+   "en": "Creating offline report …",
+   "fr": "Création du rapport hors ligne …"
+  },
+  "Doppelter Tag: {0}× in der PDF": {
+   "en": "Duplicate tag: {0}× in the PDF",
+   "fr": "Tag en double : {0}× dans le PDF"
+  },
+  "Aktiv: alle": {
+   "en": "Active: all",
+   "fr": "Actifs : tous"
+  },
+  "Alle angezeigten PDFs zum Prüfen anhaken": {
+   "en": "Tick all shown PDFs for checking",
+   "fr": "Cocher tous les PDF affichés pour le contrôle"
+  },
+  "Aktiv: keine": {
+   "en": "Active: none",
+   "fr": "Actifs : aucun"
+  },
+  "Keine PDF angezeigt.": {
+   "en": "No PDF shown.",
+   "fr": "Aucun PDF affiché."
+  },
+  "Dafür braucht es eine PDF und eine Importliste mit Datenlink 2.": {
+   "en": "This needs a PDF and an import list with data link 2.",
+   "fr": "Il faut un PDF et une liste d'import avec le lien de données 2."
+  },
+  "2TAG eingeschaltet: „?“ am Ende eines Listen-Tags zählt beim Abgleich nicht.": {
+   "en": "2TAG on: a “?” at the end of a list tag does not count in the comparison.",
+   "fr": "2TAG activé : un « ? » à la fin d'un tag de liste ne compte pas dans la comparaison."
+  },
+  "Kommentare bearbeiten braucht eine Importliste mit Datenlink 2.": {
+   "en": "Editing comments needs an import list with data link 2.",
+   "fr": "La modification des commentaires nécessite une liste d'import avec le lien 2."
+  },
+  "Abgleich Tag-Tabelle ↔ Importliste: {0}": {
+   "en": "Comparison tag table ↔ import list: {0}",
+   "fr": "Comparaison tableau des tags ↔ liste d'import : {0}"
+  },
+  "Autofill OK ausgeschaltet.": {
+   "en": "Autofill OK switched off.",
+   "fr": "Autofill OK désactivé."
+  },
+  "Autofill OK: zuerst eine PDF wählen.": {
+   "en": "Autofill OK: select a PDF first.",
+   "fr": "Autofill OK : choisir d'abord un PDF."
+  },
+  "Autofill OK: {0} Tag(s) ausgefüllt – zum Übernehmen Speichern.": {
+   "en": "Autofill OK: {0} tag(s) filled in – save to apply.",
+   "fr": "Autofill OK : {0} tag(s) remplis – enregistrer pour appliquer."
+  },
+  "Autofill OK: keine OK-Werte zum Ausfüllen.": {
+   "en": "Autofill OK: no OK values to fill in.",
+   "fr": "Autofill OK : aucune valeur OK à remplir."
+  },
+  "Importspalten: erst eine Liste importieren und in der Tag-Tabelle per Rechtsklick auf den Spaltenkopf das Datenlink-Feld setzen.": {
+   "en": "Import columns: first import a list and set the data link field in the tag table by right-clicking a column header.",
+   "fr": "Colonnes d'import : importer d'abord une liste et définir le champ de lien dans le tableau des tags par clic droit sur un en-tête."
+  },
+  "Link aufheben (Datenlink-Feld „{0}“ der Tag-Tabelle)": {
+   "en": "Remove link (data link field “{0}” of the tag table)",
+   "fr": "Supprimer le lien (champ de lien « {0} » du tableau des tags)"
+  },
+  "Link aufheben (kein Datenlink-Feld gesetzt)": {
+   "en": "Remove link (no data link field set)",
+   "fr": "Supprimer le lien (aucun champ de lien défini)"
+  },
+  "Bearbeiten-Modus: Doppelklick oder Tippen in Review … WPO; Datum und User werden automatisch gesetzt.": {
+   "en": "Edit mode: double-click or type in Review … WPO; date and user are set automatically.",
+   "fr": "Mode édition : double-clic ou saisie dans Review … WPO ; date et utilisateur sont renseignés automatiquement."
+  },
+  "Bearbeiten-Modus aus": {
+   "en": "Edit mode off",
+   "fr": "Mode édition désactivé"
+  },
+  "{0} Zelle(n) geändert – zum Übernehmen Speichern.": {
+   "en": "{0} cell(s) changed – save to apply.",
+   "fr": "{0} cellule(s) modifiée(s) – enregistrer pour appliquer."
+  },
+  "{0} Tag(s) {1} – zum Übernehmen Speichern. Rechtsklick › „Aus dem Review genommene zeigen“ zeigt sie wieder an.": {
+   "en": "{0} tag(s) {1} – save to apply. Right-click › “Show items removed from review” shows them again.",
+   "fr": "{0} tag(s) {1} – enregistrer pour appliquer. Clic droit › « Afficher les éléments retirés de la revue » les réaffiche."
+  },
+  "Die PDF selbst wird nicht verändert (nur gelesen).": {
+   "en": "The PDF itself is not changed (read only).",
+   "fr": "Le PDF lui-même n'est pas modifié (lecture seule)."
+  },
+  "PDF wird geladen": {
+   "en": "Loading PDF",
+   "fr": "Chargement du PDF"
+  },
+  "Tag-Tabelle lesen: {0} ({1} Tags)": {
+   "en": "Reading tag table: {0} ({1} tags)",
+   "fr": "Lecture du tableau des tags : {0} ({1} tags)"
+  },
+  "PDF öffnen und anzeigen: {0} ({1} Seite(n))": {
+   "en": "Opening and showing PDF: {0} ({1} page(s))",
+   "fr": "Ouverture et affichage du PDF : {0} ({1} page(s))"
+  },
+  "Für die Review-Tabelle zuerst eine Excel-Liste importieren und in der Tag-Tabelle per Rechtsklick auf den Spaltenkopf das Datenlink-Feld setzen (Datenlink 2, optional Datenlink 1 in der Dateiliste).": {
+   "en": "For the review table, first import an Excel list and set the data link field in the tag table by right-clicking a column header (data link 2, optionally data link 1 in the file list).",
+   "fr": "Pour le tableau de revue, importer d'abord une liste Excel et définir le champ de lien dans le tableau des tags par clic droit sur un en-tête (lien 2, éventuellement lien 1 dans la liste des fichiers)."
+  },
+  "Review-Tabelle wird erzeugt": {
+   "en": "Creating review table",
+   "fr": "Création du tableau de revue"
+  },
+  "Tabelle anzeigen ({0} Zeilen)": {
+   "en": "Showing table ({0} rows)",
+   "fr": "Affichage du tableau ({0} lignes)"
+  },
+  "Tabelle mit Importliste wird erzeugt": {
+   "en": "Creating table with import list",
+   "fr": "Création du tableau avec la liste d'import"
+  },
+  "Dateiliste verknüpfen ({0} PDFs)": {
+   "en": "Linking file list ({0} PDFs)",
+   "fr": "Liaison de la liste des fichiers ({0} PDF)"
+  },
+  "„{0}“ lesen ({1} von {2})": {
+   "en": "Reading “{0}” ({1} of {2})",
+   "fr": "Lecture de « {0} » ({1} sur {2})"
+  },
+  "Tabellen werden geladen": {
+   "en": "Loading tables",
+   "fr": "Chargement des tableaux"
+  },
+  "{0}{1} PDF(s), {2} Tags, {3} Fehler": {
+   "en": "{0}{1} PDF(s), {2} tags, {3} errors",
+   "fr": "{0}{1} PDF, {2} tags, {3} erreurs"
+  },
+  "Noch keine PDFs gescannt.": {
+   "en": "No PDFs scanned yet.",
+   "fr": "Aucun PDF encore analysé."
+  },
+  "Gespeichert:\n{0}\n\nOrdner öffnen?": {
+   "en": "Saved:\n{0}\n\nOpen folder?",
+   "fr": "Enregistré :\n{0}\n\nOuvrir le dossier ?"
+  },
+  "Bitte zuerst eine PDF in der Dateiliste wählen.": {
+   "en": "Please select a PDF in the file list first.",
+   "fr": "Veuillez d'abord choisir un PDF dans la liste."
+  },
+  "Zuerst eine Excel-Liste importieren und in der Tag-Tabelle per Rechtsklick auf den Spaltenkopf das Datenlink-Feld setzen (Datenlink 2).": {
+   "en": "First import an Excel list and set the data link field in the tag table by right-clicking a column header (data link 2).",
+   "fr": "Importer d'abord une liste Excel et définir le champ de lien dans le tableau des tags par clic droit sur un en-tête (lien 2)."
+  },
+  "Noch keine PDFs eingelesen.": {
+   "en": "No PDFs read in yet.",
+   "fr": "Aucun PDF encore lu."
+  },
+  "Für welche PDFs die kommentierte Kopie erzeugen?": {
+   "en": "For which PDFs should the commented copy be created?",
+   "fr": "Pour quels PDF créer la copie commentée ?"
+  },
+  "Nur gewählte PDF": {
+   "en": "Selected PDF only",
+   "fr": "PDF choisi seulement"
+  },
+  "Alle PDFs ({0})": {
+   "en": "All PDFs ({0})",
+   "fr": "Tous les PDF ({0})"
+  },
+  "Multi-Tag-PDF speichern": {
+   "en": "Save multi tag PDF",
+   "fr": "Enregistrer le PDF multi-tag"
+  },
+  "Ordner für die Multi-Tag-PDFs": {
+   "en": "Folder for the multi tag PDFs",
+   "fr": "Dossier des PDF multi-tag"
+  },
+  "\n\nFehler:\n": {
+   "en": "\n\nErrors:\n",
+   "fr": "\n\nErreurs :\n"
+  },
+  "Multi-Tags werden gesucht": {
+   "en": "Searching for multi tags",
+   "fr": "Recherche des multi-tags"
+  },
+  "Multi-Tag-PDF wird erzeugt": {
+   "en": "Creating multi tag PDF",
+   "fr": "Création du PDF multi-tag"
+  },
+  "Noch keine PDFs eingelesen (Quellordner scannen, Ordner oder Dateien öffnen).": {
+   "en": "No PDFs read in yet (scan source folders, open folder or files).",
+   "fr": "Aucun PDF encore lu (analyser les dossiers source, ouvrir un dossier ou des fichiers)."
+  },
+  "Keine PDF ist zum Prüfen angehakt bzw. vom Namensfilter angezeigt.": {
+   "en": "No PDF is ticked for checking or shown by the name filter.",
+   "fr": "Aucun PDF n'est coché pour le contrôle ou affiché par le filtre de nom."
+  },
+  "„{0}“ ({1} von {2})": {
+   "en": "“{0}” ({1} of {2})",
+   "fr": "« {0} » ({1} sur {2})"
+  },
+  "\n\nOrdner öffnen?": {
+   "en": "\n\nOpen folder?",
+   "fr": "\n\nOuvrir le dossier ?"
+  },
+  "Tabellen-Vorschau wird erzeugt": {
+   "en": "Creating table preview",
+   "fr": "Création de l'aperçu du tableau"
+  },
+  "Projekt-\nmodus: an": {
+   "en": "Project\nmode: on",
+   "fr": "Mode\nprojet : oui"
+  },
+  "Projekt gespeichert unter „{0}“: {1}": {
+   "en": "Project saved as “{0}”: {1}",
+   "fr": "Projet enregistré sous « {0} » : {1}"
+  },
+  "Projektdefinitionen gespeichert – Prüfung aktualisiert.": {
+   "en": "Project definitions saved – check updated.",
+   "fr": "Définitions du projet enregistrées – contrôle actualisé."
+  },
+  "Der Web-Server startet mit {0}://": {
+   "en": "The web server starts with {0}://",
+   "fr": "Le serveur web démarre avec {0}://"
+  },
+  "Gespeichert ({0} MB):\n{1}\n\nJetzt im Browser öffnen?": {
+   "en": "Saved ({0} MB):\n{1}\n\nOpen in the browser now?",
+   "fr": "Enregistré ({0} Mo) :\n{1}\n\nOuvrir maintenant dans le navigateur ?"
+  },
+  "\nDoppelklick: alle PDFs mit diesem Tag (Multi-Review-Viewer)": {
+   "en": "\nDouble-click: all PDFs with this tag (multi review viewer)",
+   "fr": "\nDouble-clic : tous les PDF avec ce tag (visionneuse multi-revue)"
+  },
+  "PDF konnte nicht geschrieben werden:\n{0}": {
+   "en": "PDF could not be written:\n{0}",
+   "fr": "Impossible d'écrire le PDF :\n{0}"
+  },
+  "{0} Eintrag/Einträge: mit der Maus ziehen, Rechtsklick = Position zurücksetzen.": {
+   "en": "{0} entry/entries: drag with the mouse, right-click = reset position.",
+   "fr": "{0} entrée(s) : faire glisser à la souris, clic droit = réinitialiser la position."
+  },
+  "Keine Einträge in dieser PDF.": {
+   "en": "No entries in this PDF.",
+   "fr": "Aucune entrée dans ce PDF."
+  },
+  "Stempel nicht darstellbar: {0}": {
+   "en": "Stamp cannot be displayed: {0}",
+   "fr": "Impossible d'afficher le cachet : {0}"
+  },
+  "Einträge nicht darstellbar: {0}": {
+   "en": "Entries cannot be displayed: {0}",
+   "fr": "Impossible d'afficher les entrées : {0}"
+  },
+  " (wirkt, sobald Datenlink 2 aktiv ist)": {
+   "en": " (takes effect once data link 2 is active)",
+   "fr": " (agit dès que le lien de données 2 est actif)"
+  },
+  "Zeile(n) aus Review nehmen ({0})": {
+   "en": "Remove row(s) from review ({0})",
+   "fr": "Retirer la ou les lignes de la revue ({0})"
+  },
+  "Zeile(n) wiederherstellen ({0})": {
+   "en": "Restore row(s) ({0})",
+   "fr": "Restaurer la ou les lignes ({0})"
+  },
+  "Review konnte nicht gespeichert werden:\n{0}": {
+   "en": "Review could not be saved:\n{0}",
+   "fr": "Impossible d'enregistrer la revue :\n{0}"
+  },
+  "Ungespeicherte Review-Einträge für „{0}“ speichern?\n\nGespeichert wird ein neuer Stand mit Zeitstempel ": {
+   "en": "Save unsaved review entries for “{0}”?\n\nA new version with timestamp is saved ",
+   "fr": "Enregistrer les entrées de revue non enregistrées pour « {0} » ?\n\nUne nouvelle version horodatée est enregistrée"
+  },
+  "Markiert. Doppelklick lädt die PDF.": {
+   "en": "Marked. Double-click loads the PDF.",
+   "fr": "Marqué. Un double-clic charge le PDF."
+  },
+  "PDF-Tags mit der Importtabelle abgleichen ({0} PDFs)": {
+   "en": "Comparing PDF tags with the import table ({0} PDFs)",
+   "fr": "Comparaison des tags PDF avec la table d'import ({0} PDF)"
+  },
+  "PROJEKT": {
+   "en": "PROJECT",
+   "fr": "PROJET"
+  },
+  "Prüftypen:\n": {
+   "en": "Check types:\n",
+   "fr": "Types contrôlés :\n"
+  },
+  "Datenlink prüfen: gemeinsame Werte mit der Importtabelle": {
+   "en": "Checking data link: common values with the import table",
+   "fr": "Vérification du lien : valeurs communes avec la table d'import"
+  },
+  "Tag-Tabelle verknüpfen und anzeigen": {
+   "en": "Linking and showing tag table",
+   "fr": "Liaison et affichage du tableau des tags"
+  },
+  "Datenlink {0}: Keine Übereinstimmung zwischen Tabelle {1} „{2}“ und der Importtabelle „{3}“ ({4} Werte geprüft).\nBeispiel Tool: „{5}“ · Beispiele Importtabelle: {6}\nBitte im Kachel-Editor die Datenlink-Spalte bzw. per Rechtsklick auf den Spaltenkopf das Datenlink-Feld prüfen.": {
+   "en": "Data link {0}: no match between table {1} “{2}” and the import table “{3}” ({4} values checked).\nTool example: “{5}” · import table examples: {6}\nPlease check the data link column in the tile editor or the data link field via right-click on the column header.",
+   "fr": "Lien de données {0} : aucune correspondance entre le tableau {1} « {2} » et la table d'import « {3} » ({4} valeurs vérifiées).\nExemple outil : « {5} » · exemples table d'import : {6}\nVérifier la colonne de lien dans l'éditeur à tuiles ou le champ de lien par clic droit sur l'en-tête."
+  },
+  "Kein aktiver Quellordner vorhanden. Bitte unter „Pfade“ einen Ordner hinzufügen oder anhaken, oder „Ordner öffnen“ nutzen.": {
+   "en": "No active source folder. Please add or tick a folder under “Paths”, or use “Open folder”.",
+   "fr": "Aucun dossier source actif. Ajouter ou cocher un dossier sous « Chemins », ou utiliser « Ouvrir un dossier »."
+  },
+  "Dateiliste und „Alle Tags“ aufbauen ({0} PDFs, {1} Tags)": {
+   "en": "Building file list and “All tags” ({0} PDFs, {1} tags)",
+   "fr": "Construction de la liste des fichiers et de « Tous les tags » ({0} PDF, {1} tags)"
+  },
+  " – {0} unverändert aus dem Projekt übernommen": {
+   "en": " – {0} taken over unchanged from the project",
+   "fr": " – {0} repris tels quels du projet"
+  },
+  "Redline-PDF konnte nicht geschrieben werden:\n{0}": {
+   "en": "Redline PDF could not be written:\n{0}",
+   "fr": "Impossible d'écrire le PDF redline :\n{0}"
+  },
+  "Ausgabe nicht möglich:\n{0}": {
+   "en": "Output not possible:\n{0}",
+   "fr": "Sortie impossible :\n{0}"
+  },
+  "Nichts zu markieren – keine Datei erzeugt.": {
+   "en": "Nothing to mark – no file created.",
+   "fr": "Rien à marquer – aucun fichier créé."
+  },
+  "Review-Excel konnte nicht geschrieben werden:\n{0}": {
+   "en": "Review Excel could not be written:\n{0}",
+   "fr": "Impossible d'écrire l'Excel de revue :\n{0}"
+  },
+  "{0} PDF(s) geprüft: keine mit Multi-Tags.\nEs wurde keine Datei erzeugt.": {
+   "en": "{0} PDF(s) checked: none with multi tags.\nNo file was created.",
+   "fr": "{0} PDF contrôlés : aucun avec multi-tags.\nAucun fichier n'a été créé."
+  },
+  "{0} Datei(en) erzeugt": {
+   "en": "{0} file(s) created",
+   "fr": "{0} fichier(s) créé(s)"
+  },
+  "Tags aller PDFs mit den Spalten der Tag-Tabelle ({0} PDFs)": {
+   "en": "Tags of all PDFs with the columns of the tag table ({0} PDFs)",
+   "fr": "Tags de tous les PDF avec les colonnes du tableau des tags ({0} PDF)"
+  },
+  "Projekt konnte nicht geöffnet werden:\n{0}": {
+   "en": "Project could not be opened:\n{0}",
+   "fr": "Impossible d'ouvrir le projet :\n{0}"
+  },
+  "Projekt konnte nicht automatisch gespeichert werden: {0}": {
+   "en": "Project could not be saved automatically: {0}",
+   "fr": "Impossible d'enregistrer automatiquement le projet : {0}"
+  },
+  "Projektmodus aus: Standard ohne Projektdefinitionen": {
+   "en": "Project mode off: standard without project definitions",
+   "fr": "Mode projet désactivé : standard sans définitions"
+  },
+  "Projekt speichern": {
+   "en": "Save project",
+   "fr": "Enregistrer le projet"
+  },
+  "Das Projekt ließ sich nicht speichern:\n{0}": {
+   "en": "The project could not be saved:\n{0}",
+   "fr": "Impossible d'enregistrer le projet :\n{0}"
+  },
+  "Projekt laden": {
+   "en": "Load project",
+   "fr": "Charger le projet"
+  },
+  "Das Projekt „{0}“ hat gespeicherte Einstellungen (Stand {1}).\nEinstellungen laden? Die aktuellen Einstellungen werden ersetzt. Bei „Nein“ übernimmt das Projekt die aktuellen Einstellungen.": {
+   "en": "The project “{0}” has saved settings (as of {1}).\nLoad settings? The current settings are replaced. With “No” the project takes over the current settings.",
+   "fr": "Le projet « {0} » a des paramètres enregistrés (état {1}).\nCharger les paramètres ? Les paramètres actuels sont remplacés. Avec « Non », le projet reprend les paramètres actuels."
+  },
+  "{0} PDFs ergeben etwa {1} MB (ohne Redline). Trotzdem erstellen?\n\nTipp: nur die benötigten PDFs markieren.": {
+   "en": "{0} PDFs give about {1} MB (without redline). Create anyway?\n\nTip: select only the PDFs you need.",
+   "fr": "{0} PDF donnent environ {1} Mo (sans redline). Créer quand même ?\n\nConseil : ne sélectionner que les PDF nécessaires."
+  },
+  "Bericht konnte nicht erstellt werden:\n{0}": {
+   "en": "Report could not be created:\n{0}",
+   "fr": "Impossible de créer le rapport :\n{0}"
+  },
+  "„{0}“ in markierte Zeilen übernehmen": {
+   "en": "Apply “{0}” to selected rows",
+   "fr": "Appliquer « {0} » aux lignes sélectionnées"
+  },
+  "in der Projekt-Datenbank. ": {
+   "en": "in the project database. ",
+   "fr": "dans la base du projet."
+  },
+  "im Review-Ordner des Tools. ": {
+   "en": "in the tool's review folder. ",
+   "fr": "dans le dossier de revue de l'outil."
+  },
+  "ABWEICHUNGEN": {
+   "en": "DEVIATIONS",
+   "fr": "ÉCARTS"
+  },
+  "MULTITAGS": {
+   "en": "MULTI TAGS",
+   "fr": "TAGS MULTIPLES"
+  },
+  "IMPORTQUELLE": {
+   "en": "IMPORT SOURCE",
+   "fr": "SOURCE IMPORT"
+  },
+  "Blatt": {
+   "en": "sheet",
+   "fr": "feuille"
+  },
+  "Excel öffnen": {
+   "en": "Open Excel",
+   "fr": "Ouvrir Excel"
+  },
+  "Excel-Importliste öffnen": {
+   "en": "Open Excel import list",
+   "fr": "Ouvrir la liste d'import Excel"
+  },
+  "PDF-Quellordner öffnen": {
+   "en": "Open PDF source folder",
+   "fr": "Ouvrir le dossier source des PDF"
+  },
+  "Datei nicht gefunden:\n{0}": {
+   "en": "File not found:\n{0}",
+   "fr": "Fichier introuvable :\n{0}"
+  },
+  "Nicht gefunden:\n{0}": {
+   "en": "Not found:\n{0}",
+   "fr": "Introuvable :\n{0}"
+  },
+  "PRÜFTYPEN": {
+   "en": "CHECK TYPES",
+   "fr": "TYPES CONTRÔLÉS"
+  },
+  "AUSWAHL": {
+   "en": "SELECTION",
+   "fr": "SÉLECTION"
+  },
+  "In der Tag-Tabelle ist ein Filter aktiv: {0} von {1} Tags sichtbar": {
+   "en": "A filter is active in the tag table: {0} of {1} tags visible",
+   "fr": "Un filtre est actif dans le tableau des tags : {0} tags sur {1} visibles"
+  },
+  " (Nur Abweichungen)": {
+   "en": " (deviations only)",
+   "fr": " (écarts uniquement)"
+  },
+  "(noch keine Projekte)": {
+   "en": "(no projects yet)",
+   "fr": "(pas encore de projet)"
+  },
+  "Das Projekt hat andere Quellordner.\nJetzt einlesen?\n\n": {
+   "en": "The project has other source folders.\nRead them in now?\n\n",
+   "fr": "Le projet a d'autres dossiers source.\nLes lire maintenant ?\n\n"
+  },
+  "aus dem Review genommen": {
+   "en": "removed from review",
+   "fr": "retiré(s) de la revue"
+  },
+  " (Nur doppelte)": {
+   "en": " (duplicates only)",
+   "fr": " (doublons uniquement)"
+  },
+  "{0} PDF(s) geprüft, ": {
+   "en": "{0} PDF(s) checked, ",
+   "fr": "{0} PDF contrôlés,"
+  },
+  "davon {0} mit Multi-Tags, ": {
+   "en": "of which {0} with multi tags, ",
+   "fr": "dont {0} avec multi-tags, "
+  },
+  " – Zeichnung nicht gescannt": {
+   "en": " – drawing not scanned",
+   "fr": " – plan non analysé"
+  },
+  "Rote Review-Einträge zeigen und mit der Maus auf freie Flächen ziehen\n(Rechtsklick: Position zurücksetzen). Gilt auch für die Multi-Tag-PDF.": {
+   "en": "Show red review entries and drag them with the mouse onto free areas\n(right-click: reset position). Also applies to the multi tag PDF.",
+   "fr": "Afficher les entrées de revue rouges et les faire glisser sur des zones libres\n(clic droit : réinitialiser). Vaut aussi pour le PDF multi-tag."
+  },
+  "PDF aus dem Viewer erstellen": {
+   "en": "Create PDF from the viewer",
+   "fr": "Créer un PDF depuis la visionneuse"
+  },
+  "Anordnung wie angezeigt (Ausschnitte, Rahmen, Einträge)": {
+   "en": "Arrangement as shown (sections, frames, entries)",
+   "fr": "Disposition affichée (extraits, cadres, entrées)"
+  },
+  "Ganze PDFs der sichtbaren Felder mit Kommentaren": {
+   "en": "Whole PDFs of the visible panes with comments",
+   "fr": "PDF entiers des volets visibles avec commentaires"
+  },
+  " – Tag in dieser PDF nicht gefunden": {
+   "en": " – tag not found in this PDF",
+   "fr": " – tag introuvable dans ce PDF"
+  },
+  "Keine PDF zu dieser Zeichnung eingelesen.": {
+   "en": "No PDF read in for this drawing.",
+   "fr": "Aucun PDF lu pour ce plan."
+  },
+  "Alle Vergleichs-PDFs sind eingeklappt oder geschlossen.": {
+   "en": "All comparison PDFs are collapsed or closed.",
+   "fr": "Tous les PDF de comparaison sont repliés ou fermés."
+  },
+  "Das Tag steht in der Datenbank nur auf dieser Zeichnung.": {
+   "en": "In the database the tag is only on this drawing.",
+   "fr": "Dans la base, le tag ne figure que sur ce plan."
+  },
+  "Vollbild: nur dieses Feld, die anderen klappen ein (nochmal = zurück)": {
+   "en": "Full screen: only this pane, the others collapse (again = back)",
+   "fr": "Plein écran : seulement ce volet, les autres se replient (de nouveau = retour)"
+  },
+  "Einklappen – bleibt als Reiter in der Leiste oben": {
+   "en": "Collapse – stays as a tab in the bar at the top",
+   "fr": "Replier – reste en onglet dans la barre du haut"
+  },
+  "Schließen": {
+   "en": "Close",
+   "fr": "Fermer"
+  },
+  "Wieder anzeigen\n": {
+   "en": "Show again\n",
+   "fr": "Réafficher\n"
+  },
+  "Datenordner über Umgebungsvariable {0} änderbar.": {
+   "en": "The data folder can be changed with the environment variable {0}.",
+   "fr": "Le dossier de données se change via la variable d'environnement {0}."
+  },
+  "PDF-Quellordner wählen": {
+   "en": "Select PDF source folder",
+   "fr": "Choisir un dossier source PDF"
+  },
+  "Exportordner wählen": {
+   "en": "Select export folder",
+   "fr": "Choisir le dossier d'export"
+  },
+  "Ordner nicht gefunden": {
+   "en": "Folder not found",
+   "fr": "Dossier introuvable"
+  },
+  "Ziehen = verschieben · Rechtsklick = Position zurücksetzen": {
+   "en": "Drag = move · right-click = reset position",
+   "fr": "Glisser = déplacer · clic droit = réinitialiser la position"
+  },
+  "Position zurücksetzen": {
+   "en": "Reset position",
+   "fr": "Réinitialiser la position"
+  },
+  "Alle Positionen dieser PDF zurücksetzen": {
+   "en": "Reset all positions of this PDF",
+   "fr": "Réinitialiser toutes les positions de ce PDF"
+  },
+  "Review-Stempel: ziehen = verschieben · Rechtsklick = Position zurücksetzen": {
+   "en": "Review stamp: drag = move · right-click = reset position",
+   "fr": "Cachet de revue : glisser = déplacer · clic droit = réinitialiser"
+  },
+  " (Seite {0} von {1})": {
+   "en": " (page {0} of {1})",
+   "fr": " (page {0} sur {1})"
+  },
+  " – erneut klicken oder F3 für die nächste": {
+   "en": " – click again or F3 for the next one",
+   "fr": " – cliquer de nouveau ou F3 pour le suivant"
+  },
+  "fehlerhaft: Review „Korrektur erforderlich“ oder Projekt-Befund": {
+   "en": "faulty: review “Correction required” or project finding",
+   "fr": "en défaut : revue « Correction requise » ou constat projet"
+  },
+  "Vorschau nicht möglich: {0}": {
+   "en": "Preview not possible: {0}",
+   "fr": "Aperçu impossible : {0}"
+  },
+  "Seite {0} nicht darstellbar: {1}": {
+   "en": "Page {0} cannot be displayed: {1}",
+   "fr": "Impossible d'afficher la page {0} : {1}"
+  },
+  "{0}: {1} Fundstelle(n) auf dieser Seite": {
+   "en": "{0}: {1} occurrence(s) on this page",
+   "fr": "{0} : {1} occurrence(s) sur cette page"
+  },
+  "Projekt-Datenbank (*.db);;Alle Dateien (*.*)": {
+   "en": "Project database (*.db);;All files (*.*)",
+   "fr": "Base de données du projet (*.db);;Tous les fichiers (*.*)"
+  },
+  "Quelle: Tabelle (z. B. def_function_codes), Liste mit Spalte (list:media|Medium Code (Fluid)), const:TEXT (feste Zeichen), seq:3 (laufende Nummer, 3 Stellen), free (freier Text), alnum (nur Buchstaben/Ziffern). prefix/suffix = Trennzeichen davor/danach, required/visible = yes/no. Eine Tag-Struktur = alle Zeilen mit gleichem tag_type, Reihenfolge nach pos.": {
+   "en": "Source: table (e.g. def_function_codes), list with column (list:media|Medium Code (Fluid)), const:TEXT (fixed characters), seq:3 (sequence number, 3 digits), free (free text), alnum (letters/digits only). prefix/suffix = separator before/after, required/visible = yes/no. One tag structure = all rows with the same tag_type, ordered by pos.",
+   "fr": "Source : table (p. ex. def_function_codes), liste avec colonne (list:media|Medium Code (Fluid)), const:TEXTE (caractères fixes), seq:3 (numéro d'ordre, 3 chiffres), free (texte libre), alnum (lettres/chiffres seuls). prefix/suffix = séparateur avant/après, required/visible = yes/no. Une structure de tag = toutes les lignes de même tag_type, triées par pos."
+  },
+  "from_char = falsches Trennzeichen, to_char = richtiges (Projektregel aus Tag Compliance). Passt ein Tag erst nach dem Ersetzen, nennt die Prüfung die Trennzeichen-Regel.": {
+   "en": "from_char = wrong separator, to_char = correct one (project rule from Tag Compliance). If a tag only matches after replacing, the check names the separator rule.",
+   "fr": "from_char = séparateur erroné, to_char = correct (règle projet de Tag Compliance). Si un tag ne correspond qu'après remplacement, le contrôle cite la règle de séparateur."
+  },
+  "Aus P3D Tag Compliance übernommen: {0} Tabellen/Listen, {1} Zeilen.\nDie Quelle wurde nur gelesen. Die Prüfregeln des PDF Readers bleiben erhalten.": {
+   "en": "Taken over from P3D Tag Compliance: {0} tables/lists, {1} rows.\nThe source was only read. The PDF Reader's check rules are kept.",
+   "fr": "Repris de P3D Tag Compliance : {0} tables/listes, {1} lignes.\nLa source a seulement été lue. Les règles de contrôle du PDF Reader sont conservées."
+  },
+  "); tag_type = Tag-Struktur mit Segmenten (Tabelle „Tag segments“). Mehrere Strukturen je Typ möglich – ein Tag ist OK, wenn er zu einer passt. enabled = ja/nein. Typen ohne Regel werden nicht geprüft.": {
+   "en": "); tag_type = tag structure with segments (table “Tag segments”). Several structures per type are possible – a tag is OK if it matches one. enabled = ja/nein. Types without a rule are not checked.",
+   "fr": ") ; tag_type = structure de tag avec segments (table « Tag segments »). Plusieurs structures par type possibles – un tag est OK s'il correspond à l'une. enabled = ja/nein. Les types sans règle ne sont pas contrôlés."
+  },
+  "Neues Projekt": {
+   "en": "New project",
+   "fr": "Nouveau projet"
+  },
+  "Projekt öffnen": {
+   "en": "Open project",
+   "fr": "Ouvrir un projet"
+  },
+  "Projektdatenbank von P3D Tag Compliance wählen (pidtag_project.db)": {
+   "en": "Select project database of P3D Tag Compliance (pidtag_project.db)",
+   "fr": "Choisir la base de données de P3D Tag Compliance (pidtag_project.db)"
+  },
+  "Projekt aus Tag Compliance übernehmen": {
+   "en": "Take over project from Tag Compliance",
+   "fr": "Reprendre un projet de Tag Compliance"
+  },
+  "Übernahme": {
+   "en": "Takeover",
+   "fr": "Reprise"
+  },
+  "Ein Projekt „{0}“ gibt es schon:\n{1}\n\nBitte „Projekt öffnen“ nutzen oder einen anderen Namen wählen.": {
+   "en": "A project “{0}” already exists:\n{1}\n\nPlease use “Open project” or choose another name.",
+   "fr": "Un projet « {0} » existe déjà :\n{1}\n\nUtiliser « Ouvrir un projet » ou choisir un autre nom."
+  },
+  "Name speichern": {
+   "en": "Save name",
+   "fr": "Enregistrer le nom"
+  },
+  "Ordner öffnen": {
+   "en": "Open folder",
+   "fr": "Ouvrir le dossier"
+  },
+  "Projekt-Datenbank": {
+   "en": "Project database",
+   "fr": "Base de données du projet"
+  },
+  "Standard-Prüfregeln …": {
+   "en": "Default check rules …",
+   "fr": "Règles par défaut …"
+  },
+  "Tabellen und Listen": {
+   "en": "Tables and lists",
+   "fr": "Tables et listes"
+  },
+  "Spalten als Kacheln: verschieben, ein-/ausblenden, umbenennen, einfügen, löschen (Rechtsklick auf eine Kachel)": {
+   "en": "Columns as tiles: move, show/hide, rename, insert, delete (right-click a tile)",
+   "fr": "Colonnes en tuiles : déplacer, afficher/masquer, renommer, insérer, supprimer (clic droit sur une tuile)"
+  },
+  "Ansicht nach Excel …": {
+   "en": "View to Excel …",
+   "fr": "Vue vers Excel …"
+  },
+  "Rechtsklick: Zeilen, Zellen und Spalten bearbeiten (auch auf Zeilennummern und Spaltenköpfe); Strg+Z/Strg+Y rückgängig/wiederholen, Strg+C/Strg+V wie Excel": {
+   "en": "Right-click: edit rows, cells and columns (also on row numbers and column headers); Ctrl+Z/Ctrl+Y undo/redo, Ctrl+C/Ctrl+V as in Excel",
+   "fr": "Clic droit : modifier lignes, cellules et colonnes (aussi sur les numéros de ligne et en-têtes) ; Ctrl+Z/Ctrl+Y annuler/rétablir, Ctrl+C/Ctrl+V comme dans Excel"
+  },
+  "+ Zeile": {
+   "en": "+ Row",
+   "fr": "+ Ligne"
+  },
+  "Zeile löschen": {
+   "en": "Delete row",
+   "fr": "Supprimer la ligne"
+  },
+  "Tag testen (gegen die gespeicherten Definitionen)": {
+   "en": "Test tag (against the saved definitions)",
+   "fr": "Tester un tag (selon les définitions enregistrées)"
+  },
+  "Name der Kachel (Original: {0}).\nLeer = Originalname.": {
+   "en": "Name of the tile (original: {0}).\nEmpty = original name.",
+   "fr": "Nom de la tuile (original : {0}).\nVide = nom d'origine."
+  },
+  "Änderungen in „{0}“ speichern?": {
+   "en": "Save changes in “{0}”?",
+   "fr": "Enregistrer les modifications dans « {0} » ?"
+  },
+  "Neue Liste": {
+   "en": "New list",
+   "fr": "Nouvelle liste"
+  },
+  "Spalten (eine je Zeile):": {
+   "en": "Columns (one per line):",
+   "fr": "Colonnes (une par ligne) :"
+  },
+  "Liste aus Excel importieren": {
+   "en": "Import list from Excel",
+   "fr": "Importer une liste depuis Excel"
+  },
+  "Liste angelegt: {0} Zeilen": {
+   "en": "List created: {0} rows",
+   "fr": "Liste créée : {0} lignes"
+  },
+  "Spalten (eine je Zeile; Zellen behalten ihre Position, neue Spalten sind leer):": {
+   "en": "Columns (one per line; cells keep their position, new columns are empty):",
+   "fr": "Colonnes (une par ligne ; les cellules gardent leur position, les nouvelles colonnes sont vides) :"
+  },
+  "Aus Tag Compliance übernehmen": {
+   "en": "Take over from Tag Compliance",
+   "fr": "Reprendre de Tag Compliance"
+  },
+  "Alle Definitionstabellen und Listen dieses Projekts werden durch die aus Tag Compliance ersetzt:\n{0}\n\nDie Prüfregeln des PDF Readers bleiben erhalten. Vorher einen Excel-Export als Sicherung anlegen?": {
+   "en": "All definition tables and lists of this project are replaced by those from Tag Compliance:\n{0}\n\nThe PDF Reader's check rules are kept. Create an Excel export as a backup first?",
+   "fr": "Toutes les tables et listes de définitions de ce projet sont remplacées par celles de Tag Compliance :\n{0}\n\nLes règles du PDF Reader sont conservées. Créer d'abord un export Excel de sauvegarde ?"
+  },
+  "Projektdefinitionen aus Excel": {
+   "en": "Project definitions from Excel",
+   "fr": "Définitions du projet depuis Excel"
+  },
+  "Keine gültige Projekt-Datenbank:\n{0}": {
+   "en": "Not a valid project database:\n{0}",
+   "fr": "Base de données de projet non valide :\n{0}"
+  },
+  "Übernahme fehlgeschlagen:\n{0}": {
+   "en": "Takeover failed:\n{0}",
+   "fr": "Échec de la reprise :\n{0}"
+  },
+  "+ Neue Liste …": {
+   "en": "+ New list …",
+   "fr": "+ Nouvelle liste …"
+  },
+  "Liste aus Excel …": {
+   "en": "List from Excel …",
+   "fr": "Liste depuis Excel …"
+  },
+  "Liste löschen": {
+   "en": "Delete list",
+   "fr": "Supprimer la liste"
+  },
+  "{0}   (übernommen {1})": {
+   "en": "{0}   (taken over {1})",
+   "fr": "{0}   (repris le {1})"
+  },
+  "– (noch nichts übernommen)": {
+   "en": "– (nothing taken over yet)",
+   "fr": "– (rien repris pour l'instant)"
+  },
+  "Liste": {
+   "en": "List",
+   "fr": "Liste"
+  },
+  "ungespeicherte Änderungen": {
+   "en": "unsaved changes",
+   "fr": "modifications non enregistrées"
+  },
+  "Liste aus Excel": {
+   "en": "List from Excel",
+   "fr": "Liste depuis Excel"
+  },
+  "Kurzname der Liste (a-z, 0-9, _):": {
+   "en": "Short name of the list (a-z, 0-9, _):",
+   "fr": "Nom court de la liste (a-z, 0-9, _) :"
+  },
+  "Spalten lassen sich nur bei Listen ändern.": {
+   "en": "Columns can only be changed for lists.",
+   "fr": "Les colonnes ne sont modifiables que pour les listes."
+  },
+  "Liste „{0}“ mit {1} Zeilen löschen?\nDas lässt sich nicht rückgängig machen (vorher Excel-Export möglich).": {
+   "en": "Delete list “{0}” with {1} rows?\nThis cannot be undone (an Excel export beforehand is possible).",
+   "fr": "Supprimer la liste « {0} » de {1} lignes ?\nIrréversible (un export Excel préalable est possible)."
+  },
+  "Jedes Blatt mit dem Namen einer Tabelle ersetzt deren Inhalt (Format wie Excel-Export, auch Exporte von Tag Compliance). Unbekannte Blätter werden neue Listen.\n\nFortfahren?": {
+   "en": "Each sheet with the name of a table replaces its content (format like the Excel export, also exports from Tag Compliance). Unknown sheets become new lists.\n\nContinue?",
+   "fr": "Chaque feuille portant le nom d'une table en remplace le contenu (format de l'export Excel, aussi les exports de Tag Compliance). Les feuilles inconnues deviennent des listes.\n\nContinuer ?"
+  },
+  "Standard-Prüfregeln": {
+   "en": "Default check rules",
+   "fr": "Règles de contrôle par défaut"
+  },
+  "Prüfregeln und die mitgelieferten Tag-Strukturen ({0}) auf den Standard zurücksetzen?\nAndere Tabellen bleiben unverändert.": {
+   "en": "Reset check rules and the supplied tag structures ({0}) to default?\nOther tables stay unchanged.",
+   "fr": "Réinitialiser les règles et les structures de tags fournies ({0}) ?\nLes autres tables restent inchangées."
+  },
+  "keine Prüfregel für diesen Typ": {
+   "en": "no check rule for this type",
+   "fr": "aucune règle pour ce type"
+  },
+  "Tabelle des PDF Readers": {
+   "en": "PDF Reader table",
+   "fr": "Table du PDF Reader"
+  },
+  "Das Blatt ist leer.": {
+   "en": "The sheet is empty.",
+   "fr": "La feuille est vide."
+  },
+  "Übernahme fehlgeschlagen (nichts geändert):\n{0}": {
+   "en": "Takeover failed (nothing changed):\n{0}",
+   "fr": "Échec de la reprise (rien modifié) :\n{0}"
+  },
+  "Kachel an eine andere Stelle ziehen – die Reihenfolge wird im Projekt gemerkt.\nDoppelklick oder F2 benennt die Kachel um.": {
+   "en": "Drag a tile to another place – the order is remembered in the project.\nDouble-click or F2 renames the tile.",
+   "fr": "Faire glisser une tuile – l'ordre est mémorisé dans le projet.\nDouble-clic ou F2 renomme la tuile."
+  },
+  "Neue Spalte rechts von der markierten Kachel": {
+   "en": "New column to the right of the selected tile",
+   "fr": "Nouvelle colonne à droite de la tuile choisie"
+  },
+  "Alle einblenden": {
+   "en": "Show all",
+   "fr": "Tout afficher"
+  },
+  "Alle ausgeblendeten Spalten wieder zeigen": {
+   "en": "Show all hidden columns again",
+   "fr": "Réafficher toutes les colonnes masquées"
+  },
+  "Spalte umbenennen": {
+   "en": "Rename column",
+   "fr": "Renommer la colonne"
+  },
+  "Zeile": {
+   "en": "Row",
+   "fr": "Ligne"
+  },
+  "{0}\n{1} von {2} gefüllt": {
+   "en": "{0}\n{1} of {2} filled",
+   "fr": "{0}\n{1} sur {2} remplies"
+  },
+  "Liste: Spalten verschieben, umbenennen, einfügen, löschen – „Speichern“ schreibt sie.": {
+   "en": "List: move, rename, insert, delete columns – “Save” writes them.",
+   "fr": "Liste : déplacer, renommer, insérer, supprimer des colonnes – « Enregistrer » les écrit."
+  },
+  "Feste Tabelle: Spalten verschieben und ausblenden (nur Ansicht).": {
+   "en": "Fixed table: move and hide columns (view only).",
+   "fr": "Table fixe : déplacer et masquer les colonnes (vue seulement)."
+  },
+  "Die Spalten einer festen Tabelle lassen sich nicht umbenennen.": {
+   "en": "The columns of a fixed table cannot be renamed.",
+   "fr": "Les colonnes d'une table fixe ne peuvent pas être renommées."
+  },
+  "Eine Spalte „{0}“ gibt es schon.": {
+   "en": "A column “{0}” already exists.",
+   "fr": "Une colonne « {0} » existe déjà."
+  },
+  "Rückgängig": {
+   "en": "Undo",
+   "fr": "Annuler la dernière action"
+  },
+  "Zeile hinzufügen": {
+   "en": "Add row",
+   "fr": "Ajouter une ligne"
+  },
+  "Zeile(n) duplizieren": {
+   "en": "Duplicate row(s)",
+   "fr": "Dupliquer la ou les lignes"
+  },
+  "Zeile(n) löschen": {
+   "en": "Delete row(s)",
+   "fr": "Supprimer la ou les lignes"
+  },
+  "Einfügen": {
+   "en": "Paste",
+   "fr": "Coller"
+  },
+  "Inhalt löschen": {
+   "en": "Clear contents",
+   "fr": "Effacer le contenu"
+  },
+  "Nur Zeilen mit „{0}“ zeigen": {
+   "en": "Show only rows with “{0}”",
+   "fr": "Afficher seulement les lignes avec « {0} »"
+  },
+  "{0} oberhalb einfügen": {
+   "en": "Insert {0} above",
+   "fr": "Insérer {0} au-dessus"
+  },
+  "{0} unterhalb einfügen": {
+   "en": "Insert {0} below",
+   "fr": "Insérer {0} en dessous"
+  },
+  "Zeilen oberhalb einfügen (Zwischenablage)": {
+   "en": "Insert rows above (clipboard)",
+   "fr": "Insérer des lignes au-dessus (presse-papiers)"
+  },
+  "Zeilen unterhalb einfügen (Zwischenablage)": {
+   "en": "Insert rows below (clipboard)",
+   "fr": "Insérer des lignes en dessous (presse-papiers)"
+  },
+  "{0} löschen": {
+   "en": "Delete {0}",
+   "fr": "Supprimer {0}"
+  },
+  "Inhalt von {0} löschen": {
+   "en": "Clear contents of {0}",
+   "fr": "Effacer le contenu de {0}"
+  },
+  "„{0}“ umbenennen …": {
+   "en": "Rename “{0}” …",
+   "fr": "Renommer « {0} » …"
+  },
+  "Spalte links einfügen": {
+   "en": "Insert column left",
+   "fr": "Insérer une colonne à gauche"
+  },
+  "Spalte rechts einfügen": {
+   "en": "Insert column right",
+   "fr": "Insérer une colonne à droite"
+  },
+  "Spalte(n) links einfügen (Zwischenablage)": {
+   "en": "Insert column(s) left (clipboard)",
+   "fr": "Insérer des colonnes à gauche (presse-papiers)"
+  },
+  "Spalte(n) rechts einfügen (Zwischenablage)": {
+   "en": "Insert column(s) right (clipboard)",
+   "fr": "Insérer des colonnes à droite (presse-papiers)"
+  },
+  "Alle Spalten einblenden": {
+   "en": "Show all columns",
+   "fr": "Afficher toutes les colonnes"
+  },
+  "Spalte „{0}“ – Haken = sichtbar, ziehen = verschieben": {
+   "en": "Column “{0}” – tick = visible, drag = move",
+   "fr": "Colonne « {0} » – coche = visible, glisser = déplacer"
+  },
+  "Kachel-Editor ein/aus": {
+   "en": "Tile editor on/off",
+   "fr": "Éditeur à tuiles activé/désactivé"
+  },
+  "(feste Tabelle: Spalten lassen sich nicht ändern)": {
+   "en": "(fixed table: columns cannot be changed)",
+   "fr": "(table fixe : colonnes non modifiables)"
+  },
+  " (feste Tabelle: Spalten fest)": {
+   "en": " (fixed table: columns fixed)",
+   "fr": " (table fixe : colonnes figées)"
+  },
+  "WPO / Ersteller: „Autofill OK“ wird für die gewählten PDFs angewendet und gespeichert.": {
+   "en": "WPO / author: “Autofill OK” is applied to the selected PDFs and saved.",
+   "fr": "WPO / auteur : « Autofill OK » est appliqué aux PDF choisis et enregistré."
+  },
+  "Alle Ausgaben nur für PDFs mit Multi-Tags": {
+   "en": "All outputs only for PDFs with multi tags",
+   "fr": "Toutes les sorties seulement pour les PDF avec multi-tags"
+  },
+  "Multi-Tag-PDF je PDF (roter Eintrag über jedem doppelten Tag)": {
+   "en": "Multi tag PDF per PDF (red entry above each duplicate tag)",
+   "fr": "PDF multi-tag par PDF (entrée rouge au-dessus de chaque doublon)"
+  },
+  "    nur PDFs mit Multi-Tags ausgeben (sonst alle)": {
+   "en": "    only output PDFs with multi tags (otherwise all)",
+   "fr": "    produire seulement les PDF avec multi-tags (sinon tous)"
+  },
+  "Zielordner wählen": {
+   "en": "Select target folder",
+   "fr": "Choisir le dossier cible"
+  },
+  "Alle Ausgaben zusammen im Zielordner": {
+   "en": "All outputs together in the target folder",
+   "fr": "Toutes les sorties ensemble dans le dossier cible"
+  },
+  "Ausgaben je PDF in Ordner nach WPO": {
+   "en": "Outputs per PDF in folders by WPO",
+   "fr": "Sorties par PDF dans des dossiers par WPO"
+  },
+  "Ausgaben je PDF in Ordner nach Ersteller": {
+   "en": "Outputs per PDF in folders by author",
+   "fr": "Sorties par PDF dans des dossiers par auteur"
+  },
+  "Redline-PDF, Multi-Tag-PDF und Review-Excel (auch gesamt) nur für Zeichnungen mit mindestens einem Multi-Tag.": {
+   "en": "Redline PDF, multi tag PDF and review Excel (also overall) only for drawings with at least one multi tag.",
+   "fr": "PDF redline, PDF multi-tag et Excel de revue (aussi global) seulement pour les plans avec au moins un multi-tag."
+  },
+  "Braucht eine Importliste mit Datenlink 2.": {
+   "en": "Needs an import list with data link 2.",
+   "fr": "Nécessite une liste d'import avec le lien de données 2."
+  },
+  "Nach {0} sortieren: Dafür wird „Autofill OK“ für alle gewählten PDFs angewendet und gespeichert (Review OK, WPO = Checked, User, Datum).\n\nFortfahren?": {
+   "en": "Sort by {0}: for this, “Autofill OK” is applied to all selected PDFs and saved (review OK, WPO = checked, user, date).\n\nContinue?",
+   "fr": "Trier par {0} : « Autofill OK » est pour cela appliqué à tous les PDF choisis et enregistré (revue OK, WPO = vérifié, utilisateur, date).\n\nContinuer ?"
+  },
+  "{0}: Blatt öffnen": {
+   "en": "{0}: open sheet",
+   "fr": "{0} : ouvrir la feuille"
+  },
+  "Tabelle als Excel sichern": {
+   "en": "Save table as Excel",
+   "fr": "Enregistrer le tableau en Excel"
+  },
+  "Gespeichert:\n{0}\n\n{1} Zeile(n).": {
+   "en": "Saved:\n{0}\n\n{1} row(s).",
+   "fr": "Enregistré :\n{0}\n\n{1} ligne(s)."
+  },
+  "Tabelle als Excel sichern - wie angezeigt (sichtbare Spalten, Filter, Sortierung, Farben)\nDateiname: PDF-Name bzw. Tabellenname + Zeitstempel\nRechtsklick: Vorschau ansehen": {
+   "en": "Save table as Excel - as shown (visible columns, filters, sorting, colours)\nFile name: PDF name or table name + timestamp\nRight-click: view preview",
+   "fr": "Enregistrer le tableau en Excel - tel qu'affiché (colonnes visibles, filtres, tri, couleurs)\nNom du fichier : nom du PDF ou du tableau + horodatage\nClic droit : aperçu"
+  },
+  "Vorschau – {0}": {
+   "en": "Preview – {0}",
+   "fr": "Aperçu – {0}"
+  },
+  "Vorschau ansehen …": {
+   "en": "View preview …",
+   "fr": "Voir l'aperçu …"
+  },
+  "{0} Zeile(n), {1} Spalte(n)": {
+   "en": "{0} row(s), {1} column(s)",
+   "fr": "{0} ligne(s), {1} colonne(s)"
+  },
+  " – Vorschau der ersten {0}": {
+   "en": " – preview of the first {0}",
+   "fr": " – aperçu des {0} premières"
+  },
+  "„Anzeigen“: Ja = Spalte sichtbar, Nein = ausgeblendet; die Reihenfolge von oben nach unten ist die Reihenfolge in der Tabelle. „Standard“ stellt den Zustand wie eingelesen wieder her.": {
+   "en": "“Show”: Yes = column visible, No = hidden; the order from top to bottom is the order in the table. “Default” restores the state as read in.",
+   "fr": "« Afficher » : Oui = colonne visible, Non = masquée ; l'ordre de haut en bas est celui du tableau. « Par défaut » rétablit l'état lu."
+  },
+  "Reihenfolge und Sichtbarkeit wie eingelesen": {
+   "en": "Order and visibility as read in",
+   "fr": "Ordre et visibilité tels que lus"
+  },
+  "Haken = Ja (Spalte anzeigen), ohne Haken = Nein (ausblenden)": {
+   "en": "Tick = Yes (show column), no tick = No (hide)",
+   "fr": "Coche = Oui (afficher la colonne), sans coche = Non (masquer)"
+  },
+  "Mindestens eine Spalte muss sichtbar bleiben.": {
+   "en": "At least one column must remain visible.",
+   "fr": "Au moins une colonne doit rester visible."
+  },
+  "Nur „{0}“ in „{1}“ zeigen": {
+   "en": "Show only “{0}” in “{1}”",
+   "fr": "Afficher seulement « {0} » dans « {1} »"
+  },
+  "Filter von „{0}“ zurücksetzen": {
+   "en": "Reset filter of “{0}”",
+   "fr": "Réinitialiser le filtre de « {0} »"
+  },
+  "Tabellenprofil speichern": {
+   "en": "Save table profile",
+   "fr": "Enregistrer le profil de tableaux"
+  },
+  "Ansicht von {0} Tabellen gespeichert:\n{1}": {
+   "en": "View of {0} tables saved:\n{1}",
+   "fr": "Vue de {0} tableaux enregistrée :\n{1}"
+  },
+  "Tabellenprofil laden": {
+   "en": "Load table profile",
+   "fr": "Charger un profil de tableaux"
+  },
+  "Ansicht von {0} Tabellen geladen, {1} davon sofort angewendet.\nDie übrigen Tabellen zeigen sie beim nächsten Öffnen.": {
+   "en": "View of {0} tables loaded, {1} of them applied immediately.\nThe other tables show it when opened next.",
+   "fr": "Vue de {0} tableaux chargée, dont {1} appliquées immédiatement.\nLes autres tableaux l'afficheront à leur prochaine ouverture."
+  },
+  "Die Datei ist kein Tabellenprofil des P3D PDF Readers.": {
+   "en": "The file is not a table profile of the P3D PDF Reader.",
+   "fr": "Le fichier n'est pas un profil de tableaux du P3D PDF Reader."
+  },
+  "Das Tabellenprofil enthält keine Tabellen.": {
+   "en": "The table profile contains no tables.",
+   "fr": "Le profil ne contient aucun tableau."
+  },
+  "Das Profil ließ sich nicht speichern:\n{0}": {
+   "en": "The profile could not be saved:\n{0}",
+   "fr": "Impossible d'enregistrer le profil :\n{0}"
+  },
+  "Zeichen im Tag ersetzen (nur Ansicht, Export und Prüfung – die PDF bleibt unverändert).\nErsatz leer lassen = Zeichen entfernen (z. B. XV-130 → XV130).": {
+   "en": "Replace characters in the tag (view, export and check only – the PDF stays unchanged).\nLeave replacement empty = remove characters (e.g. XV-130 → XV130).",
+   "fr": "Remplacer des caractères dans le tag (vue, export et contrôle seulement – le PDF reste inchangé).\nRemplacement vide = supprimer les caractères (p. ex. XV-130 → XV130)."
+  },
+  "Tag: Ersetzung zurückgenommen.": {
+   "en": "Tag: replacement undone.",
+   "fr": "Tag : remplacement annulé."
+  },
+  "Ersetzung zurücknehmen": {
+   "en": "Undo replacement",
+   "fr": "Annuler le remplacement"
+  },
+  "Seitenleiste einklappen (nur die Titelleiste bleibt) / aufklappen": {
+   "en": "Collapse the side bar (only the title bar remains) / expand",
+   "fr": "Replier la barre latérale (seule la barre de titre reste) / déplier"
+  },
+  "Seitenleiste als eigenes Fenster lösen / wieder rechts andocken": {
+   "en": "Detach the side bar as its own window / dock it on the right again",
+   "fr": "Détacher la barre latérale en fenêtre / la rancrer à droite"
+  },
+  "Eine Kachel im Kachel-Editor wählen.": {
+   "en": "Select a tile in the tile editor.",
+   "fr": "Choisir une tuile dans l'éditeur."
+  },
+  "Spalte hinzufügen": {
+   "en": "Add column",
+   "fr": "Ajouter une colonne"
+  },
+  "Nicht exportiert": {
+   "en": "Not exported",
+   "fr": "Non exporté"
+  },
+  "Zuerst eine Spalten-Kachel wählen.  ": {
+   "en": "Select a column tile first.  ",
+   "fr": "Choisir d'abord une tuile de colonne."
+  },
+  "Zuerst eine Kachel wählen, die in einer Gruppe ist.  ": {
+   "en": "First select a tile that is in a group.  ",
+   "fr": "Choisir d'abord une tuile appartenant à un groupe."
+  },
+  "Zuerst zwei oder mehr Kacheln wählen (Strg+Klick).  ": {
+   "en": "First select two or more tiles (Ctrl+click).  ",
+   "fr": "Choisir d'abord deux tuiles ou plus (Ctrl+clic)."
+  },
+  "Letzte Änderung zurücknehmen (Strg+Z)": {
+   "en": "Undo last change (Ctrl+Z)",
+   "fr": "Annuler la dernière modification (Ctrl+Z)"
+  },
+  "Aus-/einblenden": {
+   "en": "Hide/show",
+   "fr": "Masquer/afficher"
+  },
+  "Gewählte Kachel(n) in der Tabelle ausblenden oder wieder einblenden": {
+   "en": "Hide the selected tile(s) in the table or show them again",
+   "fr": "Masquer ou réafficher les tuiles choisies dans le tableau"
+  },
+  "Export ja/nein": {
+   "en": "Export yes/no",
+   "fr": "Export oui/non"
+  },
+  "Gewählte Spalte(n) nicht an das Tool übergeben bzw. wieder übergeben": {
+   "en": "Do not pass the selected column(s) to the tool, or pass them again",
+   "fr": "Ne pas transmettre les colonnes choisies à l'outil, ou les transmettre à nouveau"
+  },
+  "Gewählte Kacheln gruppieren (Name, Block, optional Kopfzeile) (Strg+G)": {
+   "en": "Group the selected tiles (name, block, optional header row) (Ctrl+G)",
+   "fr": "Grouper les tuiles choisies (nom, bloc, ligne d'en-tête facultative) (Ctrl+G)"
+  },
+  "Gruppe wählen": {
+   "en": "Select group",
+   "fr": "Sélectionner le groupe"
+  },
+  "Alle Kacheln der Gruppe der aktiven Kachel wählen": {
+   "en": "Select all tiles of the active tile's group",
+   "fr": "Sélectionner toutes les tuiles du groupe de la tuile active"
+  },
+  "Gruppe auflösen": {
+   "en": "Ungroup",
+   "fr": "Dissocier"
+  },
+  "Gruppe der gewählten Kachel(n) auflösen; die Kacheln bleiben": {
+   "en": "Dissolve the group of the selected tile(s); the tiles remain",
+   "fr": "Dissoudre le groupe des tuiles choisies ; les tuiles restent"
+  },
+  "Spalte zurücksetzen": {
+   "en": "Reset column",
+   "fr": "Réinitialiser la colonne"
+  },
+  "Gewählte Spalte auf die Originaleinstellungen zurücksetzen": {
+   "en": "Reset the selected column to the original settings",
+   "fr": "Rétablir les réglages d'origine de la colonne choisie"
+  },
+  "Spalte duplizieren": {
+   "en": "Duplicate column",
+   "fr": "Dupliquer la colonne"
+  },
+  "Kopie der gewählten Spalte anlegen (das Original bleibt)": {
+   "en": "Create a copy of the selected column (the original remains)",
+   "fr": "Créer une copie de la colonne choisie (l'original reste)"
+  },
+  "Spalten hinzufügen …": {
+   "en": "Add columns …",
+   "fr": "Ajouter des colonnes …"
+  },
+  "Mehrere leere Spalten auf einmal anlegen (Namen eintippen oder aus Excel einfügen)": {
+   "en": "Create several empty columns at once (type names or paste from Excel)",
+   "fr": "Créer plusieurs colonnes vides à la fois (saisir les noms ou coller depuis Excel)"
+  },
+  "Als Excel speichern": {
+   "en": "Save as Excel",
+   "fr": "Enregistrer en Excel"
+  },
+  "Die angepasste Liste (nur exportierte Spalten, Reihenfolge, Namen, berechnete Spalten) als Excel-Datei speichern – kompatibel zu „Liste importieren“": {
+   "en": "Save the adjusted list (exported columns only, order, names, calculated columns) as an Excel file – compatible with “Import list”",
+   "fr": "Enregistrer la liste ajustée (colonnes exportées, ordre, noms, colonnes calculées) en Excel – compatible avec « Importer une liste »"
+  },
+  "Überzählige Leerzeichen entfernen": {
+   "en": "Remove excess spaces",
+   "fr": "Supprimer les espaces superflus"
+  },
+  "Jedes Wort Mit Großem Anfangsbuchstaben": {
+   "en": "Capitalise Every Word",
+   "fr": "Majuscule À Chaque Mot"
+  },
+  "Text ergänzen …": {
+   "en": "Add text …",
+   "fr": "Ajouter du texte …"
+  },
+  "Text vorne/hinten anfügen oder mit Nullen auffüllen": {
+   "en": "Add text before/after or pad with zeros",
+   "fr": "Ajouter du texte avant/après ou compléter par des zéros"
+  },
+  "Rohrgröße …": {
+   "en": "Pipe size …",
+   "fr": "Diamètre …"
+  },
+  "Rohrgröße vereinheitlichen (Zoll / DN)": {
+   "en": "Standardise pipe size (inch / DN)",
+   "fr": "Uniformiser le diamètre (pouces / DN)"
+  },
+  "Einen Teil des Textes übernehmen": {
+   "en": "Take part of the text",
+   "fr": "Extraire une partie du texte"
+  },
+  "Spalte in mehrere Spalten teilen": {
+   "en": "Split column into several columns",
+   "fr": "Scinder la colonne en plusieurs"
+  },
+  "Nach unten füllen": {
+   "en": "Fill down",
+   "fr": "Remplir vers le bas"
+  },
+  "Wert nach unten in leere Zellen kopieren": {
+   "en": "Copy value down into empty cells",
+   "fr": "Copier la valeur vers le bas dans les cellules vides"
+  },
+  "Nach oben füllen": {
+   "en": "Fill up",
+   "fr": "Remplir vers le haut"
+  },
+  "Wert nach oben in leere Zellen kopieren": {
+   "en": "Copy value up into empty cells",
+   "fr": "Copier la valeur vers le haut dans les cellules vides"
+  },
+  "Leere füllen …": {
+   "en": "Fill empty …",
+   "fr": "Remplir les vides …"
+  },
+  "Leere Zellen der gewählten Spalte(n) oder der ganzen Gruppe mit einem Wert füllen": {
+   "en": "Fill empty cells of the selected column(s) or the whole group with a value",
+   "fr": "Remplir d'une valeur les cellules vides des colonnes choisies ou du groupe"
+  },
+  "Neue Spalte aus Regeln: wenn eine Spalte gleich / enthält … dann dieser Wert": {
+   "en": "New column from rules: if a column equals / contains … then this value",
+   "fr": "Nouvelle colonne par règles : si une colonne est égale à / contient … alors cette valeur"
+  },
+  "Liste prüfen …": {
+   "en": "Check list …",
+   "fr": "Contrôler la liste …"
+  },
+  "Spalte gegen eine Codeliste prüfen (OK / NICHT IN LISTE)": {
+   "en": "Check a column against a code list (OK / NOT IN LIST)",
+   "fr": "Contrôler une colonne selon une liste de codes (OK / ABSENT)"
+  },
+  "Aus Liste …": {
+   "en": "From list …",
+   "fr": "Depuis une liste …"
+  },
+  "Spalten aus einer anderen Excel-/CSV-Liste über eine passende Spalte holen": {
+   "en": "Fetch columns from another Excel/CSV list via a matching column",
+   "fr": "Récupérer des colonnes d'une autre liste Excel/CSV via une colonne commune"
+  },
+  "Ja/Nein-Spalte …": {
+   "en": "Yes/no column …",
+   "fr": "Colonne oui/non …"
+  },
+  "Neue logische Spalte (Ja/Nein) hinter der gewählten Kachel": {
+   "en": "New logical column (yes/no) after the selected tile",
+   "fr": "Nouvelle colonne logique (oui/non) après la tuile choisie"
+  },
+  "Laufende Nummer (Pos.) als ERSTE Spalte einfügen": {
+   "en": "Insert sequence number (item) as FIRST column",
+   "fr": "Insérer un numéro d'ordre (pos.) en PREMIÈRE colonne"
+  },
+  "Berechnete Spalte (aus Schritten im Kachel-Editor)": {
+   "en": "Calculated column (from steps in the tile editor)",
+   "fr": "Colonne calculée (par les étapes de l'éditeur)"
+  },
+  "\nNicht exportiert: wird nicht an das Tool übergeben": {
+   "en": "\nNot exported: not passed to the tool",
+   "fr": "\nNon exporté : non transmis à l'outil"
+  },
+  "Kachel-Editor wird geladen …": {
+   "en": "Loading tile editor …",
+   "fr": "Chargement de l'éditeur à tuiles …"
+  },
+  "Andere Excel-Liste …": {
+   "en": "Other Excel list …",
+   "fr": "Autre liste Excel …"
+  },
+  "Eine andere Excel-Datei bzw. ein anderes Blatt einlesen; die Anpassung (Schritte, Reihenfolge, Namen) wird darauf angewendet": {
+   "en": "Read another Excel file or sheet; the adjustment (steps, order, names) is applied to it",
+   "fr": "Lire un autre fichier ou une autre feuille Excel ; l'ajustement (étapes, ordre, noms) y est appliqué"
+  },
+  "Anpassung speichern …": {
+   "en": "Save adjustment …",
+   "fr": "Enregistrer l'ajustement …"
+  },
+  "Alle Schritte, Reihenfolge, Namen und Export-Einstellungen als Datei speichern – für die nächste Version der Liste": {
+   "en": "Save all steps, order, names and export settings as a file – for the next version of the list",
+   "fr": "Enregistrer étapes, ordre, noms et réglages d'export dans un fichier – pour la prochaine version de la liste"
+  },
+  "Anpassung laden …": {
+   "en": "Load adjustment …",
+   "fr": "Charger un ajustement …"
+  },
+  "Gespeicherte Anpassung auf diese Liste anwenden": {
+   "en": "Apply a saved adjustment to this list",
+   "fr": "Appliquer un ajustement enregistré à cette liste"
+  },
+  "Als Excel speichern …": {
+   "en": "Save as Excel …",
+   "fr": "Enregistrer en Excel …"
+  },
+  "Die angepasste Liste (nur exportierte Spalten) als Excel speichern – kompatibel zu „Liste importieren“": {
+   "en": "Save the adjusted list (exported columns only) as Excel – compatible with “Import list”",
+   "fr": "Enregistrer la liste ajustée (colonnes exportées) en Excel – compatible avec « Importer une liste »"
+  },
+  "Übernehmen und verlinken": {
+   "en": "Apply and link",
+   "fr": "Appliquer et lier"
+  },
+  "Angepasste Liste speichern und – sobald Datenlinks gesetzt sind – an die Tabellen des Tools übergeben": {
+   "en": "Save the adjusted list and – once data links are set – pass it to the tool's tables",
+   "fr": "Enregistrer la liste ajustée et – dès que les liens sont définis – la transmettre aux tableaux de l'outil"
+  },
+  "„Export ja/nein“ bzw. Bereich „Nicht exportiert“ = Spalte wird nicht übergeben · Rechtsklick auf den Tabellenkopf = Datenlink setzen": {
+   "en": "“Export yes/no” or area “Not exported” = column is not passed on · right-click the table header = set data link",
+   "fr": "« Export oui/non » ou zone « Non exporté » = colonne non transmise · clic droit sur l'en-tête = définir le lien"
+  },
+  "Kachel-Editor wird erstellt …": {
+   "en": "Creating tile editor …",
+   "fr": "Création de l'éditeur à tuiles …"
+  },
+  "Kacheln mit der Tabelle verbinden …": {
+   "en": "Connecting tiles with the table …",
+   "fr": "Liaison des tuiles au tableau …"
+  },
+  "Gespeicherte Anpassung wird angewendet …": {
+   "en": "Applying saved adjustment …",
+   "fr": "Application de l'ajustement enregistré …"
+  },
+  "Kachelansicht wird geladen …": {
+   "en": "Loading tile view …",
+   "fr": "Chargement de la vue en tuiles …"
+  },
+  "Tabelle wird aufgebaut …": {
+   "en": "Building table …",
+   "fr": "Construction du tableau …"
+  },
+  "Spaltenbreiten werden angepasst …": {
+   "en": "Adjusting column widths …",
+   "fr": "Ajustement des largeurs de colonnes …"
+  },
+  "Kachel dieser Spalte wählen": {
+   "en": "Select the tile of this column",
+   "fr": "Sélectionner la tuile de cette colonne"
+  },
+  "Angepasste Importliste speichern": {
+   "en": "Save adjusted import list",
+   "fr": "Enregistrer la liste d'import ajustée"
+  },
+  "Anpassung speichern": {
+   "en": "Save adjustment",
+   "fr": "Enregistrer l'ajustement"
+  },
+  "Anpassung (*.json)": {
+   "en": "Adjustment (*.json)",
+   "fr": "Ajustement (*.json)"
+  },
+  "Anpassung gespeichert: {0}": {
+   "en": "Adjustment saved: {0}",
+   "fr": "Ajustement enregistré : {0}"
+  },
+  "Spalte der Importliste, die zum Datenlink-Feld der {0} passt (im Hauptfenster per Rechtsklick auf den Spaltenkopf setzen)": {
+   "en": "Column of the import list that matches the data link field of the {0} (set in the main window by right-clicking the column header)",
+   "fr": "Colonne de la liste d'import correspondant au champ de lien de {0} (à définir dans la fenêtre principale par clic droit sur l'en-tête)"
+  },
+  "(kein Datenlink)": {
+   "en": "(no data link)",
+   "fr": "(aucun lien)"
+  },
+  "Es wird keine Spalte exportiert.": {
+   "en": "No column is exported.",
+   "fr": "Aucune colonne n'est exportée."
+  },
+  "Anpassung laden": {
+   "en": "Load adjustment",
+   "fr": "Charger un ajustement"
+  },
+  "Andere Excel-Liste": {
+   "en": "Other Excel list",
+   "fr": "Autre liste Excel"
+  },
+  "{0} Zeilen · {1} von {2} Spalten werden übergeben · {3}": {
+   "en": "{0} rows · {1} of {2} columns are passed on · {3}",
+   "fr": "{0} lignes · {1} colonnes sur {2} transmises · {3}"
+  },
+  "Änderungen verwerfen und den Kachel-Editor schließen?": {
+   "en": "Discard changes and close the tile editor?",
+   "fr": "Abandonner les modifications et fermer l'éditeur ?"
+  },
+  "  ·  Blatt „{0}“": {
+   "en": "  ·  sheet “{0}”",
+   "fr": "  ·  feuille « {0} »"
+  },
+  "Die Datei ließ sich nicht schreiben:\n{0}": {
+   "en": "The file could not be written:\n{0}",
+   "fr": "Impossible d'écrire le fichier :\n{0}"
+  },
+  "Die Anpassung ließ sich nicht anwenden:\n{0}": {
+   "en": "The adjustment could not be applied:\n{0}",
+   "fr": "Impossible d'appliquer l'ajustement :\n{0}"
+  },
+  " · geändert": {
+   "en": " · changed",
+   "fr": " · modifié"
+  },
+  "noch kein Datenlink": {
+   "en": "no data link yet",
+   "fr": "pas encore de lien"
+  },
+  "Prüftypen": {
+   "en": "Check types",
+   "fr": "Types contrôlés"
+  },
+  "Nur angehakte Typen werden geprüft: Tabellen, Viewer, Redline, Multi-Tag-PDF, Review und Export.": {
+   "en": "Only ticked types are checked: tables, viewer, redline, multi tag PDF, review and export.",
+   "fr": "Seuls les types cochés sont contrôlés : tableaux, visionneuse, redline, PDF multi-tag, revue et export."
+  },
+  "Doppelklick auf eine Zeile: nur diesen Typ": {
+   "en": "Double-click a row: only this type",
+   "fr": "Double-clic sur une ligne : seulement ce type"
+  },
+  "Prüfen": {
+   "en": "Check",
+   "fr": "Contrôler"
+  },
+  "Alle": {
+   "en": "All",
+   "fr": "Tout"
+  },
+  "PDF schwarz-weiß anzeigen (nur Ansicht, die PDF bleibt unverändert)": {
+   "en": "Show PDF in black and white (view only, the PDF stays unchanged)",
+   "fr": "Afficher le PDF en noir et blanc (vue seulement, PDF inchangé)"
+  },
+  "Zurück zur Einzelansicht der gewählten PDF": {
+   "en": "Back to the single view of the selected PDF",
+   "fr": "Retour à la vue simple du PDF choisi"
+  },
+  "Rote Multi-Tag-Einträge zeigen und mit der Maus verschieben. Die Positionen gelten für „Multi-Tag-PDF“; die PDF selbst bleibt unverändert.": {
+   "en": "Show and move red multi tag entries with the mouse. The positions apply to “Multi tag PDF”; the PDF itself stays unchanged.",
+   "fr": "Afficher et déplacer à la souris les entrées multi-tag rouges. Les positions valent pour « PDF multi-tag » ; le PDF reste inchangé."
+  },
+  "PDF aus dem Viewer erstellen: aktuelle Ansicht oder ganze PDF mit Kommentaren": {
+   "en": "Create PDF from the viewer: current view or whole PDF with comments",
+   "fr": "Créer un PDF depuis la visionneuse : vue actuelle ou PDF entier avec commentaires"
+  },
+  "Aktuelle Ansicht (wie angezeigt)": {
+   "en": "Current view (as shown)",
+   "fr": "Vue actuelle (telle qu'affichée)"
+  },
+  "Ganze PDF(s) mit Kommentaren": {
+   "en": "Whole PDF(s) with comments",
+   "fr": "PDF entier(s) avec commentaires"
+  },
+  "Mehrseitige PDF: Seiten enthalten oft dieselbe Zeichnung (z. B. mit Markups); doppelte Tags werden je Seite gezählt.": {
+   "en": "Multi-page PDF: pages often contain the same drawing (e.g. with markups); duplicate tags are counted per page.",
+   "fr": "PDF de plusieurs pages : elles contiennent souvent le même plan (p. ex. annoté) ; les doublons sont comptés par page."
+  },
+  "Web-Version für Kollegen im Firmennetz: startet den Web-Server auf diesem PC (Port 8765). Die Kollegen öffnen die angezeigte Adresse im Browser – ohne Python oder EXE. Quellordner = Einstellungen › Pfade dieses PCs; Kollegen können auch PDFs hochladen.": {
+   "en": "Web version for colleagues on the company network: starts the web server on this PC (port 8765). Colleagues open the shown address in the browser – without Python or EXE. Source folders = Settings › Paths of this PC; colleagues can also upload PDFs.",
+   "fr": "Version web pour les collègues du réseau d'entreprise : démarre le serveur sur ce PC (port 8765). Les collègues ouvrent l'adresse dans le navigateur – sans Python ni EXE. Dossiers source = Paramètres › Chemins de ce PC ; ils peuvent aussi téléverser des PDF."
+  },
+  "Der Web-Server ist nicht gestartet. Details: {0}": {
+   "en": "The web server has not started. Details: {0}",
+   "fr": "Le serveur web n'a pas démarré. Détails : {0}"
+  },
+  "Ja, ausführen": {
+   "en": "Yes, do it",
+   "fr": "Oui, exécuter"
+  },
+  "Projekt: {0}": {
+   "en": "Project: {0}",
+   "fr": "Projet : {0}"
+  },
+  "Kein Projekt gewählt (Standardmodus, auch möglich).": {
+   "en": "No project selected (standard mode, also possible).",
+   "fr": "Aucun projet choisi (mode standard, possible aussi)."
+  },
+  "Noch kein aktiver Quellordner.": {
+   "en": "No active source folder yet.",
+   "fr": "Aucun dossier source actif pour l'instant."
+  },
+  "{0} Typ(en) abgewählt.": {
+   "en": "{0} type(s) deselected.",
+   "fr": "{0} type(s) désélectionné(s)."
+  },
+  "Alle Typen werden geprüft.": {
+   "en": "All types are checked.",
+   "fr": "Tous les types sont contrôlés."
+  },
+  "Noch keine PDF eingelesen.": {
+   "en": "No PDF read in yet.",
+   "fr": "Aucun PDF encore lu."
+  },
+  "Importliste mit {0} Zeilen.": {
+   "en": "Import list with {0} rows.",
+   "fr": "Liste d'import de {0} lignes."
+  },
+  "Keine Importliste.": {
+   "en": "No import list.",
+   "fr": "Aucune liste d'import."
+  },
+  "Keine Spalte markiert.": {
+   "en": "No column marked.",
+   "fr": "Aucune colonne marquée."
+  },
+  "Projekt wählen": {
+   "en": "Choose project",
+   "fr": "Choisir le projet"
+  },
+  "Projekt anlegen, öffnen oder aus P3D Tag Compliance übernehmen. Ein Projekt speichert alle Einstellungen. Dieser Schritt ist freiwillig.": {
+   "en": "Create or open a project, or take it over from P3D Tag Compliance. A project saves all settings. This step is optional.",
+   "fr": "Créer ou ouvrir un projet, ou le reprendre de P3D Tag Compliance. Un projet enregistre tous les paramètres. Étape facultative."
+  },
+  "Unter „Pfade“ die Ordner mit den PDF-Plots hinzufügen. Nur angehakte Ordner werden gescannt.": {
+   "en": "Under “Paths”, add the folders with the PDF plots. Only ticked folders are scanned.",
+   "fr": "Sous « Chemins », ajouter les dossiers des tracés PDF. Seuls les dossiers cochés sont analysés."
+  },
+  "Prüftypen wählen": {
+   "en": "Choose check types",
+   "fr": "Choisir les types contrôlés"
+  },
+  "Vorfilter für die gesamte Prüfung, z. B. nur Instrument oder nur Equipment.": {
+   "en": "Pre-filter for the whole check, e.g. only instruments or only equipment.",
+   "fr": "Préfiltre de tout le contrôle, p. ex. seulement instruments ou équipements."
+  },
+  "Alle PDFs der Quellordner einlesen (Taste F5). Einzelne Ordner oder Dateien geht über „Ordner öffnen“ und „Dateien öffnen“.": {
+   "en": "Read in all PDFs of the source folders (key F5). Single folders or files via “Open folder” and “Open files”.",
+   "fr": "Lire tous les PDF des dossiers source (touche F5). Dossiers ou fichiers isolés via « Ouvrir un dossier » et « Ouvrir des fichiers »."
+  },
+  "Importliste laden": {
+   "en": "Load import list",
+   "fr": "Charger la liste d'import"
+  },
+  "Excel-Liste (z. B. Instrumenten-Gesamtliste) importieren. Sie wird mit den Tags verglichen.": {
+   "en": "Import an Excel list (e.g. master instrument list). It is compared with the tags.",
+   "fr": "Importer une liste Excel (p. ex. liste générale des instruments). Elle est comparée aux tags."
+  },
+  "Rechtsklick auf einen Spaltenkopf: in der Dateiliste „Datenlink 1“ (z. B. Zeichnungsnr.), in der Tag-Tabelle „Datenlink 2“ (Tag). Die Spalte wird grün.": {
+   "en": "Right-click a column header: in the file list “Data link 1” (e.g. drawing no.), in the tag table “Data link 2” (tag). The column turns green.",
+   "fr": "Clic droit sur un en-tête : dans la liste des fichiers « Lien 1 » (p. ex. n° de plan), dans le tableau des tags « Lien 2 » (tag). La colonne devient verte."
+  },
+  "Spalten fürs PDF markieren": {
+   "en": "Mark columns for the PDF",
+   "fr": "Marquer des colonnes pour le PDF"
+  },
+  "Rechtsklick auf einen Spaltenkopf der Tag-Tabelle › „ins PDF schreiben (EMSR-TAG)“. Markierte Spalten zeigen „PDF“. Die blauen Einträge erscheinen mit „Kommentare bearbeiten“ im Viewer und in der Redline-PDF.": {
+   "en": "Right-click a column header of the tag table › “write into the PDF (EMSR-TAG)”. Marked columns show “PDF”. The blue entries appear with “Edit comments” in the viewer and in the redline PDF.",
+   "fr": "Clic droit sur un en-tête du tableau des tags › « écrire dans le PDF (EMSR-TAG) ». Les colonnes marquées affichent « PDF ». Les entrées bleues apparaissent avec « Modifier les commentaires » dans la visionneuse et le PDF redline."
+  },
+  "Gegen die Liste prüfen": {
+   "en": "Check against the list",
+   "fr": "Contrôler selon la liste"
+  },
+  "„Review Importliste“ zeigt: OK, Nicht in Liste, Fehlt im PDF, Zeichnung nicht gescannt.": {
+   "en": "“Review import list” shows: OK, not in list, missing in PDF, drawing not scanned.",
+   "fr": "« Revue de la liste d'import » montre : OK, absent de la liste, manquant dans le PDF, plan non analysé."
+  },
+  "Tags im Viewer prüfen": {
+   "en": "Check tags in the viewer",
+   "fr": "Contrôler les tags dans la visionneuse"
+  },
+  "PDF in der Dateiliste doppelklicken, Tag anklicken, mit F3 durch die Fundstellen. Review-Spalten ausfüllen (Knopf „Tabelle bearbeiten“) und mit Strg+S speichern.": {
+   "en": "Double-click a PDF in the file list, click a tag, step through the occurrences with F3. Fill in the review columns (button “Edit table”) and save with Ctrl+S.",
+   "fr": "Double-cliquer un PDF dans la liste, cliquer un tag, parcourir les occurrences avec F3. Remplir les colonnes de revue (bouton « Modifier le tableau ») et enregistrer avec Ctrl+S."
+  },
+  "Review und Redline erzeugen": {
+   "en": "Create review and redline",
+   "fr": "Créer revue et redline"
+  },
+  "Für markierte oder alle PDFs: Redline-PDF, Multi-Tag-PDF und Review-Excel.": {
+   "en": "For selected or all PDFs: redline PDF, multi tag PDF and review Excel.",
+   "fr": "Pour les PDF sélectionnés ou tous : PDF redline, PDF multi-tag et Excel de revue."
+  },
+  "Dateien und Tags aller PDFs als Excel. Die Ausgaben liegen im Exportordner.": {
+   "en": "Files and tags of all PDFs as Excel. The outputs are in the export folder.",
+   "fr": "Fichiers et tags de tous les PDF en Excel. Les sorties sont dans le dossier d'export."
+  },
+  "Zurück": {
+   "en": "Back",
+   "fr": "Retour"
+  },
+  "Ja, Projektmenü öffnen": {
+   "en": "Yes, open project menu",
+   "fr": "Oui, ouvrir le menu projet"
+  },
+  "Ja, Listenmenü öffnen": {
+   "en": "Yes, open list menu",
+   "fr": "Oui, ouvrir le menu liste"
+  },
+  "Ja, Einträge im Viewer zeigen": {
+   "en": "Yes, show entries in the viewer",
+   "fr": "Oui, afficher les entrées dans la visionneuse"
+  },
+  "Ja, zur Tag-Tabelle": {
+   "en": "Yes, go to the tag table",
+   "fr": "Oui, aller au tableau des tags"
+  },
+  "Beispielbild aus dem Handbuch: Eintrag oder Rahmen anklicken.": {
+   "en": "Sample picture from the manual: click an entry or frame.",
+   "fr": "Image d'exemple du manuel : cliquer une entrée ou un cadre."
+  },
+  "Stand: noch nicht verfügbar – zuerst die vorherigen Schritte ausführen.": {
+   "en": "Status: not available yet – complete the previous steps first.",
+   "fr": "État : pas encore disponible – exécuter d'abord les étapes précédentes."
+  },
+  "Lizenz": {
+   "en": "Licence",
+   "fr": "Licence"
+  },
+  "Zugriff (Netzwerk / Rechner)": {
+   "en": "Access (network / computer)",
+   "fr": "Accès (réseau / ordinateur)"
+  },
+  "Bereiche / Funktionen": {
+   "en": "Areas / functions",
+   "fr": "Zones / fonctions"
+  },
+  "Aktuell: <b>FULL</b><br>Vollversion: alle Positionen": {
+   "en": "Current: <b>FULL</b><br>Full version: all positions",
+   "fr": "Actuel : <b>FULL</b><br>Version complète : toutes les positions"
+  },
+  "Geschriebene Positionen je Ausgabelauf": {
+   "en": "Positions written per write run",
+   "fr": "Positions écrites par sortie"
+  },
+  "Testversion (Standard, max. {0})": {
+   "en": "Trial (default, max. {0})",
+   "fr": "Essai (par défaut, max. {0})"
+  },
+  "Anzahl (Vollversion, max.):": {
+   "en": "Number (full version, max.):",
+   "fr": "Nombre (version complète, max.) :"
+  },
+  "ALLE Positionen (Vollversion)": {
+   "en": "ALL positions (full version)",
+   "fr": "TOUTES les positions (version complète)"
+  },
+  "Zeitlimit (optional)": {
+   "en": "Time limit (optional)",
+   "fr": "Limite de temps (facultative)"
+  },
+  "Kein Zeitlimit": {
+   "en": "No time limit",
+   "fr": "Aucune limite de temps"
+  },
+  "Erster Start plus weitere Starts:": {
+   "en": "First start plus further starts:",
+   "fr": "Premier démarrage plus démarrages suivants :"
+  },
+  "Tage nach dem ersten Start (1-{0}):": {
+   "en": "Days after the first start (1-{0}):",
+   "fr": "Jours après le premier démarrage (1-{0}) :"
+  },
+  "Nach Ablauf kann das Tool nichts mehr schreiben. Alles, was keine Daten ändert, läuft weiter. Speichern startet die Zähler neu.": {
+   "en": "After the limit the tool cannot write any more. Everything that does not change data keeps working. Saving restarts the counters.",
+   "fr": "Après la limite, l'outil ne peut plus écrire. Tout ce qui ne modifie pas de données continue. L'enregistrement relance les compteurs."
+  },
+  "Lizenz speichern": {
+   "en": "Save licence",
+   "fr": "Enregistrer la licence"
+  },
+  "Netzwerkbeschränkung": {
+   "en": "Network restriction",
+   "fr": "Restriction réseau"
+  },
+  "Das Tool darf nur in als „Erlaubt“ markierten Netzwerken laufen": {
+   "en": "The tool may only run in networks marked 'Allowed'",
+   "fr": "L'outil ne fonctionne que dans les réseaux marqués « Autorisé »"
+  },
+  "Netzwerke dieses Rechners suchen, die erlaubten ankreuzen und speichern. Das Tool startet, wenn beim Start mindestens ein aktives Netzwerk erlaubt ist; sonst erscheint eine Fehlermeldung und es beendet sich.": {
+   "en": "Scan the networks of this computer, tick the networks in which the tool may run, then save. The tool starts when at least one network that is active at the start is allowed; otherwise it shows an error message and closes.",
+   "fr": "Rechercher les réseaux de cet ordinateur, cocher ceux autorisés puis enregistrer. L'outil démarre si au moins un réseau actif est autorisé ; sinon il affiche une erreur et se ferme."
+  },
+  "Erlaubt": {
+   "en": "Allowed",
+   "fr": "Autorisé"
+  },
+  "Netzwerk": {
+   "en": "Network",
+   "fr": "Réseau"
+  },
+  "Adapter": {
+   "en": "Adapter",
+   "fr": "Adaptateur"
+  },
+  "Jetzt aktiv": {
+   "en": "Active now",
+   "fr": "Actif maintenant"
+  },
+  "Netzwerke suchen": {
+   "en": "Scan networks",
+   "fr": "Rechercher les réseaux"
+  },
+  "Markierte entfernen": {
+   "en": "Remove selected",
+   "fr": "Supprimer la sélection"
+  },
+  "Beschränkung löschen": {
+   "en": "Delete restriction",
+   "fr": "Supprimer la restriction"
+  },
+  "Rechnerbindung (MAC-Adresse)": {
+   "en": "Computer binding (MAC address)",
+   "fr": "Liaison à l'ordinateur (adresse MAC)"
+  },
+  "Tool an den Rechner des ersten Starts binden (MAC-Adresse)": {
+   "en": "Bind the tool to the computer of the first start (MAC address)",
+   "fr": "Lier l'outil à l'ordinateur du premier démarrage (adresse MAC)"
+  },
+  "Noch nicht gebunden. Die MAC-Adressen dieses Rechners werden beim nächsten Start gelesen, wenn die Option an ist.": {
+   "en": "Not bound yet. The MAC addresses of this computer are read at the next start when the option is on.",
+   "fr": "Pas encore lié. Les adresses MAC sont lues au prochain démarrage si l'option est active."
+  },
+  "Bindung löschen": {
+   "en": "Delete binding",
+   "fr": "Supprimer la liaison"
+  },
+  "Zugriffseinstellungen speichern": {
+   "en": "Save access settings",
+   "fr": "Enregistrer les accès"
+  },
+  "Passwort:": {
+   "en": "Password:",
+   "fr": "Mot de passe :"
+  },
+  "Falsches Passwort.": {
+   "en": "Wrong password.",
+   "fr": "Mot de passe incorrect."
+  },
+  "Zu viele falsche Passwörter. Bitte das Tool neu starten.": {
+   "en": "Too many wrong passwords. Restart the tool.",
+   "fr": "Trop de mots de passe erronés. Redémarrez l'outil."
+  },
+  "Kein aktives Netzwerk gefunden.": {
+   "en": "No active network found.",
+   "fr": "Aucun réseau actif trouvé."
+  },
+  "Netzwerkbeschränkung und gespeicherte Netzwerkliste löschen?": {
+   "en": "Delete the network restriction and the stored network list?",
+   "fr": "Supprimer la restriction réseau et la liste enregistrée ?"
+  },
+  "Rechnerbindung löschen? Das Tool startet dann auf jedem Rechner, bis die Option wieder eingeschaltet wird.": {
+   "en": "Delete the computer binding? The tool then starts on any computer until the option is switched on again.",
+   "fr": "Supprimer la liaison ? L'outil démarrera sur tout ordinateur jusqu'à réactivation de l'option."
+  },
+  "Kein Netzwerk ist als „Erlaubt“ markiert – das Tool würde nirgends starten. Netzwerke suchen und mindestens eines ankreuzen.": {
+   "en": "No network is marked 'Allowed' - the tool would not start anywhere. Scan the networks and tick at least one.",
+   "fr": "Aucun réseau n'est « Autorisé » – l'outil ne démarrerait nulle part. Rechercher et cocher au moins un réseau."
+  },
+  "Keines der auf diesem Rechner aktiven Netzwerke ist erlaubt. Nach dem nächsten Neustart startet das Tool hier nicht. Trotzdem speichern?": {
+   "en": "None of the networks active on this computer is allowed. The tool will not start here after the next restart. Save anyway?",
+   "fr": "Aucun réseau actif de cet ordinateur n'est autorisé. L'outil ne démarrera plus ici. Enregistrer quand même ?"
+  },
+  "Bereiche speichern": {
+   "en": "Save areas",
+   "fr": "Enregistrer les zones"
+  },
+  "Angehakte Bereiche und Funktionen sind für Anwender ausgegraut und inaktiv. Hilfe und Admin bleiben immer erreichbar.": {
+   "en": "Ticked areas and functions are greyed out and inactive for users. Help and Admin always stay reachable.",
+   "fr": "Les zones et fonctions cochées sont grisées et inactives. Aide et Admin restent toujours accessibles."
+  },
+  "Projekt wählen, Projektmodus, Rohrleitungen, Projektdefinitionen": {
+   "en": "Choose project, project mode, pipe lines, project definitions",
+   "fr": "Choix du projet, mode projet, tuyauteries, définitions"
+  },
+  "Pfade, Tag-Muster, Einstellungen": {
+   "en": "Paths, tag patterns, settings",
+   "fr": "Chemins, modèles de tags, paramètres"
+  },
+  "Einlesen (Quellordner, Ordner, Dateien)": {
+   "en": "Import (source folders, folder, files)",
+   "fr": "Import (dossiers source, dossier, fichiers)"
+  },
+  "Importliste, Datenlink, Review Importliste, 2TAG": {
+   "en": "Import list, data link, review import list, 2TAG",
+   "fr": "Liste d'import, lien de données, revue de la liste, 2TAG"
+  },
+  "Tabellenprofil speichern / laden": {
+   "en": "Save / load table profile",
+   "fr": "Enregistrer / charger un profil de tableaux"
+  },
+  "Review bearbeiten und speichern, Autofill OK": {
+   "en": "Edit and save review, Autofill OK",
+   "fr": "Modifier et enregistrer la revue, Autofill OK"
+  },
+  "Review Auswahl/Bulk": {
+   "en": "Review selection/bulk",
+   "fr": "Revue sélection/lot"
+  },
+  "Multi-Tag-PDF und Reviewtabelle": {
+   "en": "Multi tag PDF and review table",
+   "fr": "PDF multi-tag et tableau de revue"
+  },
+  "Export Excel / CSV, Tabellen-Vorschau, Exportordner": {
+   "en": "Export Excel / CSV, table preview, export folder",
+   "fr": "Export Excel / CSV, aperçu du tableau, dossier d'export"
+  },
+  "Web-Server und Offline-Bericht": {
+   "en": "Web server and offline report",
+   "fr": "Serveur web et rapport hors ligne"
+  },
+  "Web-Server": {
+   "en": "Web server",
+   "fr": "Serveur web"
+  },
+  "Im Browser öffnen": {
+   "en": "Open in browser",
+   "fr": "Ouvrir dans le navigateur"
+  },
+  "Offline-Bericht …": {
+   "en": "Offline report …",
+   "fr": "Rapport hors ligne …"
+  },
+  "Offline-Bericht": {
+   "en": "Offline report",
+   "fr": "Rapport hors ligne"
+  },
+  "Web-Server\nan": {
+   "en": "Web server\non",
+   "fr": "Serveur web\nactif"
+  },
+  "HTTPS\nan": {
+   "en": "HTTPS\non",
+   "fr": "HTTPS\noui"
+  },
+  "Lizenz, Zugriff, gesperrte Bereiche und Web-Server (passwortgeschützt)": {
+   "en": "Licence, access, locked areas and web server (password protected)",
+   "fr": "Licence, accès, zones verrouillées et serveur web (mot de passe)"
+  },
+  "Gesperrt": {
+   "en": "Locked",
+   "fr": "Verrouillé"
+  },
+  "Diese Funktion wurde vom Administrator gesperrt.": {
+   "en": "This function has been locked by the administrator.",
+   "fr": "Cette fonction a été verrouillée par l'administrateur."
+  },
+  "Die Lizenz ist abgelaufen – Ausgaben sind gesperrt.": {
+   "en": "The licence has expired – outputs are locked.",
+   "fr": "La licence a expiré – les sorties sont verrouillées."
+  },
+  "Assistent": {
+   "en": "Wizard",
+   "fr": "Assistant"
+  },
+  "Assistent – Arbeitsablauf": {
+   "en": "Wizard – workflow",
+   "fr": "Assistant – déroulement"
+  },
+  "Assis-\ntent": {
+   "en": "Wiz-\nard",
+   "fr": "Assis-\ntant"
+  },
+  "Weiter": {
+   "en": "Next",
+   "fr": "Suivant"
+  },
+  "Im Programm zeigen": {
+   "en": "Show in program",
+   "fr": "Montrer dans le programme"
+  },
+  "Stand: ": {
+   "en": "Status: ",
+   "fr": "État : "
+  },
+  "Schritt {0} von {1}: {2}": {
+   "en": "Step {0} of {1}: {2}",
+   "fr": "Étape {0} sur {1} : {2}"
+  },
+  "Schritt {0} von {1}": {
+   "en": "Step {0} of {1}",
+   "fr": "Étape {0} sur {1}"
+  },
+  "Ins PDF: {0}": {
+   "en": "Into the PDF: {0}",
+   "fr": "Dans le PDF : {0}"
+  },
+  "Braucht Datenlink 2.": {
+   "en": "Needs data link 2.",
+   "fr": "Nécessite le lien 2."
+  },
+  "Quellordner festlegen": {
+   "en": "Set source folders",
+   "fr": "Définir les dossiers source"
+  },
+  "PDFs einlesen": {
+   "en": "Read in PDFs",
+   "fr": "Lire les PDF"
+  },
+  "Datenlinks setzen": {
+   "en": "Set data links",
+   "fr": "Définir les liens de données"
+  },
+  "Ergebnis exportieren": {
+   "en": "Export the result",
+   "fr": "Exporter le résultat"
+  },
+  "Einzelansicht": {
+   "en": "Single view",
+   "fr": "Vue simple"
+  },
+  "PDF erstellen": {
+   "en": "Create PDF",
+   "fr": "Créer le PDF"
+  },
+  "Monochrom": {
+   "en": "Monochrome",
+   "fr": "Monochrome"
+  },
+  "Close Tab": {
+   "en": "Close tab",
+   "fr": "Fermer l'onglet"
+  },
+  "Haken aller angezeigten PDFs entfernen": {
+   "en": "Untick all shown PDFs",
+   "fr": "Décocher tous les PDF affichés"
+  },
+  "Klicken: Gruppe einklappen (Kopfleiste wandert in den Stapel rechts)": {
+   "en": "Click: collapse group (its header moves to the stack on the right)",
+   "fr": "Clic : replier le groupe (son en-tête passe dans la pile à droite)"
+  },
+  "Klicken: Gruppe wieder aufklappen": {
+   "en": "Click: expand the group again",
+   "fr": "Clic : déplier le groupe"
+  },
+  "Tabellen-\nprofil": {
+   "en": "Table\nprofile",
+   "fr": "Profil de\ntableaux"
+  },
+  "Nur Projekt- abweichungen": {
+   "en": "Project deviations only",
+   "fr": "Écarts du projet seuls"
+  },
+  "Aufklappen": {
+   "en": "Expand",
+   "fr": "Déplier"
+  },
+  "Einklappen": {
+   "en": "Collapse",
+   "fr": "Replier"
+  },
+  "Welche Tags ausgeben?": {
+   "en": "Which tags should be output?",
+   "fr": "Quels tags produire ?"
+  },
+  ", {0} Kommentare": {
+   "en": ", {0} comments",
+   "fr": ", {0} commentaires"
+  },
+  "{0} von {1} PDFs": {
+   "en": "{0} of {1} PDFs",
+   "fr": "{0} PDF sur {1}"
+  },
+  "Prüftypen: ohne {0}": {
+   "en": "Check types: without {0}",
+   "fr": "Types contrôlés : sans {0}"
+  },
+  "Prüftypen: alle Typen": {
+   "en": "Check types: all types",
+   "fr": "Types contrôlés : tous"
+  },
+  "Prüftypen:\ngefiltert": {
+   "en": "Check types:\nfiltered",
+   "fr": "Types :\nfiltrés"
+  },
+  "Redline-PDF: Review-Kommentare auf der Ebene „{0}“.": {
+   "en": "Redline PDF: review comments on layer “{0}”.",
+   "fr": "PDF redline : commentaires de revue sur le calque « {0} »."
+  },
+  "Redline-PDF: Review-Kommentare ohne eigene Ebene.": {
+   "en": "Redline PDF: review comments without a separate layer.",
+   "fr": "PDF redline : commentaires de revue sans calque séparé."
+  },
+  "Rohrleitungsnummern werden mit eingelesen.": {
+   "en": "Pipe line numbers are read in.",
+   "fr": "Les numéros de ligne sont lus."
+  },
+  "Rohrleitungsnummern werden nicht eingelesen.": {
+   "en": "Pipe line numbers are not read in.",
+   "fr": "Les numéros de ligne ne sont pas lus."
+  },
+  "Rohr-\nleitungen: an": {
+   "en": "Pipe\nlines: on",
+   "fr": "Tuyau-\nteries : oui"
+  },
+  "Rohr-\nleitungen: aus": {
+   "en": "Pipe\nlines: off",
+   "fr": "Tuyau-\nteries : non"
+  },
+  "Layout speichern": {
+   "en": "Save Layout",
+   "fr": "Enregistrer la disposition"
+  },
+  "Layout laden": {
+   "en": "Load Layout",
+   "fr": "Charger la disposition"
+  },
+  "Layout zurücksetzen": {
+   "en": "Reset Layout",
+   "fr": "Réinitialiser la disposition"
+  },
+  "Tabellenlayout": {
+   "en": "Table layout",
+   "fr": "Disposition"
+  },
+  "Profil: {0}": {
+   "en": "Profile: {0}",
+   "fr": "Profil : {0}"
+  },
+  "Größe": {
+   "en": "Size",
+   "fr": "Taille"
+  },
+  "Tabellengröße – kleinere Werte zeigen mehr Zeilen": {
+   "en": "Table size — smaller values fit more rows on screen",
+   "fr": "Taille du tableau – une valeur plus petite affiche plus de lignes"
+  },
+  "Filter - {0}": {
+   "en": "Filter - {0}",
+   "fr": "Filtre - {0}"
+  },
+  "Klicken und tippen filtert nach Inhalt.": {
+   "en": "Click and type to filter by content.",
+   "fr": "Cliquer et saisir pour filtrer."
+  },
+  "Doppelklick wählt einen oder mehrere exakte Werte.": {
+   "en": "Double-click to select one or more exact values.",
+   "fr": "Double-clic pour choisir des valeurs exactes."
+  },
+  "Fehlt im PDF": {
+   "en": "Missing in PDF",
+   "fr": "Manquant dans le PDF"
+  },
+  "Importzeilen": {
+   "en": "Import rows",
+   "fr": "Lignes d'import"
+  },
+  "Zeichnungsverweis": {
+   "en": "Drawing reference",
+   "fr": "Renvoi de plan"
+  },
+  "Datum Schriftfeld": {
+   "en": "Title block date",
+   "fr": "Date du cartouche"
+  },
+  "Rev-Kuerzel": {
+   "en": "Rev initials",
+   "fr": "Initiales rév."
+  },
+  "Groesse KB": {
+   "en": "Size KB",
+   "fr": "Taille Ko"
+  },
+  "Doppelter Tag ({0}×)": {
+   "en": "Duplicate tag ({0}×)",
+   "fr": "Tag en double ({0}×)"
+  },
+  "Kommentar": {
+   "en": "Comment",
+   "fr": "Commentaire"
+  },
+  "Tag korrekt": {
+   "en": "Tag correct",
+   "fr": "Tag correct"
+  },
+  "Tag fehlerhaft": {
+   "en": "Tag faulty",
+   "fr": "Tag en défaut"
+  },
+  "Doppelter Tag": {
+   "en": "Duplicate tag",
+   "fr": "Tag en double"
+  },
+  "Pos.-Nr.": {
+   "en": "Item no.",
+   "fr": "N° de pos."
+  },
+  "Doppelt": {
+   "en": "Duplicate",
+   "fr": "Double"
+  },
+  "Review-Kommentar": {
+   "en": "Review comment",
+   "fr": "Commentaire de revue"
+  },
+  "Tag erkannt": {
+   "en": "Tag recognised",
+   "fr": "Tag reconnu"
+  },
+  "Offen": {
+   "en": "Open",
+   "fr": "Ouvert"
+  },
+  "Erstellt": {
+   "en": "Created",
+   "fr": "Créé"
+  },
+  "Werkzeug": {
+   "en": "Tool",
+   "fr": "Outil"
+  },
+  "Positionen": {
+   "en": "Items",
+   "fr": "Positions"
+  },
+  "Doppelte Fundstellen": {
+   "en": "Duplicate occurrences",
+   "fr": "Occurrences en double"
+  },
+  "Eintrag": {
+   "en": "Entry",
+   "fr": "Entrée"
+  },
+  "Korrektur erforderlich": {
+   "en": "Correction required",
+   "fr": "Correction requise"
+  },
+  "Datenlink-Treffer": {
+   "en": "Data link hit",
+   "fr": "Correspondance de lien"
+  },
+  "Gesamtliste": {
+   "en": "Master list",
+   "fr": "Liste générale"
+  },
+  "Datenlink {0}": {
+   "en": "Data link {0}",
+   "fr": "Lien de données {0}"
+  },
+  "Blatt:": {
+   "en": "Sheet:",
+   "fr": "Feuille :"
+  },
+  "Datenlink: Importtabelle …": {
+   "en": "Data link: import table …",
+   "fr": "Lien : table d'import …"
+  },
+  "Datenlink-Feld entfernen ({0})": {
+   "en": "Remove data link field ({0})",
+   "fr": "Supprimer le champ de lien ({0})"
+  },
+  "Aktiv": {
+   "en": "Active",
+   "fr": "Actif"
+  },
+  "PDF-Namensfilter": {
+   "en": "PDF name filter",
+   "fr": "Filtre de nom PDF"
+  },
+  "Teil {0}  ({1})": {
+   "en": "Part {0}  ({1})",
+   "fr": "Partie {0}  ({1})"
+  },
+  "Prüfstatus": {
+   "en": "Check status",
+   "fr": "Statut du contrôle"
+  },
+  "PDF erstellt": {
+   "en": "PDF created",
+   "fr": "PDF créé"
+  },
+  "Review Importliste": {
+   "en": "Review import list",
+   "fr": "Revue de la liste d'import"
+  },
+  "Datenordner: {0}": {
+   "en": "Data folder: {0}",
+   "fr": "Dossier de données : {0}"
+  },
+  "Importtabelle bearbeiten (Kachel-Editor) …": {
+   "en": "Edit import table (tile editor) …",
+   "fr": "Modifier la table d'import (éditeur à tuiles) …"
+  },
+  "Importtabelle entfernen": {
+   "en": "Remove import table",
+   "fr": "Supprimer la table d'import"
+  },
+  "Datenlink": {
+   "en": "Data link",
+   "fr": "Lien de données"
+  },
+  "Projektmodus": {
+   "en": "Project mode",
+   "fr": "Mode projet"
+  },
+  "Export CSV (Tags)": {
+   "en": "Export CSV (tags)",
+   "fr": "Exporter CSV (tags)"
+  },
+  "Web-Server beendet.": {
+   "en": "Web server stopped.",
+   "fr": "Serveur web arrêté."
+  },
+  "Datenlink: {0}": {
+   "en": "Data link: {0}",
+   "fr": "Lien de données : {0}"
+  },
+  "Gesamt-Excel": {
+   "en": "Overall Excel",
+   "fr": "Excel global"
+  },
+  "Gesamt-Excel: {0}": {
+   "en": "Overall Excel: {0}",
+   "fr": "Excel global : {0}"
+  },
+  "Projektmodus an: {0}": {
+   "en": "Project mode on: {0}",
+   "fr": "Mode projet activé : {0}"
+  },
+  "Eingeklappt:": {
+   "en": "Collapsed:",
+   "fr": "Replié :"
+  },
+  "Fertig": {
+   "en": "Done",
+   "fr": "Terminé"
+  },
+  "Projektname:": {
+   "en": "Project name:",
+   "fr": "Nom du projet :"
+  },
+  "Projektdefinitionen (bearbeitbare Datenbank)": {
+   "en": "Project definitions (editable database)",
+   "fr": "Définitions du projet (base modifiable)"
+  },
+  "Projektname": {
+   "en": "Project name",
+   "fr": "Nom du projet"
+  },
+  "Quelle Tag Compliance": {
+   "en": "Source Tag Compliance",
+   "fr": "Source Tag Compliance"
+  },
+  "Excel-Export …": {
+   "en": "Excel export …",
+   "fr": "Export Excel …"
+  },
+  "Excel-Import …": {
+   "en": "Excel import …",
+   "fr": "Import Excel …"
+  },
+  "Kachel-Editor": {
+   "en": "Tile editor",
+   "fr": "Éditeur à tuiles"
+  },
+  "Projektdefinitionen": {
+   "en": "Project definitions",
+   "fr": "Définitions du projet"
+  },
+  "Tag eingeben, z. B. 111PMP01": {
+   "en": "Enter a tag, e.g. 111PMP01",
+   "fr": "Saisir un tag, p. ex. 111PMP01"
+  },
+  "Kachel umbenennen": {
+   "en": "Rename tile",
+   "fr": "Renommer la tuile"
+  },
+  "Kurzname (a-z, 0-9, _):": {
+   "en": "Short name (a-z, 0-9, _):",
+   "fr": "Nom court (a-z, 0-9, _) :"
+  },
+  "Titel:": {
+   "en": "Title:",
+   "fr": "Titre :"
+  },
+  "Projektdefinitionen als Excel": {
+   "en": "Project definitions as Excel",
+   "fr": "Définitions du projet en Excel"
+  },
+  "Excel-Import": {
+   "en": "Excel import",
+   "fr": "Import Excel"
+  },
+  "Gespeichert: {0} Zeilen": {
+   "en": "Saved: {0} rows",
+   "fr": "Enregistré : {0} lignes"
+  },
+  "Excel-Export": {
+   "en": "Excel export",
+   "fr": "Export Excel"
+  },
+  "Definitionstabelle (wie Tag Compliance)": {
+   "en": "Definition table (as in Tag Compliance)",
+   "fr": "Table de définitions (comme Tag Compliance)"
+  },
+  "Kachel-Editor – Spalten": {
+   "en": "Tile editor – columns",
+   "fr": "Éditeur à tuiles – colonnes"
+  },
+  "Neuer Name:": {
+   "en": "New name:",
+   "fr": "Nouveau nom :"
+  },
+  "Kachel umbenennen …": {
+   "en": "Rename tile …",
+   "fr": "Renommer la tuile …"
+  },
+  "Wiederholen": {
+   "en": "Redo",
+   "fr": "Rétablir"
+  },
+  "Nach Code A–Z sortieren": {
+   "en": "Sort by code A–Z",
+   "fr": "Trier par code A–Z"
+  },
+  "Zeilen aufsteigend sortieren": {
+   "en": "Sort rows ascending",
+   "fr": "Trier les lignes (croissant)"
+  },
+  "Zeilen absteigend sortieren": {
+   "en": "Sort rows descending",
+   "fr": "Trier les lignes (décroissant)"
+  },
+  "Als Excel sichern …": {
+   "en": "Save as Excel …",
+   "fr": "Enregistrer en Excel …"
+  },
+  "Alles markieren": {
+   "en": "Select all",
+   "fr": "Tout sélectionner"
+  },
+  "Tabellenprofil (*.json)": {
+   "en": "Table profile (*.json)",
+   "fr": "Profil de tableaux (*.json)"
+  },
+  "Tabellenprofil": {
+   "en": "Table profile",
+   "fr": "Profil de tableaux"
+  },
+  "Zeichen ersetzen": {
+   "en": "Replace characters",
+   "fr": "Remplacer des caractères"
+  },
+  "Ersetze:": {
+   "en": "Replace:",
+   "fr": "Remplacer :"
+  },
+  "Durch:": {
+   "en": "With:",
+   "fr": "Par :"
+  },
+  "Tag: Zeichen ersetzen {0} (Spaltenkopf: edit)": {
+   "en": "Tag: replace characters {0} (column header: edit)",
+   "fr": "Tag : remplacer des caractères {0} (en-tête : edit)"
+  },
+  "Zeichen ersetzen …": {
+   "en": "Replace characters …",
+   "fr": "Remplacer des caractères …"
+  },
+  "Aktive Kachel  ·  Gruppe  ·  Verlauf": {
+   "en": "Active tile  ·  group  ·  history",
+   "fr": "Tuile active  ·  groupe  ·  historique"
+  },
+  "Start": {
+   "en": "Home",
+   "fr": "Accueil"
+  },
+  "Umwandeln": {
+   "en": "Transform",
+   "fr": "Transformer"
+  },
+  "Wiederholen (Strg+Y)": {
+   "en": "Redo (Ctrl+Y)",
+   "fr": "Rétablir (Ctrl+Y)"
+  },
+  "Kacheln gruppieren": {
+   "en": "Group tiles",
+   "fr": "Grouper les tuiles"
+  },
+  "Leerzeichen": {
+   "en": "Spaces",
+   "fr": "Espaces"
+  },
+  "Bereinigen": {
+   "en": "Clean",
+   "fr": "Nettoyer"
+  },
+  "Versteckte Zeichen entfernen": {
+   "en": "Remove hidden characters",
+   "fr": "Supprimer les caractères cachés"
+  },
+  "GROSS": {
+   "en": "UPPER",
+   "fr": "MAJ"
+  },
+  "GROSSBUCHSTABEN": {
+   "en": "UPPER CASE",
+   "fr": "MAJUSCULES"
+  },
+  "Wortanfang": {
+   "en": "Capitalise",
+   "fr": "Initiales"
+  },
+  "Ersetzen …": {
+   "en": "Replace …",
+   "fr": "Remplacer …"
+  },
+  "Werte ersetzen": {
+   "en": "Replace values",
+   "fr": "Remplacer les valeurs"
+  },
+  "Extrahieren": {
+   "en": "Extract",
+   "fr": "Extraire"
+  },
+  "Teilen …": {
+   "en": "Split …",
+   "fr": "Scinder …"
+  },
+  "Wenn … dann …": {
+   "en": "If … then …",
+   "fr": "Si … alors …"
+  },
+  "Indexspalte …": {
+   "en": "Index column …",
+   "fr": "Colonne d'index …"
+  },
+  "Erste Zeichen …": {
+   "en": "First characters …",
+   "fr": "Premiers caractères …"
+  },
+  "Letzte Zeichen …": {
+   "en": "Last characters …",
+   "fr": "Derniers caractères …"
+  },
+  "Text vor einem Trennzeichen …": {
+   "en": "Text before a separator …",
+   "fr": "Texte avant un séparateur …"
+  },
+  "Text nach einem Trennzeichen …": {
+   "en": "Text after a separator …",
+   "fr": "Texte après un séparateur …"
+  },
+  "Text zwischen zwei Trennzeichen …": {
+   "en": "Text between two separators …",
+   "fr": "Texte entre deux séparateurs …"
+  },
+  "Ausgeblendet": {
+   "en": "Hidden",
+   "fr": "Masqué"
+  },
+  "Umbenannt": {
+   "en": "Renamed",
+   "fr": "Renommé"
+  },
+  "Datenlink – Importliste anpassen (Kachel-Editor)": {
+   "en": "Data link – adjust import list (tile editor)",
+   "fr": "Lien – ajuster la liste d'import (éditeur à tuiles)"
+  },
+  "Importliste anpassen": {
+   "en": "Adjust import list",
+   "fr": "Ajuster la liste d'import"
+  },
+  "Gespeichert: {0} ({1} Zeilen, {2} Spalten)": {
+   "en": "Saved: {0} ({1} rows, {2} columns)",
+   "fr": "Enregistré : {0} ({1} lignes, {2} colonnes)"
+  },
+  "Als {0} setzen ({1})": {
+   "en": "Set as {0} ({1})",
+   "fr": "Définir comme {0} ({1})"
+  },
+  "Hinweise:": {
+   "en": "Notes:",
+   "fr": "Remarques :"
+  },
+  "Start fehlgeschlagen: {0}": {
+   "en": "Start failed: {0}",
+   "fr": "Échec du démarrage : {0}"
+  },
+  "Datenlink 1 (Dateien): {0} · Datenlink 2 (Tags): {1}": {
+   "en": "Data link 1 (files): {0} · data link 2 (tags): {1}",
+   "fr": "Lien 1 (fichiers) : {0} · lien 2 (tags) : {1}"
+  },
+  "Projekt\nwählen": {
+   "en": "Choose\nproject",
+   "fr": "Choisir\nle projet"
+  },
+  "Web-Server: an": {
+   "en": "Web server: on",
+   "fr": "Serveur web : actif"
+  },
+  "Web-Server: aus": {
+   "en": "Web server: off",
+   "fr": "Serveur web : arrêté"
+  },
+  "HTTPS: an": {
+   "en": "HTTPS: on",
+   "fr": "HTTPS : oui"
+  },
+  "HTTPS: aus": {
+   "en": "HTTPS: off",
+   "fr": "HTTPS : non"
+  },
+  "Offline-\nBericht …": {
+   "en": "Offline\nreport …",
+   "fr": "Rapport\nhors ligne …"
+  },
+  "Web": {
+   "en": "Web",
+   "fr": "Web"
+  },
+  "Ganzes Bild einpassen": {
+   "en": "Fit the whole picture",
+   "fr": "Ajuster l'image entière"
+  }
+ }
+}

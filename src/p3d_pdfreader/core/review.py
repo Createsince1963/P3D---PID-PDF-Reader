@@ -9,11 +9,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from . import list_check
 from . import tag_edit
 from .extract import PdfResult, Tag
 
 from .project_defs import CHECK_HEADERS, is_fault_status
-from .review_store import CHANGE_VALUES, FIELDS, REVIEW_VALUES, ReviewStore
+from .review_store import CHANGE_VALUES, FIELDS, REVIEW_VALUES, ReviewStore, shown_review
 
 STATUS_VALUES = tuple(v for v in REVIEW_VALUES if v)
 REVIEW_HEADERS = ["Pos.-Nr.", "PDF", "Zeichnungsnr.", "Rev", "Typ", "Tag", "Seite", "Fundstelle", "Anzahl auf Seite",
@@ -61,24 +62,27 @@ def review_headers(checker=None) -> list[str]:
     return REVIEW_HEADERS[:i] + CHECK_HEADERS + REVIEW_HEADERS[i:]
 
 
-def review_rows(result: PdfResult, tags: list[Tag] | None = None, checker=None) -> list[list]:
+def review_rows(result: PdfResult, tags: list[Tag] | None = None, checker=None,
+                multi: dict | None = None) -> list[list]:
     """Eine Zeile je Fundstelle; Review-Spalten aus dem gespeicherten Review der PDF (Bearbeiten-Modus).
     Ohne gespeicherten Review-Wert bekommen doppelte Tags "Offen". ``checker``: Projekt-Pruefung (Projektmodus)."""
     store = ReviewStore(result.path)
+    checker = list_check.bind(checker, result)
     rows = []
     for p in positions(store.visible(result.tags if tags is None else tags)):   # ohne aus dem Review genommene
-        values = store.values(p.tag.type, p.tag.tag)
-        if not values[0] and p.total > 1:
+        values = shown_review(store.values(p.tag.type, p.tag.tag), checker, p.tag.type, p.tag.tag)
+        note = (multi or {}).get((p.tag.type, p.tag.tag), "")       # Datenbank-Multi-Tag
+        if not values[0] and (p.total > 1 or note):
             values[0] = "Offen"
         rows.append([p.pos, result.name, result.drawing_no, result.revision, p.tag.type, tag_edit.apply(p.tag.tag), p.page + 1,
                      f"{p.occurrence}/{p.total}", p.total, "Ja" if p.total > 1 else "",
                      *(checker.columns(p.tag.type, p.tag.tag, p.tag.count) if checker is not None else []),
-                     p.comment, *values])
+                     "; ".join(t for t in (p.comment, note) if t), *values])
     return rows
 
 
 def write_review_xlsx(path: str | Path, results: list[PdfResult], tags_by_pdf: dict | None = None,
-                      checker=None) -> Path:
+                      checker=None, multi=None) -> Path:
     """Review-Excel: Blatt "Review" (eine Zeile je Fundstelle: Pos.-Nr., Review-Kommentar, Review als Auswahlliste,
     Aenderung, Neuer Wert, Bemerkung, WPO, zuletzt Datum und User), Blatt "Dateien", Blatt "Info".
     Alle Blaetter als Excel-Datentabelle mit autofit; doppelte Tags gelb."""
@@ -95,7 +99,8 @@ def write_review_xlsx(path: str | Path, results: list[PdfResult], tags_by_pdf: d
     ws.title = "Review"
     rows = []
     for result in results:
-        rows.extend(review_rows(result, (tags_by_pdf or {}).get(result.path), checker))
+        rows.extend(review_rows(result, (tags_by_pdf or {}).get(result.path), checker,
+                                multi(result) if multi is not None else None))
     if len(results) > 1:                                      # Pos.-Nr. je PDF eindeutig: "<PDF-Nr>.<Pos>"
         pdf_no = {r.name: i for i, r in enumerate(results, start=1)}
         for row in rows:
