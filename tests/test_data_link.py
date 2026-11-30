@@ -627,11 +627,11 @@ def test_bulk_multitag_view_table_monochrome(app, tmp_path, monkeypatch):
     view = w.table_option(result)
     assert "Anzahl" not in view.headers and "Tag" in view.headers and "Datenlink-Treffer" in view.headers
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.No)
-    folder = w.run_review([result], ReviewOptions(redline=True, multitag=True, excel_total=False, subfolder=False,
+    folder = w.run_review([result], ReviewOptions(multitag_in=("Projekt",), excel_total=False, subfolder=False,
                                                   folder=str(tmp_path / "out")))
-    names = sorted(p.name.split("_")[1] for p in folder.glob("*.pdf"))
-    assert names == ["MultiTag", "Redline"]
-    with pymupdf.open(next(folder.glob("*_MultiTag_*.pdf"))) as doc:
+    names = sorted(p.parent.relative_to(folder).as_posix() for p in folder.rglob("*.pdf"))
+    assert names == ["Projekt/MultiTag", "Projekt/Redline"]
+    with pymupdf.open(next(folder.rglob("*_MultiTag_*.pdf"))) as doc:
         pix = doc[0].get_pixmap(annots=False)
         assert pix.pixel(350, 350) == (0, 0, 0)                       # Cyan -> schwarz
         red = next(a for a in doc[0].annots() if a.type[1] == "Square").colors["stroke"]
@@ -644,10 +644,10 @@ def test_bulk_multitag_view_table_monochrome(app, tmp_path, monkeypatch):
     other = tmp_path / "c.pdf"
     other.write_bytes(src.read_bytes())
     clean = PdfResult(path=other, drawing_no="PID-C", tags=[Tag(tag="TI-9", type="Instrument", rect=(1, 1, 9, 9))])
-    folder = w.run_review([result, clean], ReviewOptions(redline=True, excel_each=True, excel_total=False,
+    folder = w.run_review([result, clean], ReviewOptions(excel_each=True, excel_total=False,
                                                          subfolder=False, folder=str(tmp_path / "only"),
                                                          only_multi_all=True))
-    assert sorted(p.name.split("_")[0] for p in folder.iterdir()) == ["b", "b"]
+    assert sorted(p.name.split("_")[0] for p in folder.rglob("*.*")) == ["b", "b"]
     told = []
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
     assert w.run_review([clean], ReviewOptions(folder=str(tmp_path / "none"), only_multi_all=True)) is None
@@ -1051,7 +1051,7 @@ def test_multitag_all_tags_and_selection(app, tmp_path, monkeypatch):
     from main_gui_kit.theme import LIGHT
     from p3d_pdfreader.core import multitag
     from p3d_pdfreader.core.extract import PdfResult, Tag
-    from p3d_pdfreader.gui.review_dialog import ReviewDialog
+    from p3d_pdfreader.gui.review_dialog import MULTITAG_COL, ReviewDialog
     src = tmp_path / "b.pdf"
     with pymupdf.open() as doc:
         doc.new_page(width=600, height=400)
@@ -1066,7 +1066,7 @@ def test_multitag_all_tags_and_selection(app, tmp_path, monkeypatch):
         colors = [a.colors["stroke"] for a in doc[0].annots() if a.type[1] == "Square"]
         assert len(colors) == 1 and all(abs(a - b) < 0.01 for a, b in zip(colors[0], green))
     dlg = ReviewDialog(0, 3, None, linked=True)
-    dlg.cb_multitag.setChecked(True)
+    dlg.set_checked("Projekt", MULTITAG_COL)
     assert dlg.cb_multi_only.isEnabled() and dlg.options().multi_only
     dlg.cb_multi_only.setChecked(False)
     assert not dlg.options().multi_only

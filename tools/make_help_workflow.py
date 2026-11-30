@@ -641,19 +641,17 @@ def main() -> None:
     figs.append(f.save(out))
     rd = ReviewDialog(1, len(w.results), w, linked=True)
     rd.setAttribute(Qt.WA_DontShowOnScreen)
-    rd.cb_multitag.setChecked(True)
+    rd.set_checked("Projekt", 2)
     rd.folder.setText(r"…\Exports" if LANG == "en" else r"…\Exporte")
     rd.show()
     wait(app, 0.3)
     f = Figure("review_dialog", rd, caption="Review Auswahl/Bulk …")
-    f.mark(rd.rb_marked.parentWidget(), "PDFs", "Markierte oder alle gescannten PDFs.")
-    f.mark(rd.cb_redline, "Redline-PDF je PDF", "Farben wie im Viewer.")
-    f.mark(rd.cb_multitag, "Multi-Tag-PDF je PDF", "Roter Eintrag über jedem doppelten Tag (braucht Datenlink 2).")
+    f.mark(rd.rb_marked, "PDFs", "Markierte oder alle gescannten PDFs.")
+    f.mark(rd.matrix, "Ablage und Inhalt", "Je Ablage anhaken: Redline-PDF und Multi-Tag-PDF.")
     f.mark(rd.cb_excel_each, "Review-Excel je PDF", "Pos.-Nr., Kommentar, Prüfstatus, Bemerkung.")
     f.mark(rd.cb_excel_total, "Review-Excel gesamt", "Eine Mappe über alle gewählten PDFs.")
     f.mark(rd.folder, "Zielordner", "Wohin geschrieben wird; optional Unterordner mit Zeitstempel.")
-    from PySide6.QtWidgets import QDialogButtonBox
-    f.mark(rd.findChild(QDialogButtonBox), "Review starten", "Erzeugt die Ausgaben; die Original-PDFs bleiben "
+    f.mark(rd.start, "Review starten", "Erzeugt die Ausgaben; die Original-PDFs bleiben "
                                                              "unverändert.")
     figs.append(f.save(out))
     rd.close()

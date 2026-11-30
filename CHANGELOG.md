@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 – 2026-11-30
+
+- **Review Auswahl/Bulk neu:** Der Dialog hat die Abschnitte PDFs, „Ablage und Inhalt“, Zusätzlich und Zielordner. In einer Tabelle wird je Ablage (**Projekt komplett**, **je WPO**, **je Ersteller**) angehakt, ob Redline-PDF und/oder Multi-Tag-PDF entstehen; mehrere Ablagen in einem Lauf sind möglich. Eine Vorschau zeigt Ordner und Dateien.
+- **Saubere Ordner:** `Review_<Zeit>\Projekt\Redline`, `…\MultiTag`, `…\Excel` bzw. `WPO\<Name>\…` und `Ersteller\<Name>\…`. Leere Ordner entstehen nicht; jede PDF wird einmal erzeugt und kopiert. Die Gesamt-Excel liegt oben.
+- **Autofill ist ein eigener Haken** (Standard aus): Sortieren nach WPO oder Ersteller ändert die Reviews nicht mehr.
+- Der Abschlussdialog nennt je Ablage Ordner- und Dateizahl.
+- Fehler behoben: Gleichnamige PDFs aus verschiedenen Ordnern haben sich im Bulk-Lauf überschrieben; sie bekommen jetzt `_2`, `_3`.
+- Die Web-Version ist noch unverändert.
+
 ## 1.1.0 – 2026-11-30
 
 - **Multi-Tags sind nicht mehr „OK“** (Projektmodus mit 2TAG): „Projekt-Prüfung“ = „mehrfach vorhanden“. Ein leeres, „OK“- oder „Nicht relevant“-Review erscheint als „Korrektur erforderlich“ (Tag-Tabelle, Export, Review-Excel, Reviewtabelle der PDF, Web); der gespeicherte Eintrag bleibt. „Autofill OK“ füllt diese Tags nicht aus, im Viewer und in der PDF sind sie rot. Gilt ebenso für AUDIT-Doppelwerte mit leerem Review. Nur „Nicht relevant“ nimmt den Befund weg.

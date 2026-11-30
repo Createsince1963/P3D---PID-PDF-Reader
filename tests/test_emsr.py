@@ -310,9 +310,19 @@ def test_comment_column_stamp_preview_and_sorted_bulk(app, tmp_path, monkeypatch
     w.page.refresh_notes()
     assert w.page.preview._stamp_item is not None
     monkeypatch.setattr(main_window.QMessageBox, "question", lambda *a, **k: main_window.QMessageBox.No)
-    folder = w.run_review([result], ReviewOptions(redline=True, excel_total=False, subfolder=False,
-                                                  folder=str(tmp_path / "out"), sort_by="Ersteller"))
-    assert [p.parent.name for p in folder.rglob("*_Redline_*.pdf")] == ["ohne_Ersteller"]
+    folder = w.run_review([result], ReviewOptions(redline_in=("Ersteller",), excel_total=False, subfolder=False,
+                                                  folder=str(tmp_path / "out")))
+    assert [p.parent.relative_to(folder).as_posix() for p in folder.rglob("*_Redline_*.pdf")] == [
+        "Ersteller/ohne_Ersteller/Redline"]
+    # alle drei Ablagen in einem Lauf; ohne Autofill bleiben die Reviews unveraendert
+    stored = dict(w.page.store.entries) if hasattr(w.page.store, "entries") else None
+    dirty = w.page.store.dirty
+    folder = w.run_review([result], ReviewOptions(redline_in=("Projekt", "WPO", "Ersteller"), excel_each=True,
+                                                  subfolder=False, folder=str(tmp_path / "all")))
+    tree = sorted(p.parent.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+    assert tree == [".", "Ersteller/ohne_Ersteller/Excel", "Ersteller/ohne_Ersteller/Redline", "Projekt/Excel",
+                    "Projekt/Redline", "WPO/R.CORNA/Excel", "WPO/R.CORNA/Redline"]
+    assert w.page.store.dirty == dirty and (stored is None or dict(w.page.store.entries) == stored)
     w.page.store.dirty = False
     w.close()
 
@@ -345,16 +355,41 @@ def test_stamp_can_be_moved_and_keeps_position(app, tmp_path, monkeypatch):
     w.close()
 
 
-def test_bulk_dialog_has_three_export_buttons(app, tmp_path, monkeypatch):
-    """1.0.82: All / WPO / Ersteller als Knoepfe, genau einer aktiv."""
+def test_bulk_dialog_matrix_preview_and_saved_choice(app, tmp_path, monkeypatch):
+    """1.1.1: Ablage x Ausgabe als Haken-Tabelle, Vorschau, Uebernahme der alten Auswahl."""
     monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path / "home"))
-    from p3d_pdfreader.gui.review_dialog import ReviewDialog
-    box = ReviewDialog(1, 3)
-    assert list(box.sort_buttons) == ["", "WPO", "Ersteller"] and box.options().sort_by == ""
-    box.sort_buttons["WPO"].click()
-    assert box.options().sort_by == "WPO" and not box.sort_buttons[""].isChecked()
-    box.sort_buttons["WPO"].click()                          # erneuter Klick laesst die Wahl stehen
-    assert box.options().sort_by == "WPO"
+    from p3d_pdfreader.gui.review_dialog import MULTITAG_COL, REDLINE_COL, ReviewDialog, ReviewOptions
+    box = ReviewDialog(1, 3, group_names=lambda by, only: {"A", "B"})
+    assert box.options().redline_in == ("Projekt",) and not box.options().autofill
+    box.set_checked("WPO", REDLINE_COL)
+    box.set_checked("WPO", MULTITAG_COL)                     # ohne Datenlink 2 gesperrt
+    assert box.options().redline_in == ("Projekt", "WPO")
+    assert "WPO\\" in box.preview.text() and "2 " in box.preview.text()
+    box.set_checked("Projekt", REDLINE_COL, False)
+    box.set_checked("WPO", REDLINE_COL, False)
+    box.cb_excel_total.setChecked(False)
+    assert not box.start.isEnabled()
+    old = ReviewOptions.from_saved({"redline": True, "multitag": True, "sort_by": "WPO"})
+    assert old.redline_in == old.multitag_in == ("WPO",)
+    assert ReviewOptions.from_saved({"redline": False, "sort_by": ""}).redline_in == ()
+
+
+def test_bulk_layout_folders_copies_and_no_empty_dirs(tmp_path):
+    """1.1.1: je Ablage Unterordner je Art, eine Erzeugung plus Kopien, keine leeren Ordner."""
+    from pathlib import Path
+    from p3d_pdfreader.core import bulk_layout as bl
+    places = bl.folders(("WPO", "Projekt"), {"WPO": "R.CORNA"}, bl.REDLINE)
+    assert [p.as_posix() for _s, p in places] == ["Projekt/Redline", "WPO/R.CORNA/Redline"]
+    calls = []
+    targets = [tmp_path / p / "a.pdf" for _s, p in places]
+    _value, files = bl.deliver(lambda t: calls.append(t.write_text("x")), targets, tmp_path)
+    assert len(calls) == 1 and files == targets and all(f.read_text() == "x" for f in files)
+    empty = tmp_path / "Ersteller" / "T" / "MultiTag" / "a.pdf"
+    assert bl.deliver(lambda t: None, [empty], tmp_path)[1] == [] and not (tmp_path / "Ersteller").exists()
+    stems = bl.unique_stems([Path("x/A.pdf"), Path("y/a.pdf"), Path("z/a_2.pdf")])
+    assert list(stems.values()) == ["A", "a_2", "a_2_2"]
+    assert bl.wpo_name(["", "", "K"], "R") == "R" and bl.wpo_name([], "R") == "R"
+    assert bl.safe_name("a/b. ", "x") == "a_b" and bl.safe_name("", "ohne_WPO") == "ohne_WPO"
 
 
 def test_faulty_tag_text_turns_red_without_comment(tmp_path, monkeypatch):

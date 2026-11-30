@@ -54,8 +54,8 @@ def test_occurrence_navigation_and_review(app, tmp_path, monkeypatch):
     for _ in range(rows[dup][2]):
         page.next_occurrence()
     assert page._focus is None                          # nach der letzten wieder Uebersicht
-    folder = w.run_review(w.results, ReviewOptions(False, True, True, True, True, str(tmp_path)))
-    names = sorted(p.suffix for p in folder.iterdir())
+    folder = w.run_review(w.results, ReviewOptions(only_marked=False, excel_each=True, folder=str(tmp_path)))
+    names = sorted(p.suffix for p in folder.rglob("*.*"))
     assert names == [".pdf", ".xlsx", ".xlsx"]                 # Redline, Review je PDF, Review gesamt
     w.close()
 

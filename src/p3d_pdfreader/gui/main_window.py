@@ -9,8 +9,6 @@ from __future__ import annotations
 import html
 
 import os
-from collections import Counter
-import re
 import tempfile
 from contextlib import nullcontext
 from pathlib import Path
@@ -32,7 +30,7 @@ from .. import i18n, paths
 from ..admin import config as admin_config
 from ..constants import APP_NAME
 from ..core import list_check
-from ..core import data_link, export, name_filter, multitag, project_settings, project_store, redline, review, review_table, stamp, type_filter, view_pdf
+from ..core import bulk_layout, data_link, export, name_filter, multitag, project_settings, project_store, redline, review, review_table, stamp, type_filter, view_pdf
 from ..core.extract import PdfResult
 from ..core import tables
 from ..core.tables import (CHECK_COL, FILE_COLS, FIRST_FIELD, SCAN_COL, SCAN_COLS, TAG_COLS,
@@ -2472,7 +2470,9 @@ class MainWindow(QMainWindow):
         if not every:
             QMessageBox.information(self, "Review", "Keine PDF ist zum Prüfen angehakt bzw. vom Namensfilter angezeigt.")
             return
-        dlg = ReviewDialog(len(marked), len(every), self, linked=self.links.active(2))
+        dlg = ReviewDialog(len(marked), len(every), self, linked=self.links.active(2),
+                           group_names=lambda by, only: set(self._bulk_groups(
+                               [r for r in (marked if only else every) if not r.error], by).values()))
         if dlg.exec() != ReviewDialog.Accepted:
             return
         self.run_review(marked if dlg.options().only_marked else every, dlg.options())
@@ -2489,22 +2489,39 @@ class MainWindow(QMainWindow):
                 QMessageBox.information(self, "Review / Audit", f"{checked} PDF(s) geprüft: keine mit Multi-Tags.\n"
                                         "Es wurde keine Datei erzeugt.")
                 return None
-        groups: dict = {}
-        if opts.sort_by:
-            if not self.page.confirm_unsaved():
-                return None
-            groups = self._autofill_and_group(todo, opts.sort_by)
+        with_multi = bool(opts.multitag_in) and self.links.active(2)
+        stores = opts.stores(with_multi)
+        if (opts.autofill or bulk_layout.WPO in stores) and not self.page.confirm_unsaved():
+            return None
+        if opts.autofill:
+            self._bulk_autofill(todo)
+        grouped = {by: self._bulk_groups(todo, by) for by in (bulk_layout.WPO, bulk_layout.AUTHOR) if by in stores}
+        stems = bulk_layout.unique_stems(r.path for r in todo)
         stamp_ = paths.file_timestamp()
         folder = Path(opts.folder) / (f"Review_{stamp_}" if opts.subfolder else "")
         folder.mkdir(parents=True, exist_ok=True)
+        written: dict = {}                                   # {Ablage: Dateien}
 
-        def target(r: PdfResult, suffix: str) -> Path:
-            """Ausgabedatei je PDF, beim Sortieren im Unterordner (WPO bzw. Ersteller)."""
-            parent = folder / groups[r.path] if r.path in groups else folder
-            parent.mkdir(parents=True, exist_ok=True)
-            return parent / f"{r.path.stem}{suffix}"
-        with_multi = opts.multitag and self.links.active(2)
-        steps = len(todo) * (int(opts.redline) + int(with_multi) + int(opts.excel_each)) + int(opts.excel_total)
+        def deliver(r: PdfResult, chosen: tuple, kind: str, suffix: str, write) -> tuple:
+            """Einmal erzeugen, in jede Ablage legen: ``<Ablage>[/<Name>]/<Art>/<PDF><suffix>``."""
+            names = {by: group[r.path] for by, group in grouped.items()}
+            places = bulk_layout.folders(chosen, names, kind)
+            targets = [folder / sub / f"{stems[r.path]}{suffix}" for _store, sub in places]
+            value, copies = bulk_layout.deliver(lambda target: write(r, target), targets, folder)
+            for (store, _sub), file in zip(places, copies):
+                written.setdefault(store, []).append(file)
+            return value, len(copies)
+
+        kinds = [k for k in (
+            (bool(opts.redline_in), "Redline", opts.redline_in, bulk_layout.REDLINE, f"_Redline_{stamp_}.pdf",
+             lambda r, target: redline.write_redline(r, target, checker=self.checker, table=self.table_option(r),
+                                                     monochrome=self.monochrome_output, **self.redline_multi(r))),
+            (with_multi, "Multi-Tag-PDF", opts.multitag_in, bulk_layout.MULTITAG, f"_MultiTag_{stamp_}.pdf",
+             lambda r, target: self.write_multitag(r, target, keep_all=not opts.multi_only)),
+            (opts.excel_each, "Review-Excel", stores, bulk_layout.EXCEL, f"_Review_{stamp_}.xlsx",
+             lambda r, target: review.write_review_xlsx(target, [r], checker=self.checker,
+                                                        multi=self.review_comments))) if k[0]]
+        steps = len(todo) * len(kinds) + int(opts.excel_total)
         done, failed, comments, files = 0, [], 0, 0
         dlg = ProgressDialog("Review / Audit", self).open()
         QApplication.setOverrideCursor(Qt.WaitCursor)
@@ -2517,21 +2534,10 @@ class MainWindow(QMainWindow):
         try:
             for i, result in enumerate(todo, start=1):
                 label = f"„{result.name}“ ({i} von {len(todo)})"
-                for enabled, kind, write in (
-                        (opts.redline, "Redline", lambda r=result: redline.write_redline(
-                            r, target(r, f"_Redline_{stamp_}.pdf"), checker=self.checker,
-                            table=self.table_option(r), monochrome=self.monochrome_output, **self.redline_multi(r))),
-                        (with_multi, "Multi-Tag-PDF", lambda r=result: self.write_multitag(
-                            r, target(r, f"_MultiTag_{stamp_}.pdf"),
-                            keep_all=not opts.multi_only)),
-                        (opts.excel_each, "Review-Excel", lambda r=result: review.write_review_xlsx(
-                            target(r, f"_Review_{stamp_}.xlsx"), [r], checker=self.checker,
-                            multi=self.review_comments))):
-                    if not enabled:
-                        continue
+                for _on, kind, chosen, sub, suffix, write in kinds:
                     try:
-                        value = write()
-                        files += not (kind == "Multi-Tag-PDF" and value is None)     # nichts zu markieren
+                        value, count = deliver(result, chosen, sub, suffix, write)
+                        files += count
                         comments += value if isinstance(value, int) else 0
                     except Exception as exc:  # noqa: BLE001 - eine Datei darf den Lauf nicht abbrechen
                         failed.append(f"{result.name} ({kind}): {exc}")
@@ -2552,8 +2558,16 @@ class MainWindow(QMainWindow):
         text = (i18n.tr(f"{checked} PDF(s) geprüft, ")
                 + (i18n.tr(f"davon {len(todo)} mit Multi-Tags, ") if filtered else "")
                 + i18n.tr(f"{files} Datei(en) erzeugt")
-                + (i18n.tr(f", {comments} Kommentare") if opts.redline or with_multi else "")
+                + (i18n.tr(f", {comments} Kommentare") if opts.redline_in or with_multi else "")
                 + i18n.tr(f"\nDoppelte Tags: {dups}\nOrdner: {folder}"))
+        for store in bulk_layout.STORES:                     # je Ablage: Ordner und Dateien
+            found = written.get(store)
+            if not found:
+                continue
+            parts = [i18n.tr(f"{len(found)} Datei(en)")]
+            if store != bulk_layout.PROJECT:
+                parts.insert(0, i18n.tr(f"{len({f.parent.parent for f in found})} Ordner"))
+            text += f"\n{store}\\  " + " · ".join(parts)
         if failed:
             text += "\n\nFehler:\n" + "\n".join(failed[:10])
         self.statusBar().showMessage(f"Review: {len(todo)} PDF(s), {files} Datei(en) – {folder}")
@@ -2563,28 +2577,34 @@ class MainWindow(QMainWindow):
             open_in_explorer(folder)
         return folder
 
-    def _autofill_and_group(self, results: list[PdfResult], by: str) -> dict:
-        """„Autofill OK“ anwenden und speichern; ``{PDF-Pfad: Ordnername}`` nach WPO bzw. Ersteller."""
-        groups = {}
+    def _bulk_store(self, result: PdfResult) -> ReviewStore:
+        current = result is self.page._store_result and self.page.store is not None
+        return self.page.store if current else ReviewStore(result.path)
+
+    def _bulk_autofill(self, results: list[PdfResult]) -> None:
+        """„Autofill OK“ auf alle PDFs anwenden und speichern."""
         for result in results:
-            current = result is self.page._store_result and self.page.store is not None
-            store = self.page.store if current else ReviewStore(result.path)
+            store = self._bulk_store(result)
             checker = list_check.bind(self.checker, result)
             for t in store.visible(result.tags):
                 status = checker.columns(t.type, t.tag, t.count)[0] if checker else ""
                 store.autofill_ok(t.type, t.tag, result.checked, status)
             if store.dirty:
                 store.save()
-            if by == "WPO":                               # haeufigstes WPO der PDF, sonst „Checked“ aus dem Schriftfeld
-                found = Counter(w for t in store.visible(result.tags) if (w := store.values(t.type, t.tag)[
-                    FIELDS.index("WPO")].strip()))
-                name = found.most_common(1)[0][0] if found else result.checked
-            else:
-                name = result.author_display
-            safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", str(name or "")).strip(" .")
-            groups[result.path] = safe or f"ohne_{by}"
         self.page._only_duplicates()
         self.page._store_changed()
+
+    def _bulk_groups(self, results: list[PdfResult], by: str) -> dict:
+        """``{PDF-Pfad: Ordnername}`` nach WPO (haeufigster Wert, sonst „Checked“) bzw. Ersteller; aendert nichts."""
+        groups = {}
+        for result in results:
+            if by == bulk_layout.WPO:
+                store = self._bulk_store(result)
+                name = bulk_layout.wpo_name((store.values(t.type, t.tag)[FIELDS.index("WPO")]
+                                             for t in store.visible(result.tags)), result.checked)
+            else:
+                name = result.author_display
+            groups[result.path] = bulk_layout.safe_name(name, f"ohne_{by}")
         return groups
 
     def preview_columns(self) -> list[int]:

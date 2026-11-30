@@ -3300,6 +3300,94 @@
   "Ganzes Bild einpassen": {
    "en": "Fit the whole picture",
    "fr": "Ajuster l'image entière"
+  },
+  "1  PDFs": {
+   "en": "1  PDFs",
+   "fr": "1  PDF"
+  },
+  "2  Ablage und Inhalt": {
+   "en": "2  Filing and content",
+   "fr": "2  Classement et contenu"
+  },
+  "3  Zusätzlich": {
+   "en": "3  Additional",
+   "fr": "3  En plus"
+  },
+  "4  Zielordner": {
+   "en": "4  Target folder",
+   "fr": "4  Dossier cible"
+  },
+  "Jede Zeile ist ein eigener Ordner mit den Unterordnern „Redline“ und „MultiTag“. Mehrere Zeilen sind möglich.": {
+   "en": "Each row is its own folder with the subfolders “Redline” and “MultiTag”. Several rows are possible.",
+   "fr": "Chaque ligne est un dossier avec les sous-dossiers « Redline » et « MultiTag ». Plusieurs lignes possibles."
+  },
+  "Multi-Tag-PDF braucht eine Importliste mit Datenlink 2.": {
+   "en": "Multi tag PDF needs an import list with data link 2.",
+   "fr": "Le PDF multi-tag nécessite une liste d'import avec lien de données 2."
+  },
+  "Multi-Tag-PDF nur für PDFs mit Multi-Tags (sonst alle)": {
+   "en": "Multi tag PDF only for PDFs with multi tags (otherwise all)",
+   "fr": "PDF multi-tag seulement pour les PDF avec multi-tags (sinon tous)"
+  },
+  "„Autofill OK“ anwenden und speichern (ändert die Reviews)": {
+   "en": "Apply and save “Autofill OK” (changes the reviews)",
+   "fr": "Appliquer et enregistrer « Autofill OK » (modifie les revues)"
+  },
+  "„Autofill OK“ wird für alle gewählten PDFs angewendet und gespeichert (Review OK, WPO = Checked, User, Datum).": {
+   "en": "“Autofill OK” is applied to all selected PDFs and saved (review OK, WPO = Checked, user, date).",
+   "fr": "« Autofill OK » est appliqué à tous les PDF choisis et enregistré (revue OK, WPO = Checked, utilisateur, date)."
+  },
+  "Ablage": {
+   "en": "Filing",
+   "fr": "Classement"
+  },
+  "Projekt komplett": {
+   "en": "Whole project",
+   "fr": "Projet complet"
+  },
+  "je WPO": {
+   "en": "per WPO",
+   "fr": "par WPO"
+  },
+  "je Ersteller": {
+   "en": "per author",
+   "fr": "par auteur"
+  },
+  "Redline-PDF": {
+   "en": "Redline PDF",
+   "fr": "PDF redline"
+  },
+  "Review-Excel": {
+   "en": "Review Excel",
+   "fr": "Excel de revue"
+  },
+  "{0} Ordner": {
+   "en": "{0} folder(s)",
+   "fr": "{0} dossier(s)"
+  },
+  "{0} Datei(en)": {
+   "en": "{0} file(s)",
+   "fr": "{0} fichier(s)"
+  },
+  "Redline-PDF: bis zu {0}": {
+   "en": "Redline PDF: up to {0}",
+   "fr": "PDF redline : jusqu'à {0}"
+  },
+  "Multi-Tag-PDF: bis zu {0}": {
+   "en": "Multi tag PDF: up to {0}",
+   "fr": "PDF multi-tag : jusqu'à {0}"
+  },
+  "Review-Excel: bis zu {0}": {
+   "en": "Review Excel: up to {0}",
+   "fr": "Excel de revue : jusqu'à {0}"
+  },
+  "Review-Excel gesamt: 1 Datei": {
+   "en": "Review Excel total: 1 file",
+   "fr": "Excel de revue global : 1 fichier"
+  },
+  "Nichts ausgewählt.": {
+   "en": "Nothing selected.",
+   "fr": "Rien de sélectionné."
   }
  }
 }

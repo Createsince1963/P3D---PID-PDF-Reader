@@ -55,6 +55,10 @@ QCheckBox::indicator:checked {{ background: {accent}; border-color: {accent}; im
 QRadioButton::indicator:checked {{ border: 1px solid {accent};
     background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
         stop:0 white, stop:0.32 white, stop:0.40 {accent}, stop:1 {accent}); }}
+#BulkMatrix::indicator {{ width: {SIZE}px; height: {SIZE}px; background: {LIGHT.card}; border: 1px solid {frame};
+    border-radius: 3px; }}
+#BulkMatrix::indicator:checked {{ background: {accent}; border-color: {accent}; image: url("{check}"); }}
+#BulkMatrix::indicator:disabled {{ background: {LIGHT.hdr}; border-color: {LIGHT.border}; }}
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: {LIGHT.hdr}; border-color: {LIGHT.border}; }}
 QCheckBox::indicator:checked:disabled {{ background: {LIGHT.border}; }}
 QCheckBox:disabled, QRadioButton:disabled {{ color: {DISABLED}; }}
