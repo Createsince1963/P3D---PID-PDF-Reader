@@ -8,7 +8,7 @@ from . import list_check
 from . import tag_edit
 from .extract import PdfResult
 from .project_defs import CHECK_HEADERS
-from .review_store import FIELDS, ReviewStore, shown_review
+from .review_store import FIELDS, ReviewStore, is_dismissed, shown_review
 
 FILE_HEADERS = ["PDF", "Zeichnungsnr.", "Erstellt (PDF)", "Ersteller", "Drawn", "Checked", "Datum Schriftfeld", "Rev",
                 "Rev-Datum", "Rev-Text", "Rev-Kuerzel", "Plot-Benutzer", "Creator", "Seiten", "Groesse KB",
@@ -24,13 +24,16 @@ def file_rows(results: list[PdfResult]) -> list[list]:
 
 def tag_rows(results: list[PdfResult], review: bool = False, checker=None, comments=None) -> list[list]:
     """Eine Zeile je Tag; mit ``review`` zusaetzlich die gespeicherten Review-Spalten (``review_store.FIELDS``), mit
-    ``checker`` (Projektmodus, ``project_defs.Checker``) am Ende die Spalten ``CHECK_HEADERS``."""
+    ``checker`` (Projektmodus, ``project_defs.Checker``) am Ende die Spalten ``CHECK_HEADERS``. Tags mit Review
+    „Nicht relevant“ stehen nicht in der Liste."""
     rows = []
     for r in results:
         store = ReviewStore(r.path)
         bound = list_check.bind(checker, r)
         noted = (comments(r) or {}) if comments is not None else {}
         for t in store.visible(r.tags):                # ohne aus dem Review genommene Tags (1.0.43)
+            if is_dismissed(store, t):
+                continue
             row = [r.name, r.drawing_no, t.type, tag_edit.apply(t.tag), t.count, t.pages_text]
             if comments is not None:                    # Spalte „Kommentar“
                 parts = [f"Doppelter Tag ({t.count}×)" if t.count > 1 else "", noted.get((t.type, t.tag), "")]

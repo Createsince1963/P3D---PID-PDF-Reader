@@ -19,7 +19,7 @@ from .data_link import MULTI_NOTE, DataLink, file_variants, norm, strip_mark, ta
 from .extract import PdfResult, Tag
 from .redline import AUTHOR, BORDER, DIRTY, PAD, _rgb, red_text, review_layer_enabled
 from .review import positions
-from .review_store import ReviewStore, marked_tags, status_hits
+from .review_store import ReviewStore, marked_tags, open_tags, status_hits
 
 FONT_SIZE = 6.0
 LINE = FONT_SIZE * 1.25
@@ -142,7 +142,7 @@ def has_multi_tags(result: PdfResult, link: DataLink, file_value=None,
                    value_of: Callable[[Tag], str] = lambda t: t.tag, store=None) -> bool:
     """Hat die Zeichnung mindestens ein Multi-Tag? Dieselbe Auswahl wie in der Multi-Tag-PDF, ohne die PDF zu oeffnen."""
     tags, store = _visible(result, store)
-    return bool(find_multi_tags(link, marked_tags(tags, store), file_value, value_of))
+    return bool(find_multi_tags(link, open_tags(tags, store), file_value, value_of))
 
 
 def layout_notes(doc, found: list[MultiTag], placed: dict | None = None, extra: list = ()) -> list[Note]:
@@ -204,8 +204,7 @@ def layout_notes(doc, found: list[MultiTag], placed: dict | None = None, extra: 
                                  *lines[len(lines) - 1:] * multi.tag.duplicate])
         out.append(Note(key, p.page, p.tag.tag, tuple(box), (x, y, x + width, y + height), lines, content, moved,
                         moved or not near, is_emsr,
-                        is_emsr and (p.tag.duplicate or (p.tag.type, p.tag.tag) in multis
-                                     or (p.tag.type, p.tag.tag) in red)))
+                        is_emsr and ((p.tag.type, p.tag.tag) in multis or (p.tag.type, p.tag.tag) in red)))
     return out
 
 
@@ -215,7 +214,7 @@ def notes_for(result: PdfResult, link: DataLink, file_value=None, value_of: Call
     tags, store = _visible(result, store)
     checker = list_check.bind(checker, result)
     marked = marked_tags(tags, store)
-    found = find_multi_tags(link, marked, file_value, value_of)
+    found = find_multi_tags(link, open_tags(tags, store), file_value, value_of)
     extra = emsr.entries(result, link, marked, file_value, value_of, store, checker) if with_emsr else []
     if not found and not extra:
         return []
@@ -274,7 +273,7 @@ def write_multitag_pdf(result: PdfResult, out_path: str | Path, link: DataLink, 
     Fundstellen; ``None`` = nichts zu zeigen, keine Datei geschrieben."""
     tags, store = _visible(result, store)
     checker = list_check.bind(checker, result)
-    found = find_multi_tags(link, marked_tags(tags, store), file_value, value_of)
+    found = find_multi_tags(link, open_tags(tags, store), file_value, value_of)
     notes_by_tag = {(m.tag.type, m.tag.tag): m.database_lines() or [f"{m.tag.count}× in dieser PDF"] for m in found}
     for k, remark in list_check.remarks(link, marked_tags(tags, store), file_value, value_of).items():
         notes_by_tag.setdefault(k, []).append(remark)

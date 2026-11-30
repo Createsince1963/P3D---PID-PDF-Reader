@@ -81,6 +81,22 @@
    "en": "Folder",
    "fr": "Dossier"
   },
+  "mehrfach vorhanden": {
+   "en": "present more than once",
+   "fr": "présent plusieurs fois"
+  },
+  "Datei öffnen": {
+   "en": "Open file",
+   "fr": "Ouvrir le fichier"
+  },
+  "nicht verbunden": {
+   "en": "not connected",
+   "fr": "non connecté"
+  },
+  "Ventil und Instrument nicht verbunden – im CAD prüfen und anpassen": {
+   "en": "Valve and instrument not connected – check and correct in CAD",
+   "fr": "Vanne et instrument non connectés – vérifier et corriger en CAO"
+  },
   "Nicht in Importliste": {
    "en": "Not in import list",
    "fr": "Absent de la liste d'import"

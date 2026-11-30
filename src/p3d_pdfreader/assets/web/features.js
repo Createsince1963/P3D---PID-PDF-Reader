@@ -47,7 +47,7 @@ const importCols = () => linked() && state.view.link_cols ? state.info.link.colu
   key: "i:" + i + ":" + label, label, imp: true, width: i ? 130 : 56, num: !i,
   get: r => (r.imp || [])[i] ?? "" })) : [];
 const tagCell = c => c.key !== "tag" ? c : { ...c, get: r => r.shown ?? r.tag,
-  cls: r => r.multi ? "dirty multi" : r.rule_fault ? "dirty" : "", tip: r => r.multi || (r.rule_fault ? (r.check || [])[1] : "") };
+  cls: r => dismissed(r) ? "" : r.multi ? "dirty multi" : r.rule_fault ? "dirty" : "", tip: r => r.multi || (r.rule_fault ? (r.check || [])[1] : "") };
 
 function allTagColumns() {
   const scan = state.scanCols ? SCAN_LABELS.map((label, i) => ({ key: "s:" + i, label, width: 96, get: r => (r.scan || [])[i] || "" })) : [];
@@ -159,12 +159,13 @@ async function loadLinkReview() {
 
 // ---- Excel wie angezeigt ----------------------------------------------------------------------------------------
 function excelView(table, title) {
-  if (!table || !table.view.length) return status("Keine Zeilen für Excel.");
+  const view = table ? table.view.filter(r => !dismissed(r)) : [];     // „Nicht relevant“ steht nicht in der Liste
+  if (!view.length) return status("Keine Zeilen für Excel.");
   const marks = [];
-  table.view.forEach((r, i) => table.cols.forEach((c, j) => {
-    if ((c.cls && c.cls(r).includes("dirty")) || r.duplicate) marks.push([i, j]);
+  view.forEach((r, i) => table.cols.forEach((c, j) => {
+    if ((c.cls && c.cls(r).includes("dirty")) || (r.duplicate && !dismissed(r))) marks.push([i, j]);
   }));
-  const rows = table.view.map(r => table.cols.map(c => c.num ? table.value(r, c) : table.text(r, c)));
+  const rows = view.map(r => table.cols.map(c => c.num ? table.value(r, c) : table.text(r, c)));
   run(() => download("table", { title, headers: table.cols.map(c => c.label), widths: table.cols.map(c => c.width || 100), rows, marks }, "Excel wie angezeigt"));
 }
 

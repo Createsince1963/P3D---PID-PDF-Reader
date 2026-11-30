@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 – 2026-11-30
+
+- **Multi-Tags sind nicht mehr „OK“** (Projektmodus mit 2TAG): „Projekt-Prüfung“ = „mehrfach vorhanden“. Ein leeres, „OK“- oder „Nicht relevant“-Review erscheint als „Korrektur erforderlich“ (Tag-Tabelle, Export, Review-Excel, Reviewtabelle der PDF, Web); der gespeicherte Eintrag bleibt. „Autofill OK“ füllt diese Tags nicht aus, im Viewer und in der PDF sind sie rot. Gilt ebenso für AUDIT-Doppelwerte mit leerem Review. Nur „Nicht relevant“ nimmt den Befund weg.
+- **Neuer Befund „Ventil und Instrument nicht verbunden“:** Trifft ein PDF-Tag auf derselben Zeichnung eine Importzeile mit Ventilklasse („… Valve“) und eine ohne, steht in „Kommentar“ (auch Review-Excel, PDF) „Ventil und Instrument nicht verbunden – im CAD prüfen und anpassen“. Im Projektmodus „Projekt-Prüfung“ = „nicht verbunden“, kein „OK“, rot. Braucht die Spalte „Class Name“ in der Importliste.
+- **„Nicht relevant“ blendet die Markierung aus:** kein Rot, kein Hellgelb (Tabelle, Viewer, Redline- und Multi-Tag-PDF, Web) und kein roter Multi-Tag-Eintrag; zählt nicht unter „Nur Abweichungen“. Die Texte in „Kommentar“ und „Projekt-Prüfung“ bleiben als Nachweis.
+- **Review „NOK“:** Statt „Korrektur erforderlich“ steht in der Tag-Tabelle, in der Reviewtabelle der PDF und in der Web-Version **NOK** in Rot und fett. Auswahlliste, gespeicherte Werte und Review-Excel bleiben unverändert.
+- **„Nicht relevant“ steht nicht in Exportlisten:** Tag-Export (Excel/CSV), Review-Excel, „Excel“ und „Vorschau“ der Tag-Tabelle, Tabellen-Vorschau, Blatt „Alle Tags“, Reviewtabelle der PDF und „Excel“ im Web. Die Pos.-Nr. der übrigen bleiben wie im Redline.
+- **„Export Excel“ / „Export CSV“ wie angezeigt:** Spalten der Tag-Tabelle in Ihrer Reihenfolge, ausgeblendete fehlen; Excel mit Breiten, Farben und NOK rot/fett. Blatt „Dateien“ mit den sichtbaren Spalten der Dateiliste.
+- Fehler behoben: Selbst ausgeblendete Prüf- und Schriftfeld-Spalten kamen beim Neufüllen der Tabelle wieder.
+- Nach jedem Tabellen-Export wählen: **Datei öffnen**, **Ordner öffnen** oder Schließen.
+- **PDF-Namensfilter im GUI-Design:** je Namensteil eine Tabelle mit Akzentkopf (Wert, Anzahl), Gitter und wechselnden Zeilen; Leertaste schaltet alle markierten Zeilen um; Buttons „Abbrechen · OK“.
+- **Hinweis nur einmal:** Was in „Kommentar“ steht (Multi-Tag, nicht in Importliste, „?“ im Listenwert), wird in „Projekt-Hinweis“ nicht wiederholt.
+- Blatt „Alle Tags“ prüft jetzt wie die Tag-Tabelle auch gegen die Importliste.
+
 ## 1.0.97 – 2026-11-30
 
 - **Infozeile zeigt die Anzahl der Multi-Tags** (hinter TAGS): gezählt wie in der Multi-Tag-PDF (in der Importliste auch mit „?“ oder mehrfach in der PDF), über die ausgewählten PDFs und Prüftypen. Nur mit Importliste und Datenlink 2.

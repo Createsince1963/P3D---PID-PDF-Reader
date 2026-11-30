@@ -164,6 +164,7 @@ button { font: inherit; color: inherit; }
 .t-hrow > div.imp { background: var(--band); color: var(--accent); }
 .t-row > div.dirty { background: var(--dirty); }
 .t-row > div.dirty.multi { color: var(--error); }
+.t-row > div.nok { color: var(--error); font-weight: 700; }
 .t-row.sel > div.dirty { background: transparent; color: var(--card); }
 .t-row.removed { color: var(--disabled); }
 .t-row.na { color: var(--text-subtle); }

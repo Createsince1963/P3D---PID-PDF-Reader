@@ -163,6 +163,8 @@ def tag_rows(result, shared: Shared, view: View, tag_json) -> list[dict]:
             shown = tag_edit.apply(tag.tag)
             if shown != tag.tag:
                 item["shown"] = shown
+            first = tables.FIRST_FIELD                            # Review wie angezeigt (Doppelwert: kein „OK“)
+            item["audit"] = dict(zip(FIELDS, row[first:first + len(FIELDS)]))
             if checker is not None:
                 item["check"] = row[tables.CHECK_COL:tables.CHECK_COL + 2]
                 item["rule_fault"] = is_fault_status(item["check"][0])

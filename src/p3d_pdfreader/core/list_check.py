@@ -3,16 +3,22 @@
 * „Nicht in Importliste“: kein Treffer - Bemerkung in PDF, Tabellen und Review.
 * „?“ im Listenwert (z. B. ``301-30-?-XV-100``): ein Code fehlt in der Datenbank. Im Projektmodus ist das ein Befund
   (``ListChecker``): das aus der PDF gelesene Tag allein (``XV-100``) kann das nicht zeigen. Das „?“ am Ende eines
-  Tags mit Nummer ist dagegen die Doppel-Kennzeichnung aus Plant 3D und kein Fehler. Vom Nutzer markierte
-Spalten prueft im Projektmodus zusaetzlich ``audit`` (AUDIT)."""
+  Tags mit Nummer ist dagegen die Doppel-Kennzeichnung aus Plant 3D und kein fehlender Code.
+* Multi-Tag (1.1.0, mit 2TAG): das Tag steht in der Datenbank doppelt. Im Projektmodus „mehrfach vorhanden“, und das
+  Review kann es nicht als „OK“ annehmen.
+* Ventil und Instrument (1.1.0): trifft ein PDF-Tag auf einer Zeichnung eine Importzeile mit Ventilklasse („… Valve“)
+  und eine ohne, sind es zwei Objekte mit eigenem Tag, also im CAD nicht verbunden. Befund wie Multi-Tag. Vom Nutzer markierte Spalten prueft zusaetzlich ``audit`` (AUDIT)."""
 from __future__ import annotations
 
 from . import audit, tag_edit
 from .data_link import norm, strip_mark
-from .project_defs import INCOMPLETE, OK, is_fault_status
+from .project_defs import DUPLICATE, INCOMPLETE, OK, is_fault_status
 
 MISSING = "Nicht in Importliste"
 SKIP_TYPES = ("Zeichnungsverweis",)
+SPLIT_STATUS = "nicht verbunden"                                      # Spalte „Projekt-Prüfung“
+SPLIT_NOTE = "Ventil und Instrument nicht verbunden – im CAD prüfen und anpassen"
+CLASS_HEADERS = ("classname", "class")                                # Klassenspalte der Importliste (ohne Leerzeichen)
 
 
 def _value(fields: dict, tag_type: str, tag: str) -> str:
@@ -28,6 +34,30 @@ def placeholder(link, hits: list[int]) -> str:
         if "?" in strip_mark(norm(value)):
             return value
     return ""
+
+
+def unconnected(link, hits: list[int]) -> bool:
+    """Unter den Trefferzeilen derselben Zeichnung sind ein Ventil und ein Nicht-Ventil (Instrument)."""
+    headers = link.table.headers
+    cls = next((i for i, h in enumerate(headers) if norm(h) in CLASS_HEADERS), None)
+    if cls is None:
+        return False
+    drawing = headers.index(link.table.link1) if link.table.link1 in headers else None
+    kinds: dict[str, set[bool]] = {}
+    for i in hits:
+        row = link.table.rows[i]
+        name = norm(row[cls]) if cls < len(row) else ""
+        if name:
+            where = norm(row[drawing]) if drawing is not None and drawing < len(row) else ""
+            kinds.setdefault(where, set()).add("valve" in name)
+    return any(len(found) == 2 for found in kinds.values())
+
+
+def split(link, tag_type: str, value: str, file_value=None) -> bool:
+    """``unconnected`` zu einem Wert der Tag-Tabelle."""
+    if link is None or not link.active(2) or tag_type in SKIP_TYPES:
+        return False
+    return unconnected(link, link.tag_rows(value, file_value))
 
 
 def findings(link, tag_type: str, value: str, file_value=None) -> tuple[bool, str]:
@@ -47,8 +77,11 @@ def remarks(link, tags, file_value=None, value_of=lambda t: t.tag) -> dict[tuple
     out = {}
     for tag in tags:
         missing, value = findings(link, tag.type, value_of(tag), file_value)
-        if missing or value:
-            out[(tag.type, tag.tag)] = MISSING if missing else placeholder_note(value)
+        parts = [MISSING] if missing else [placeholder_note(value)] if value else []
+        if split(link, tag.type, value_of(tag), file_value):
+            parts.append(SPLIT_NOTE)
+        if parts:
+            out[(tag.type, tag.tag)] = "; ".join(parts)
     return out
 
 
@@ -86,6 +119,10 @@ class _Bound:
             hint = "; ".join(v for v in (hint, placeholder_note(value)) if v)
         elif missing:
             hint = "; ".join(v for v in (hint, MISSING) if v)
+        if self.is_multi(pdf_type, tag) and DUPLICATE not in status:        # Hinweistext steht in „Kommentar“
+            status = DUPLICATE if status in ("", OK) else f"{status} + {DUPLICATE}"
+        if self.is_split(pdf_type, tag):
+            status = SPLIT_STATUS if status in ("", OK) else f"{status} + {SPLIT_STATUS}"
         if self.audit and pdf_type not in SKIP_TYPES:
             hits = self.link.tag_rows(_value(self.fields, pdf_type, tag), self.file_value)
             found = audit.findings(self.link, self.audit, hits, audit.shown_tag(self.fields, tag), self.base)
@@ -94,8 +131,22 @@ class _Bound:
                 hint = "; ".join(v for v in (hint, *found) if v)
         return [status, hint]
 
+    def is_multi(self, pdf_type: str, tag: str) -> bool:
+        """2TAG: das Tag ist in der Datenbank doppelt angelegt (``DataLink.multi_note``)."""
+        link = self.link
+        if link is None or not link.two_tag or not link.active(2) or pdf_type in SKIP_TYPES:
+            return False
+        return bool(link.multi_note(_value(self.fields, pdf_type, tag), self.file_value))
+
+    def is_split(self, pdf_type: str, tag: str) -> bool:
+        """Ventil und Instrument mit eigenem Tag (``unconnected``)."""
+        return split(self.link, pdf_type, _value(self.fields, pdf_type, tag), self.file_value)
+
     def is_forced(self, pdf_type: str, tag: str) -> bool:
-        """AUDIT-Doppelwert: bleibt auch bei angenommenem Review fehlerhaft (Nutzervorgabe, 1.0.93)."""
+        """Doppelwert (Multi-Tag oder AUDIT) bzw. Ventil/Instrument nicht verbunden: „OK“ gilt nicht, nur „Nicht
+        relevant“ nimmt den Befund weg (1.0.93, 1.1.0)."""
+        if self.is_multi(pdf_type, tag) or self.is_split(pdf_type, tag):
+            return True
         if not self.audit or pdf_type in SKIP_TYPES:
             return False
         hits = self.link.tag_rows(_value(self.fields, pdf_type, tag), self.file_value)

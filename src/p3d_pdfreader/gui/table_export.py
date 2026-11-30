@@ -4,6 +4,8 @@
 angezeigten Sortierung - in Excel mit Kopffarbe, Spaltenbreiten, Zellfarben und Ausrichtung der Ansicht."""
 from __future__ import annotations
 
+from copy import copy
+
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QMenu, QMessageBox, QTableView, QTableWidget,
@@ -11,12 +13,14 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QMenu, QMessag
 
 from ..core.export import write_csv
 from ..paths import display_path, exports_dir, file_timestamp
-from . import appearance, last_paths
+from . import appearance, last_paths, msgbox
 from .design import NOTE_QSS
 from .icons import excel_icon
+from .paths_dialog import open_excel_file, open_in_explorer
 
 
 PREVIEW_ROWS = 500          # Vorschau zeigt hoechstens so viele Zeilen, exportiert werden alle
+SKIP_ROLE = Qt.UserRole + 90   # Modellrolle: Zeile steht nicht in Exportlisten (Review „Nicht relevant“)
 VIEW_TABLE_STYLE = "TableStyleLight1"                       # zurueckhaltend, damit die Farben der Ansicht wirken
 
 
@@ -25,7 +29,8 @@ def _visible(table: QTableView) -> tuple[list[int], list[int]]:
     header = table.horizontalHeader()
     cols = [header.logicalIndex(v) for v in range(header.count()) if not header.isSectionHidden(header.logicalIndex(v))]
     rows = [r for r in range(table.model().rowCount())
-            if not table.isRowHidden(r)]                         # ausgefilterte Zeilen (setRowHidden) gehoeren nicht dazu
+            if not table.isRowHidden(r)                          # ausgefilterte Zeilen (setRowHidden) gehoeren nicht dazu
+            and not (cols and table.model().index(r, cols[0]).data(SKIP_ROLE))]
     return cols, rows
 
 
@@ -53,7 +58,7 @@ def view_style(table: QTableView) -> dict:
     abweichende Flaeche, Schriftfarbe und Ausrichtung."""
     model = table.model()
     cols, shown = _visible(table)
-    cells = {}
+    cells, bold = {}, set()
     for out_row, r in enumerate(shown):
         for out_col, c in enumerate(cols):
             index = model.index(r, c)
@@ -67,8 +72,11 @@ def view_style(table: QTableView) -> dict:
                     horizontal = "right"
             if fill or font or horizontal:
                 cells[out_row, out_col] = (fill, font, horizontal)
+            face = index.data(Qt.FontRole)
+            if face is not None and face.bold():
+                bold.add((out_row, out_col))
     return {"header_fill": _rgb(appearance.header_color()), "header_font": _rgb("white"),
-            "widths": [table.columnWidth(c) for c in cols], "cells": cells}
+            "widths": [table.columnWidth(c) for c in cols], "cells": cells, "bold": bold}
 
 
 def apply_style(ws, style: dict) -> None:
@@ -92,6 +100,11 @@ def apply_style(ws, style: dict) -> None:
             cell.font = fonts.get(font) or fonts.setdefault(font, Font(color=font))
         if horizontal:
             cell.alignment = aligns.get(horizontal) or aligns.setdefault(horizontal, Alignment(horizontal=horizontal))
+    for r, c in style.get("bold", ()):
+        cell = ws.cell(row=r + 2, column=c + 1)
+        font = copy(cell.font)
+        font.bold = True
+        cell.font = font
 
 
 def write_view(path: str, title: str, headers: list[str], rows: list[list], style: dict | None = None) -> None:
@@ -133,7 +146,24 @@ def export_table_view(table: QTableView, title: str = "Tabelle") -> None:
     if not path:
         return
     write_view(path, title, headers, rows, None if path.lower().endswith(".csv") else view_style(table))
-    QMessageBox.information(table, "Export", f"Gespeichert:\n{display_path(path)}\n\n{len(rows)} Zeile(n).")
+    ask_open(table, path, f"{len(rows)} Zeile(n).")
+
+
+def ask_open(parent, path, detail: str = "") -> None:
+    """Nach dem Export: Datei oeffnen, Ordner oeffnen oder schliessen."""
+    box = QMessageBox(QMessageBox.Information, "Export",
+                      f"Gespeichert:\n{display_path(path)}" + (f"\n\n{detail}" if detail else ""), parent=parent)
+    file_button = box.addButton("Datei öffnen", QMessageBox.AcceptRole)
+    folder_button = box.addButton("Ordner öffnen", QMessageBox.ActionRole)
+    close = box.addButton("Schließen", QMessageBox.RejectRole)
+    box.setDefaultButton(file_button)
+    box.setEscapeButton(close)
+    box.exec()
+    chosen = msgbox.clicked(box, file_button, folder_button)
+    if chosen is file_button:
+        open_excel_file(path)
+    elif chosen is folder_button:
+        open_in_explorer(path)
 
 
 class PreviewDialog(QDialog):

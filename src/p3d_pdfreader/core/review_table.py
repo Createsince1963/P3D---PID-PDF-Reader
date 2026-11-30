@@ -13,7 +13,7 @@ from main_gui_kit.theme import LIGHT
 
 from .extract import PdfResult, Tag
 from .review import positions
-from .review_store import FIELDS, shown_review
+from .review_store import FIELDS, REVIEW_DISMISSED, REVIEW_FAULTY, REVIEW_NOK, shown_review
 
 HEADERS = ["Pos.", "Seite", "Typ", "Tag", *FIELDS, "Datenbank / Bemerkung"]
 WIDTHS = [48, 34, 62, 100, 66, 70, 70, 150, 50, 52, 52, 360]     # Anteile, werden auf die Blattbreite verteilt
@@ -55,7 +55,7 @@ def build(result: PdfResult, tags: list[Tag], store=None, notes: dict | None = N
     out = []
     for key, hits in sorted(found.items(), key=lambda kv: kv[1][0].pos):
         values = shown_review(store.values(*key), checker, *key) if store is not None else [""] * len(FIELDS)
-        if not any(values) and key not in notes:
+        if (not any(values) and key not in notes) or values[0] == REVIEW_DISMISSED:
             continue
         numbers = ", ".join(str(p.pos) for p in hits)
         database = "\n".join(notes.get(key, []))
@@ -114,20 +114,26 @@ def append(doc, name: str, table: Table | None, layer: int = 0) -> int:
     line = _rgb(LIGHT.border)
     pages, page, y = 0, None, 0.0
 
+    review_col = table.headers.index("Review") if "Review" in table.headers else -1
+    red = _rgb(LIGHT.err)
+
     def draw(cells: list[list[str]], top: float, fill=None, font: str = "helv") -> float:
         height = LINE * max(len(c) for c in cells) + 4
         x = MARGIN
-        for cell, width in zip(cells, widths):
+        for column, (cell, width) in enumerate(zip(cells, widths)):
+            nok = column == review_col and cell == [REVIEW_NOK]
             page.draw_rect(pymupdf.Rect(x, top, x + width, top + height), color=line, fill=fill, width=0.5, oc=layer)
             for n, text in enumerate(cell):
-                page.insert_text((x + 3, top + 2 + SIZE + n * LINE), text, fontsize=SIZE, fontname=font, oc=layer)
+                page.insert_text((x + 3, top + 2 + SIZE + n * LINE), text, fontsize=SIZE, oc=layer,
+                                 fontname="hebo" if nok else font, color=red if nok else (0, 0, 0))
             x += width
         return top + height
 
     header = [_wrap(h, w - 6, "hebo") for h, w in zip(table.headers, widths)]
     most = int((page_height - 2 * MARGIN - 60) / LINE)           # eine Zeile passt immer auf eine Seite
     for row in table.rows:
-        cells = [_wrap(v, w - 6)[:most] for v, w in zip(row, widths)]
+        cells = [_wrap(REVIEW_NOK if i == review_col and v == REVIEW_FAULTY[0] else v, w - 6)[:most]
+                 for i, (v, w) in enumerate(zip(row, widths))]
         height = LINE * max(len(c) for c in cells) + 4
         if page is None or y + height > page_height - MARGIN:
             page = doc.new_page(width=page_width, height=page_height)

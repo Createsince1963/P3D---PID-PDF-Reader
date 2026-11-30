@@ -26,7 +26,7 @@ from ..paths import config_dir
 from . import mono, review_table, type_filter
 from .extract import PdfResult, Tag
 from .review import positions
-from .review_store import REVIEW_ACCEPTED, ReviewStore, is_faulty, marked_tags
+from .review_store import REVIEW_ACCEPTED, ReviewStore, is_dismissed, is_faulty, marked_tags, open_tags
 from . import stamp
 
 AUTHOR = "P3D PDF Reader"
@@ -103,13 +103,19 @@ def write_redline(result: PdfResult, out_path: str | Path, tags: list[Tag] | Non
     if callable(getattr(store, "visible", None)):
         tags = store.visible(tags)                   # aus dem Review genommene Tags nicht markieren (1.0.43)
     from . import emsr, list_check, multitag         # erst hier: multitag nutzt Funktionen dieses Moduls
+    checker = list_check.bind(checker, result)       # Projektmodus: auch „?“ im Listenwert ist ein Befund
+    forced = getattr(checker, "is_forced", None)
+
+    def accepted(tag) -> bool:                       # „OK“ nimmt einen erzwungenen Befund nicht an
+        return (store is not None and store.values(tag.type, tag.tag)[0] in REVIEW_ACCEPTED
+                and (is_dismissed(store, tag) or not (forced and forced(tag.type, tag.tag))))
+
     found = []
     if multi is not None:
         link, file_value, value_of = multi
-        found = [m for m in multitag.database_multi(link, marked_tags(tags, store), file_value, value_of)
-                 if store is None or store.values(m.tag.type, m.tag.tag)[0] not in REVIEW_ACCEPTED]
+        found = [m for m in multitag.database_multi(link, open_tags(tags, store), file_value, value_of)
+                 if not accepted(m.tag)]
     database = {(m.tag.type, m.tag.tag): m.database_lines() for m in found}
-    checker = list_check.bind(checker, result)       # Projektmodus: auch „?“ im Listenwert ist ein Befund
     linked = emsr_input or multi
     remarks = list_check.remarks(linked[0], marked_tags(tags, store), linked[1], linked[2]) if linked else {}
     table_notes = {k: list(v) for k, v in database.items()}
@@ -121,6 +127,7 @@ def write_redline(result: PdfResult, out_path: str | Path, tags: list[Tag] | Non
     marked = marked_tags(tags, store)                # Review "No Tag": nicht kennzeichnen
     shown = {(t.type, t.tag) for t in marked}
     faulty = {(t.type, t.tag) for t in marked if is_faulty(t, store, checker)} | set(database)
+    dismissed = {(t.type, t.tag) for t in marked if is_dismissed(store, t)}
     # Pos.-Nr. ueber alle Tags vergeben (gleich wie in der Review-Excel), erst danach "No Tag" weglassen
     items = [p for p in positions(tags) if (p.tag.type, p.tag.tag) in shown]
     unmarked = len(tags) - len(marked)
@@ -149,9 +156,10 @@ def write_redline(result: PdfResult, out_path: str | Path, tags: list[Tag] | Non
             box = pymupdf.Rect(p.rect) + (-PAD, -PAD, PAD, PAD)
             annot = page.add_rect_annot(box * derotate)
             listed = database.get((p.tag.type, p.tag.tag))
-            annot.set_colors(stroke=color, fill=dirty if p.total > 1 or listed is not None else None)
+            double = p.total > 1 and (p.tag.type, p.tag.tag) not in dismissed
+            annot.set_colors(stroke=color, fill=dirty if double or listed is not None else None)
             annot.set_border(width=BORDER)
-            if p.total > 1 or listed is not None:
+            if double or listed is not None:
                 annot.set_blendmode(pymupdf.PDF_BM_Multiply)     # gelb hinterlegt, Plotlinien bleiben sichtbar
             text = f"Pos. {p.pos}\nTyp: {p.tag.type}\nTag: {p.tag.tag}"
             if doc.page_count > 1:
@@ -166,7 +174,7 @@ def write_redline(result: PdfResult, out_path: str | Path, tags: list[Tag] | Non
                 text += f"\nDoppelter Tag: Fundstelle {p.occurrence} / {p.total} auf dieser Seite"
             annot.set_info(title=AUTHOR, subject=f"Pos. {p.pos} – {p.tag.tag}", content=text)
             done(annot)
-            if wrong or p.total > 1 or listed is not None or (p.tag.type, p.tag.tag) in alerts:
+            if wrong or double or listed is not None or (p.tag.type, p.tag.tag) in alerts:
                 red_text(page, p.rect, ocg)
             label = page.add_freetext_annot(
                 pymupdf.Rect(box.x1 + 1, box.y0 - 9, box.x1 + 1 + 8 + 5 * len(str(p.pos)), box.y0) * derotate,

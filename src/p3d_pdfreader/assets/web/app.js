@@ -180,7 +180,7 @@ class Table {
       const r = this.view[i];
       const cls = ["t-row", this.o.rowClass ? this.o.rowClass(r) : "", this.sel.has(r) ? "sel" : ""].join(" ");
       html += `<div class="${cls}" data-i="${i}" style="top:${i * this.rowH}px;grid-template-columns:${this.tpl};width:${this.total}px">` +
-        this.cols.map(c => `<div class="${c.num ? "num" : ""} ${c.cls ? c.cls(r) : ""}" title="${esc((c.tip && c.tip(r)) || this.text(r, c))}">${esc(this.text(r, c))}</div>`).join("") + "</div>";
+        this.cols.map(c => `<div class="${c.num ? "num" : ""} ${c.cls ? c.cls(r) : ""}" title="${esc((c.tip && c.tip(r)) || this.text(r, c))}">${esc(c.show ? c.show(r) : this.text(r, c))}</div>`).join("") + "</div>";
     }
     this.body.innerHTML = html || (this.rows.length ? "" : `<div class="t-empty">${esc(this.o.empty || "Keine Daten")}</div>`);
   }
@@ -509,6 +509,9 @@ const auditCols = () => [
   ...AUDIT_EDIT.map(f => ({ key: "a:" + f, label: f, width: f === "Bemerkung" ? 180 : f === "Review" ? 150 : 120,
     get: r => (r.audit || {})[f] || "", edit: f,
     options: f === "Review" ? state.reviewValues : f === "Änderung" ? state.changeValues : null,
+    ...(f === "Review" ? {                         // kein Review-Text, nur „NOK“ rot und fett
+      show: r => state.reviewFaulty.includes(reviewOf(r)) ? "NOK" : reviewOf(r),
+      cls: r => state.reviewFaulty.includes(reviewOf(r)) ? "nok" : "" } : {}),
     title: `${f} – Doppelklick zum Bearbeiten` })),
   { key: "a:Datum", label: "Datum", width: 120, get: r => (r.audit || {}).Datum || "" },
   { key: "a:User", label: "User", width: 90, get: r => (r.audit || {}).User || "" },
@@ -520,7 +523,7 @@ const REVIEW_UNMARKED = ["No Tag"];    // kein Tag: keine Markierung im Viewer (
 state.pending = {};             // fileId -> {"Typ|Tag": {type, tag, fields: {Feld: Wert}}} (noch nicht gespeichert)
 const tagCols = [
   { key: "type", label: "Typ", width: 120 },
-  { key: "tag", label: "Tag", width: 200, cls: r => r.duplicate || r.multi ? "tag-multi" : "" },
+  { key: "tag", label: "Tag", width: 200, cls: r => (r.duplicate || r.multi) && !dismissed(r) ? "tag-multi" : "" },
   { key: "count", label: "Anzahl", width: 60, num: true },
   { key: "pages", label: "Seiten", width: 90 },
   { key: "comment", label: "Kommentar", width: 220 },
@@ -529,16 +532,17 @@ const tagCols = [
 const allCols = [
   { key: "drawing_no", label: "Zeichnungsnr.", width: 220, get: r => r.drawing_no || r.pdf },
   { key: "type", label: "Typ", width: 120 },
-  { key: "tag", label: "Tag", width: 200, cls: r => r.duplicate || r.multi ? "tag-multi" : "" },
+  { key: "tag", label: "Tag", width: 200, cls: r => (r.duplicate || r.multi) && !dismissed(r) ? "tag-multi" : "" },
   { key: "count", label: "Anzahl", width: 60, num: true },
   { key: "pages", label: "Seiten", width: 90 },
   ...auditCols().map(c => ({ ...c, edit: undefined, title: c.label })),
   { key: "pdf", label: "PDF", width: 280 },
 ];
 const reviewOf = r => (r.audit || {}).Review || "";
+const dismissed = r => reviewOf(r) === "Nicht relevant";     // Befund nicht mehr markieren
 state.reviewAccepted = ["OK", "Nicht relevant"];
 const isFaulty = r => state.reviewFaulty.includes(reviewOf(r)) || (!!r.rule_fault && !state.reviewAccepted.includes(reviewOf(r)));
-const isDeviation = r => !!r.rule_fault || !!r.multi;
+const isDeviation = r => !dismissed(r) && (!!r.rule_fault || !!r.multi);
 const rowKey = r => r.na ? "na|" + r.n : r.type + "|" + r.tag;
 const isMarked = r => !REVIEW_UNMARKED.includes((r.audit || {}).Review || "");
 
@@ -546,7 +550,7 @@ const tblFiles = new Table($("#tblFiles"), {
   columns: fileCols, multi: true, key: r => r.id, empty: "Noch keine PDFs eingelesen – „Quellordner scannen“ oder „PDFs hochladen“.",
   rowClass: r => r.error ? "err" : "", onSelect: r => openFile(r), onView: () => updateNote(),
 });
-const tagRowClass = r => [r.duplicate ? "dup" : "", isFaulty(r) ? "err" : "", r.removed ? "removed" : "", r.na ? "na" : ""].join(" ");
+const tagRowClass = r => [r.duplicate && !dismissed(r) ? "dup" : "", isFaulty(r) ? "err" : "", r.removed ? "removed" : "", r.na ? "na" : ""].join(" ");
 const tblTags = new Table($("#tblTags"), {
   columns: tagCols, multi: true, key: rowKey, empty: "Keine Tags",
   rowClass: tagRowClass, onSelect: (r, again) => selectTag(r, again),
@@ -608,7 +612,7 @@ async function openFile(file) {
 // ---- Audit / Review-Spalten bearbeiten und speichern ----------------------------------------------------------
 function markReviewInViewer() {       // wie Desktop: "Korrektur erforderlich" rot, "No Tag" ohne, alle anderen gruen
   const marked = state.tags.filter(t => !t.na && !t.removed && isMarked(t));
-  viewer.dups = marked.filter(t => t.duplicate).map(t => t.hits);
+  viewer.dups = marked.filter(t => t.duplicate && !dismissed(t)).map(t => t.hits);
   viewer.found = marked.filter(t => !isFaulty(t)).map(t => t.hits);
   viewer.faulty = marked.filter(isFaulty).map(t => t.hits);
   viewer.draw();

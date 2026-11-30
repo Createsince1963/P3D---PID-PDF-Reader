@@ -75,11 +75,11 @@ def base_rows(result: PdfResult, tags: list[Tag], store=None, checker=None, scan
              *values]
             for t in tags]
     _fill_comments(rows, result, tags, link, fields or {})
-    if checker:                                    # 2TAG: Hinweis in der Spalte Projekt-Hinweis
+    if checker:                                    # jeder Hinweis nur einmal: was in „Kommentar“ steht, nicht nochmal
+        column = TAG_COLS.index(COMMENT)
         for row in rows:
-            note = multi_note(link, fields or {}, row, result)
-            if note:
-                row[CHECK_COL + 1] = "; ".join(v for v in (row[CHECK_COL + 1], note) if v)
+            noted = row[column].split("; ")
+            row[CHECK_COL + 1] = "; ".join(p for p in row[CHECK_COL + 1].split("; ") if p not in noted)
     return rows
 
 

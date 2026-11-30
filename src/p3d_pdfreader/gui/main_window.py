@@ -39,7 +39,7 @@ from ..core.tables import (CHECK_COL, FILE_COLS, FIRST_FIELD, SCAN_COL, SCAN_COL
                            file_row, is_na_row, na_tag_row, scan_values)
 from ..core import tag_edit
 from ..core.project_defs import CHECK_HEADERS, ProjectDB, is_fault_status
-from ..core.review_store import (CHANGE_VALUES, EDIT_FIELDS, FIELDS, REVIEW_VALUES, ReviewStore, marked_tags, shown_review, status_hits,
+from ..core.review_store import (CHANGE_VALUES, EDIT_FIELDS, FIELDS, REVIEW_DISMISSED, REVIEW_FAULTY, REVIEW_NOK, REVIEW_VALUES, ReviewStore, marked_tags, open_tags, shown_review, status_hits,
                                  visible_tags)
 from main_gui_kit.tables import AlignmentDelegate
 
@@ -63,7 +63,7 @@ from .ribbon_compact import RibbonCompact
 from .ribbon_fold import RibbonFold
 from .ribbon_heads import apply_group_heads
 from .sheet import SheetHeader, configure_subtabs, mark_active_filters, table_header_qss
-from .table_export import export_table_view, install_excel_corner, preview_table_view
+from .table_export import SKIP_ROLE, apply_style, ask_open, export_table_view, install_excel_corner, preview_table_view
 from .table_menu import install_table_menus
 from .toolstrip import ToolStrip
 from .view_export import panel_of
@@ -224,14 +224,41 @@ class ReviewModel(DuplicateModel):
             return False
         r = self.rows[row]
         values = self.shown(self.store.set(r[0], r[1], EDIT_FIELDS[column - self.first_field],
-                                           str(value or "").strip()), r[0], r[1])
+                                           self._stored(value)), r[0], r[1])
         r[self.first_field:self.first_field + len(FIELDS)] = values
         self.dataChanged.emit(self.index(row, 0), self.index(row, self.columnCount() - 1))
         return True
 
+    def is_dismissed(self, row: int) -> bool:
+        """Review „Nicht relevant“: Zeile ohne gelbe bzw. rote Markierung."""
+        r = self.rows[row]
+        return not is_na_row(r) and len(r) > self.first_field and r[self.first_field] == REVIEW_DISMISSED
+
+    @staticmethod
+    def _stored(value) -> str:
+        """Eingefuegte Anzeige „NOK“ -> gespeicherter Wert."""
+        text = str(value or "").strip()
+        return REVIEW_FAULTY[0] if text.upper() == REVIEW_NOK else text
+
     def data(self, index, role=Qt.DisplayRole):
+        if role == SKIP_ROLE:
+            return index.isValid() and self.is_dismissed(index.row())
         if role == Qt.EditRole and index.isValid():
             return self.rows[index.row()][index.column()]
+        if (index.isValid() and index.column() == self.first_field
+                and self.rows[index.row()][index.column()] == REVIEW_FAULTY[0]):
+            if role == Qt.DisplayRole:                   # kein Review-Text, nur „NOK“ rot und fett (1.1.0)
+                return REVIEW_NOK
+            if role == Qt.ForegroundRole and not self.is_removed(index.row()):
+                return self._multi_brush
+            if role == Qt.FontRole:
+                font = QFont()
+                font.setBold(True)
+                return font
+        if (role in (Qt.BackgroundRole, Qt.ForegroundRole) and index.isValid() and self.is_dismissed(index.row())
+                and not self.is_removed(index.row())):
+            editable = self.edit_mode and index.column() in self._edit_cols
+            return self._edit_brush if editable and role == Qt.BackgroundRole else None
         if (role == Qt.DisplayRole and index.isValid() and index.column() == 1 and tag_edit.RULE.active
                 and not is_na_row(self.rows[index.row()])):
             return tag_edit.apply(str(self.rows[index.row()][1]))      # Ansicht: Original bleibt in den Zeilen
@@ -269,7 +296,7 @@ class ReviewModel(DuplicateModel):
             return False
         row = self.rows[index.row()]
         field = EDIT_FIELDS[index.column() - self.first_field]
-        values = self.shown(self.store.set(row[0], row[1], field, str(value or "").strip()), row[0], row[1])
+        values = self.shown(self.store.set(row[0], row[1], field, self._stored(value)), row[0], row[1])
         row[self.first_field:self.first_field + len(FIELDS)] = values
         self.dataChanged.emit(self.index(index.row(), 0), self.index(index.row(), self.columnCount() - 1))
         return True
@@ -1001,13 +1028,12 @@ class TagsSheet(Sheet):
 
     def _toggle_scan_fields(self, on: bool) -> None:
         last_paths.set_value(SCAN_KEY, bool(on))
+        if on:                                          # selbst eingeschaltet: alle Schriftfeld-Spalten zeigen
+            self.win.reveal_columns(self.tags.table, range(SCAN_COL, len(TAG_COLS)))
         self._only_duplicates()
 
     def apply_scan_columns(self) -> None:
-        on = self.scan_button.isChecked()
-        for c in range(SCAN_COL, len(TAG_COLS)):
-            if self.tags.table.isColumnHidden(c) == on:
-                self.tags.table.setColumnHidden(c, not on)
+        self.win.sync_columns(self.tags.table, range(SCAN_COL, len(TAG_COLS)), self.scan_button.isChecked())
 
     def _load_autofill_state(self) -> None:
         self.autofill_button.blockSignals(True)
@@ -1054,8 +1080,8 @@ class TagsSheet(Sheet):
         """Tag-Tabelle neu fuellen; Filter "Nur doppelte" und (Projektmodus) "Nur Abweichungen"."""
         on = self.dup_button.isChecked() if on is None else on
         faults = self.fault_button.isChecked() and self.win.checker is not None
-        rows = [r for r in self._tag_rows() if (not on or r[2] > 1) and (not faults or is_fault_status(r[CHECK_COL])
-                    or self.multi_note(r, self._store_result))]
+        rows = [r for r in self._tag_rows() if (not on or r[2] > 1) and (not faults or (r[FIRST_FIELD] != REVIEW_DISMISSED
+                    and (is_fault_status(r[CHECK_COL]) or self.multi_note(r, self._store_result))))]
         linked = self.win.links.tags_linked(TAG_COLS)
         self.tags.headers = TAG_COLS + (self.win.links.tag_extra(TAG_COLS) if linked else [])
         self._bind_tag_layout(linked)
@@ -1122,7 +1148,7 @@ class TagsSheet(Sheet):
         result = self._store_result
         tags = (self.store.visible(result.tags) if self.store else type_filter.apply(result.tags)) if result else []
         self.preview.show_status(*status_hits(tags, self.store, list_check.bind(self.win.checker, result)))
-        self.preview.show_duplicates([t.hits for t in marked_tags(tags, self.store) if t.duplicate])
+        self.preview.show_duplicates([t.hits for t in open_tags(tags, self.store) if t.duplicate])
 
     # --- Bearbeiten-Modus / Speichern -----------------------------------------------------------------------------
     def set_edit_mode(self, on: bool) -> None:
@@ -1140,7 +1166,9 @@ class TagsSheet(Sheet):
         self.win.statusBar().showMessage("Bearbeiten-Modus: Doppelklick oder Tippen in Review … WPO; Datum und User "
                                          "werden automatisch gesetzt." if on else "Bearbeiten-Modus aus", 6000)
 
-    def _store_changed(self, *_args) -> None:
+    def _store_changed(self, *args) -> None:
+        if args:                                       # Zelle geaendert: Eintraege im Viewer neu (Nicht relevant)
+            self.refresh_notes()
         dirty = bool(self.store and self.store.dirty)
         self.save_button.setEnabled(dirty)
         self.save_button.setText(i18n.tr("Speichern *" if dirty else "Speichern"))
@@ -2025,8 +2053,8 @@ class MainWindow(QMainWindow):
         """Blatt "Alle Tags", Pruefspalten und Kopfband (Dateiliste und Auswahl bleiben)."""
         type_filter.activate(last_paths.get_value(type_filter.STATE_KEY, []))     # z. B. nach Projektwechsel
         checker = self.checker
-        self.all_page.tags.set_rows([r[:5] + (checker.columns(r[2], r[3], r[4]) if checker else ["", ""])
-                                     for r in export.tag_rows(self.active_results())])
+        self.all_page.tags.set_rows([r[:5] + (r[6:] or ["", ""])     # Pruefung je PDF mit Importliste (1.1.0)
+                                     for r in export.tag_rows(self.active_results(), checker=checker)])
         self.apply_project_columns()
         self._update_bands()
 
@@ -2149,20 +2177,16 @@ class MainWindow(QMainWindow):
         if kind == "xlsx":
             path = last_paths.save_file(self, "Export Excel", f"{name}.xlsx", "Excel (*.xlsx)", paths.exports_dir())
             if path:
-                export.write_xlsx(path, admin_config.cut_results(self.active_results()), self.checker, self.review_comments)
+                self.write_export_xlsx(path, admin_config.cut_results(self.active_results()))
         else:
             path = last_paths.save_file(self, "Export CSV (Tags)", f"{name}.csv", "CSV (*.csv)", paths.exports_dir())
             if path:
-                export.write_csv(path, export.tag_headers(False, self.checker, self.review_comments),
-                                 export.tag_rows(admin_config.cut_results(self.active_results()), False, self.checker,
-                                                 self.review_comments))
-                export.write_csv(Path(path).with_name(Path(path).stem + "_Dateien.csv"), export.FILE_HEADERS,
-                                 export.file_rows(self.active_results()))
+                results = admin_config.cut_results(self.active_results())
+                headers, rows, _style = self.shown_table(results)
+                export.write_csv(path, headers, rows)
+                export.write_csv(Path(path).with_name(Path(path).stem + "_Dateien.csv"), *self.shown_files(results))
         if path:
-            answer = QMessageBox.question(self, "Export", f"Gespeichert:\n{paths.display_path(path)}\n\n"
-                                          "Ordner öffnen?", QMessageBox.Yes | QMessageBox.No)
-            if answer == QMessageBox.Yes:
-                open_in_explorer(path)
+            ask_open(self, path)
 
     # --- Redline ------------------------------------------------------------------------------------------------
     def redline_current(self) -> None:
@@ -2571,6 +2595,63 @@ class MainWindow(QMainWindow):
         order = [header.logicalIndex(v) for v in range(header.count())]
         return [c for c in order if 0 <= c < count and not view.isColumnHidden(c)]
 
+    def shown_table(self, results: list) -> tuple[list[str], list[list], dict]:
+        """Tags der PDFs genau wie in der Tag-Tabelle (1.1.0): sichtbare Spalten in angezeigter Reihenfolge, Texte,
+        Farben, Fettschrift und Breiten; ohne „Nicht relevant“. Rueckgabe: Kopf, Zeilen, Aussehen fuer ``apply_style``."""
+        page = self.page
+        cols = self.preview_columns()
+        headers = ["PDF", "Zeichnungsnr."] + [page.tags.headers[c] for c in cols]
+        rows, cells, bold = [], {}, set()
+        for result in results:
+            store = page.store if result is page._store_result else ReviewStore(result.path)  # auch ungespeicherte
+            model = ReviewModel(page.tags.headers, page.tag_rows_for(result, store), 2, store=store,
+                                first_field=FIRST_FIELD, multi_note=lambda row, r=result: page.multi_note(row, r))
+            for r in range(model.rowCount()):
+                if model.is_dismissed(r):
+                    continue
+                line = [result.name, result.drawing_no]
+                for out, c in enumerate(cols, start=2):
+                    index = model.index(r, c)
+                    line.append(index.data(Qt.DisplayRole))
+                    fill, font = index.data(Qt.BackgroundRole), index.data(Qt.ForegroundRole)
+                    fill = fill.color().name()[1:].upper() if fill is not None else None
+                    font = font.color().name()[1:].upper() if font is not None else None
+                    if fill or font:
+                        cells[len(rows), out] = (fill, font, "")
+                    face = index.data(Qt.FontRole)
+                    if face is not None and face.bold():
+                        bold.add((len(rows), out))
+                rows.append(line)
+        view = page.tags.table
+        style = {"header_fill": QColor(appearance.header_color()).name()[1:].upper(), "header_font": "FFFFFF",
+                 "widths": [180, 200] + [view.columnWidth(c) for c in cols], "cells": cells, "bold": bold}
+        return data_link.unique_names(headers), rows, style
+
+    def shown_files(self, results: list) -> tuple[list[str], list[list]]:
+        """Dateiliste mit den dort sichtbaren Spalten."""
+        view = self.page.files.table
+        header = view.horizontalHeader()
+        names = self.page.files.headers
+        cols = [c for c in (header.logicalIndex(v) for v in range(header.count()))
+                if 0 <= c < len(names) and names[c] in FILE_COLS and not view.isColumnHidden(c)]
+        full = [tables.file_row(r) for r in export.file_rows(results)]
+        return ([names[c] for c in cols],
+                [[row[FILE_COLS.index(names[c])] for c in cols] for row in full])
+
+    def write_export_xlsx(self, path, results: list) -> None:
+        """Menueband „Export Excel“: Blaetter „Tags“ und „Dateien“ wie die Tabellen eingestellt sind."""
+        from openpyxl import Workbook
+
+        from ..core.xlsx import write_table
+        wb, used = Workbook(), set()
+        ws = wb.active
+        ws.title = "Tags"
+        headers, rows, style = self.shown_table(results)
+        write_table(ws, headers, rows, "Tags", used)
+        apply_style(ws, style)
+        write_table(wb.create_sheet("Dateien"), *self.shown_files(results), "Dateien", used)
+        wb.save(path)
+
     def preview_table(self, progress=None) -> tuple[list[str], list[list]]:
         """Kopf und Zeilen der Tabellen-Vorschau: PDF, Zeichnungsnr. + Spalten der Tag-Tabelle (ohne X/Y)."""
         page = self.page                           # Kopf der Tag-Tabelle ist aktuell (jede Aenderung fuellt sie neu)
@@ -2580,6 +2661,8 @@ class MainWindow(QMainWindow):
         for n, result in enumerate(self.active_results(), start=1):
             store = page.store if result is page._store_result else ReviewStore(result.path)  # auch ungespeicherte
             for row in page.tag_rows_for(result, store):
+                if not is_na_row(row) and row[FIRST_FIELD] == REVIEW_DISMISSED:
+                    continue
                 rows.append([result.name, result.drawing_no, *(row[c] if c < len(row) else "" for c in cols)])
             if progress is not None and n % 25 == 0:
                 progress(n)
@@ -2706,6 +2789,9 @@ class MainWindow(QMainWindow):
     def _set_mode(self, on: bool, quiet: bool = False) -> None:
         """Projektmodus setzen (an nur mit Projekt) und Tabellen, Viewer-Rahmen und Kopfband neu aufbauen."""
         on = bool(on and self.project is not None)
+        if on and not quiet:                        # selbst eingeschaltet: Pruefspalten zeigen
+            self.reveal_columns(self.page.tags.table, (CHECK_COL, CHECK_COL + 1))
+            self.reveal_columns(self.all_page.tags.table, (ALL_CHECK_COL, ALL_CHECK_COL + 1))
         self.checker = (list_check.ListChecker(self.project.checker(), lambda: (self.links.link, self.links.fields))
                         if on else None)
         self.ribbon.buttons["project_mode"].setChecked(on)
@@ -2738,15 +2824,29 @@ class MainWindow(QMainWindow):
         self.page.show_status()
         self.page.tags.table.horizontalHeader().viewport().update()
 
+    def sync_columns(self, table, columns, on: bool) -> None:
+        """Spalten eines abgeschalteten Bereichs ausblenden. Wieder gezeigt wird nur, was die App selbst ausgeblendet
+        hat - vom Nutzer ausgeblendete Spalten bleiben ausgeblendet (1.1.0)."""
+        hidden = self.__dict__.setdefault("_app_hidden", set())
+        for c in columns:
+            if not on and not table.isColumnHidden(c):
+                table.setColumnHidden(c, True)
+                hidden.add((table, c))
+            elif on and (table, c) in hidden:
+                table.setColumnHidden(c, False)
+                hidden.discard((table, c))
+
+    def reveal_columns(self, table, columns) -> None:
+        """Beim Einschalten durch den Nutzer: diese Spalten wieder zeigen (``sync_columns``)."""
+        self.__dict__.setdefault("_app_hidden", set()).update((table, c) for c in columns)
+
     def apply_project_columns(self) -> None:
         """Pruefspalten nur im Projektmodus zeigen; im Standardmodus ausgeblendet (Tabellen wie bisher). Zusaetzlich
         verzoegert, weil das Kit die gemerkte Tabellenansicht nach jedem neuen Modell verzoegert wiederherstellt."""
         def apply() -> None:
             on = self.checker is not None
             for table, first in ((self.page.tags.table, CHECK_COL), (self.all_page.tags.table, ALL_CHECK_COL)):
-                for c in (first, first + 1):
-                    if table.isColumnHidden(c) == on:
-                        table.setColumnHidden(c, not on)
+                self.sync_columns(table, (first, first + 1), on)
             self.page.apply_scan_columns()           # Schriftfeld-Spalten ("Aus PDF-Scan übernehmen")
         apply()
         QTimer.singleShot(0, apply)

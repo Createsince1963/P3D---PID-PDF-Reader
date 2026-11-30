@@ -167,7 +167,8 @@ def test_duplicate_tag_text_turns_red_in_pdf(tmp_path, monkeypatch):
 
 
 def test_question_mark_in_list_value_is_a_project_finding(tmp_path, monkeypatch):
-    """1.0.79: „301-30-?-XV-100“ ist im Projektmodus ein Befund, das Doppel-Kennzeichen „?“ am Ende nicht."""
+    """1.0.79: „301-30-?-XV-100“ ist im Projektmodus ein Befund, das Doppel-Kennzeichen „?“ am Ende
+    ist „mehrfach vorhanden“ (1.1.0)."""
     monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path / "home"))
     from p3d_pdfreader.core import list_check, review_store
 
@@ -182,10 +183,110 @@ def test_question_mark_in_list_value_is_a_project_finding(tmp_path, monkeypatch)
     checker = list_check.bind(list_check.ListChecker(Base(), lambda: (link, link.fields)), result)
     status, hint = checker.columns("Instrument", "XV-100")
     assert status == list_check.INCOMPLETE and "301-30-?-XV-100" in hint
-    assert checker.columns("Instrument", "XV-101")[0] == "OK"
+    assert checker.columns("Instrument", "XV-101") == ["mehrfach vorhanden", "PDF_INSTRUMENT"]
     assert checker.columns("Instrument", "XV-999") == ["OK", "PDF_INSTRUMENT; Nicht in Importliste"]
     assert review_store.is_faulty(Tag(tag="XV-100", type="Instrument"), None, checker)
-    assert not review_store.is_faulty(Tag(tag="XV-101", type="Instrument"), None, checker)
+    assert review_store.is_faulty(Tag(tag="XV-101", type="Instrument"), None, checker)
+    assert not review_store.is_faulty(Tag(tag="XV-999", type="Instrument"), None, checker)
+    # Doppelwert: Review leer/„OK“ erscheint als Korrektur, andere Werte bleiben
+    for stored, shown in (("", "Korrektur erforderlich"), ("OK", "Korrektur erforderlich"), ("Klärung", "Klärung")):
+        assert review_store.shown_review([stored], checker, "Instrument", "XV-101") == [shown]
+        assert review_store.shown_review([stored], checker, "Instrument", "XV-999") == [stored]
+    # Tabelle: der Multi-Tag-Hinweis steht nur in „Kommentar“
+    from p3d_pdfreader.core import tables
+    result.tags = [Tag(tag="XV-101", type="Instrument")]
+    row = tables.base_rows(result, result.tags, None, list_check.ListChecker(Base(), lambda: (link, link.fields)),
+                           False, link, link.fields)[0]
+    assert row[tables.TAG_COLS.index(tables.COMMENT)] == "Multi Tag Eintrag in Projekt"
+    assert row[tables.CHECK_COL:tables.CHECK_COL + 2] == ["mehrfach vorhanden", "PDF_INSTRUMENT"]
+
+
+def test_valve_and_instrument_with_own_tag_and_not_relevant(tmp_path, monkeypatch):
+    """1.1.0: Ventil und Instrument mit je eigenem Tag = nicht verbunden; nur „Nicht relevant“ nimmt den Befund weg."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path / "home"))
+    from p3d_pdfreader.core import list_check, review_store, tables
+
+    class Base:
+        def columns(self, _type, _tag, _count=1):
+            return ["OK", "PDF_INSTRUMENT"]
+
+        def is_fault(self, _type, _tag):
+            return False
+
+    rows = [["PID-A", "203-17-331-XV524", "Control Valve"], ["PID-A", "203-17-331-XV-524", "Primary Accessible DCS"],
+            ["PID-A", "203-17-331-XV-600", "Primary Accessible DCS"], ["PID-B", "203-17-331-XV600", "Control Valve"]]
+    link = DataLink(ImportTable(headers=["P&ID No.", "Tag", "Class Name"], rows=rows, link1="P&ID No.", link2="Tag"),
+                    {"files": "Zeichnungsnr.", "tags": "Tag"}, two_tag=True)
+    tags = [Tag(tag="XV-524", type="Instrument", count=2), Tag(tag="XV-600", type="Instrument")]
+    result = PdfResult(path=tmp_path / "x.pdf", drawing_no="PID-A", tags=tags)
+    checker = list_check.ListChecker(Base(), lambda: (link, link.fields))
+    row, other = tables.base_rows(result, tags, None, checker, False, link, link.fields)
+    assert row[tables.CHECK_COL] == list_check.SPLIT_STATUS and list_check.SPLIT_NOTE in row[tables.TAG_COLS.index(tables.COMMENT)]
+    assert other[tables.CHECK_COL] == "OK"                          # Ventil nur auf einer anderen Zeichnung
+    bound = list_check.bind(checker, result)
+    store = review_store.ReviewStore(result.path)
+    assert not store.autofill_ok("Instrument", "XV-524", "", bound.columns("Instrument", "XV-524")[0])
+    store.set("Instrument", "XV-524", "Review", "OK")
+    assert review_store.is_faulty(tags[0], store, bound)
+    assert review_store.shown_review(store.values("Instrument", "XV-524"), bound, "Instrument", "XV-524")[0] \
+        == "Korrektur erforderlich"
+    assert emsr.entries(result, link, tags, "PID-A", store=store)[0][2]
+    store.set("Instrument", "XV-524", "Review", "Nicht relevant")
+    assert not review_store.is_faulty(tags[0], store, bound) and review_store.open_tags(tags, store) == tags[1:]
+    assert review_store.shown_review(store.values("Instrument", "XV-524"), bound, "Instrument", "XV-524")[0] \
+        == "Nicht relevant"
+    entry = emsr.entries(result, link, tags, "PID-A", store=store)[0]
+    assert not entry[2] and list_check.SPLIT_NOTE not in entry[1]
+    # nicht in den Exportlisten: Tag-Export, Review-Excel, Reviewtabelle der PDF
+    from p3d_pdfreader.core import export, review, review_table
+    for tag in tags:
+        tag.hits = [(0, (0, 0, 10, 10))]
+    store.set("Instrument", "XV-600", "Review", "OK")
+    store.save()
+    assert [r[3] for r in export.tag_rows([result])] == ["XV-600"]
+    assert [r[5] for r in review.review_rows(result)] == ["XV-600"]
+    assert [r[3] for r in review_table.build(result, tags, store).rows] == ["XV-600"]
+
+
+def test_review_column_shows_nok_red_and_bold(app):
+    """1.1.0: statt „Korrektur erforderlich“ steht „NOK“ rot und fett; gespeichert bleibt der Wert."""
+    from PySide6.QtCore import Qt
+    from p3d_pdfreader.core.tables import FIRST_FIELD, TAG_COLS
+    from p3d_pdfreader.gui.main_window import ReviewModel
+    row = ["Instrument", "XV-1", 1] + [""] * (len(TAG_COLS) - 3)
+    row[FIRST_FIELD] = "Korrektur erforderlich"
+    model = ReviewModel(list(TAG_COLS), [row], 2, first_field=FIRST_FIELD)
+    cell = model.index(0, FIRST_FIELD)
+    assert model.data(cell, Qt.DisplayRole) == "NOK" and model.data(cell, Qt.EditRole) == "Korrektur erforderlich"
+    assert model.data(cell, Qt.FontRole).bold() and model.data(cell, Qt.ForegroundRole) is not None
+    assert ReviewModel._stored("NOK") == "Korrektur erforderlich"
+
+
+def test_excel_export_like_the_tag_table(app, tmp_path, monkeypatch):
+    """1.1.0: „Export Excel“ = Tag-Tabelle wie eingestellt; ausgeblendete Spalten fehlen und bleiben ausgeblendet."""
+    monkeypatch.setenv("P3D_PDFREADER_HOME", str(tmp_path / "home"))
+    from openpyxl import load_workbook
+    from p3d_pdfreader.core.tables import SCAN_COL, TAG_COLS
+    from p3d_pdfreader.gui import main_window
+    w = main_window.MainWindow(app, "test")
+    w.results = [_result(tmp_path)]
+    w._refresh()
+    w.page.files.table.setCurrentIndex(w.page.files.proxy.index(0, 0))
+    w.page.scan_button.setChecked(True)
+    view = w.page.tags.table
+    view.setColumnHidden(TAG_COLS.index("Seiten"), True)
+    view.setColumnHidden(SCAN_COL, True)                       # Schriftfeld-Spalte selbst ausgeblendet
+    w.page._only_duplicates()
+    for _ in range(5):
+        app.processEvents()
+    assert view.isColumnHidden(SCAN_COL) and view.isColumnHidden(TAG_COLS.index("Seiten"))
+    out = tmp_path / "e.xlsx"
+    w.write_export_xlsx(out, w.results)
+    book = load_workbook(out)
+    head = [c.value for c in book["Tags"][1]]
+    assert head[:2] == ["PDF", "Zeichnungsnr."] and "Tag" in head
+    assert "Seiten" not in head and TAG_COLS[SCAN_COL] not in head and book["Tags"].max_row == 3
+    w.close()
 
 
 def test_comment_column_stamp_preview_and_sorted_bulk(app, tmp_path, monkeypatch):

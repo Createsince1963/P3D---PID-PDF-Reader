@@ -11,6 +11,7 @@ from ..paths import config_dir
 from . import list_check, tables, tag_edit
 from .data_link import DataLink
 from .extract import PdfResult, Tag
+from .review_store import is_dismissed
 
 STATE_KEY = "pdf_emsr_columns"          # config/state.json (auch im Projekt gespeichert; der Web-Server liest nur)
 LAYER = "EMSR-TAG"
@@ -34,7 +35,8 @@ def entries(result: PdfResult, link: DataLink, tags: list[Tag], file_value=None,
     """``[(Tag, Eintraege, rot)]``: je Importzeile die Werte der markierten Spalten (Tool-Spalten zuerst)
     untereinander (durch Zeilenumbruch getrennt), gleiche Eintraege nur einmal.
     Tags ohne Treffer bekommen die Bemerkung „nicht in Importliste“ (rot), ebenso rot sind Listenwerte mit
-    „?“ an Stelle eines Codes. ``link`` = Datenlink wie fuer Multi-Tags."""
+    „?“ an Stelle eines Codes, doppelte Tags und Ventil/Instrument nicht verbunden (mit Hinweiszeile). Review „Nicht
+    relevant“: nie rot. ``link`` = Datenlink wie fuer Multi-Tags."""
     keys = selected(link)
     if not keys or not link.active(2):
         return []
@@ -53,9 +55,10 @@ def entries(result: PdfResult, link: DataLink, tags: list[Tag], file_value=None,
         if tag.type in SKIP_TYPES:
             continue
         hits = link.tag_rows(value_of(tag), file_value)
+        dismissed = is_dismissed(store, tag)
         if not hits:
             out.append((tag, [f"{tag_edit.apply(tag.tag)}: {list_check.MISSING.casefold().replace('importliste', 'Importliste')}"],
-                        True))
+                        not dismissed))
             continue
         shown = rows.get((tag.type, tag_edit.apply(tag.tag)), [])
         fixed = [shown[c] for c in tool if c < len(shown)]
@@ -66,6 +69,10 @@ def entries(result: PdfResult, link: DataLink, tags: list[Tag], file_value=None,
             text = "\n".join(" ".join(str(v).split()) for v in values if str(v).strip())
             if text and text not in lines:
                 lines.append(text)
+        split = not dismissed and list_check.unconnected(link, hits)
+        if split:
+            lines.append(list_check.SPLIT_NOTE)
         if lines:
-            out.append((tag, lines, bool(list_check.placeholder(link, hits))))
+            red = split or (not dismissed and (tag.duplicate or bool(list_check.placeholder(link, hits))))
+            out.append((tag, lines, red))
     return out

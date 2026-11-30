@@ -14,7 +14,7 @@ from . import tag_edit
 from .extract import PdfResult, Tag
 
 from .project_defs import CHECK_HEADERS, is_fault_status
-from .review_store import CHANGE_VALUES, FIELDS, REVIEW_VALUES, ReviewStore, shown_review
+from .review_store import CHANGE_VALUES, FIELDS, REVIEW_VALUES, ReviewStore, is_dismissed, shown_review
 
 STATUS_VALUES = tuple(v for v in REVIEW_VALUES if v)
 REVIEW_HEADERS = ["Pos.-Nr.", "PDF", "Zeichnungsnr.", "Rev", "Typ", "Tag", "Seite", "Fundstelle", "Anzahl auf Seite",
@@ -65,11 +65,14 @@ def review_headers(checker=None) -> list[str]:
 def review_rows(result: PdfResult, tags: list[Tag] | None = None, checker=None,
                 multi: dict | None = None) -> list[list]:
     """Eine Zeile je Fundstelle; Review-Spalten aus dem gespeicherten Review der PDF (Bearbeiten-Modus).
-    Ohne gespeicherten Review-Wert bekommen doppelte Tags "Offen". ``checker``: Projekt-Pruefung (Projektmodus)."""
+    Ohne gespeicherten Review-Wert bekommen doppelte Tags "Offen". Review "Nicht relevant" steht nicht in der Liste
+    (die Pos.-Nr. der uebrigen bleiben wie im Redline). ``checker``: Projekt-Pruefung (Projektmodus)."""
     store = ReviewStore(result.path)
     checker = list_check.bind(checker, result)
     rows = []
     for p in positions(store.visible(result.tags if tags is None else tags)):   # ohne aus dem Review genommene
+        if is_dismissed(store, p.tag):
+            continue
         values = shown_review(store.values(p.tag.type, p.tag.tag), checker, p.tag.type, p.tag.tag)
         note = (multi or {}).get((p.tag.type, p.tag.tag), "")       # Datenbank-Multi-Tag
         if not values[0] and (p.total > 1 or note):

@@ -26,15 +26,17 @@ FIELDS = EDIT_FIELDS + AUTO_FIELDS
 REVIEW_VALUES = ["", "Offen", "OK", "Korrektur erforderlich", "Klärung", "Nicht relevant", "No Tag"]
 REVIEW_UNMARKED = ("No Tag",)                       # kein Tag (Fehlerkennung): keine Markierung in PDF, Viewer, Redline
 REVIEW_FAULTY = ("Korrektur erforderlich",)        # Viewer: rot umrandet, alle anderen Tags gruen
+REVIEW_NOK = "NOK"                                  # so steht es in Tabelle und Reviewtabelle: rot, fett (1.1.0)
 REVIEW_ACCEPTED = ("OK", "Nicht relevant")          # Projektmodus: Abweichung vom Reviewer angenommen -> gruen
+REVIEW_DISMISSED = "Nicht relevant"                 # Befund verworfen: nirgends mehr markieren (1.1.0)
 CHANGE_VALUES = ["", "Keine", "Tag ändern", "Tag ergänzen", "Tag löschen", "Position prüfen", "Doppelten Tag auflösen"]
 
 
 def status_hits(tags, store=None, checker=None) -> tuple[list, list]:
     """Alle Fundstellen nach Review-Status: (korrekt, fehlerhaft), je Tag eine Liste [(Seite, Rechteck)].
     Fehlerhaft = Review "Korrektur erforderlich"; im Projektmodus (``checker``) zusaetzlich Tags, die nicht zur
-    Projektdefinition passen - ausser der Review hat sie als "OK" oder "Nicht relevant" angenommen (ein AUDIT-
-    Doppelwert „?“ bleibt trotzdem fehlerhaft).
+    Projektdefinition passen - ausser der Review hat sie als "OK" oder "Nicht relevant" angenommen. Bei Doppelwert
+    (Multi-Tag, AUDIT) und Ventil/Instrument nicht verbunden zaehlt nur "Nicht relevant".
     Alle anderen gefundenen Tags (auch ohne Review) gelten als korrekt; Review "No Tag" wird gar nicht umrandet."""
     ok, faulty = [], []
     for t in marked_tags(tags, store):
@@ -48,26 +50,38 @@ def marked_tags(tags, store=None) -> list:
     return [t for t in tags if entries.get(key(t.type, t.tag), {}).get("Review", "") not in REVIEW_UNMARKED]
 
 
+def is_dismissed(store, tag) -> bool:
+    """Review "Nicht relevant": der Befund zu diesem Tag wird nicht mehr markiert."""
+    entries = getattr(store, "entries", None) or {}
+    return entries.get(key(tag.type, tag.tag), {}).get("Review", "") == REVIEW_DISMISSED
+
+
+def open_tags(tags, store=None) -> list:
+    """Tags, deren Befunde markiert werden: ohne "No Tag" und ohne "Nicht relevant"."""
+    return [t for t in marked_tags(tags, store) if not is_dismissed(store, t)]
+
+
 def is_faulty(tag, store=None, checker=None) -> bool:
     """Ein Tag gilt als fehlerhaft (Viewer und Redline rot) - Regel siehe ``status_hits``."""
     entries = store.entries if store is not None else {}
     review = entries.get(key(tag.type, tag.tag), {}).get("Review", "")
     if review in REVIEW_FAULTY:
         return True
-    if checker is None:
+    if checker is None or review == REVIEW_DISMISSED:
         return False
-    if review in REVIEW_ACCEPTED:                      # angenommen -> gruen, ausser AUDIT-Doppelwert
+    if review in REVIEW_ACCEPTED:                      # angenommen -> gruen, ausser erzwungener Befund
         forced = getattr(checker, "is_forced", None)
         return bool(forced and forced(tag.type, tag.tag))
     return checker.is_fault(tag.type, tag.tag)
 
 
 def shown_review(values: list, checker, tag_type: str, tag: str) -> list:
-    """Review-Spalten wie angezeigt: ein angenommenes Review („OK“, „Nicht relevant“) gilt bei einem AUDIT-
-    Doppelwert nicht und erscheint als „Korrektur erforderlich“ (1.0.93). Der gespeicherte Eintrag bleibt.
+    """Review-Spalten wie angezeigt: bei einem erzwungenen Befund (Multi-Tag, AUDIT-Doppelwert, Ventil/Instrument
+    nicht verbunden) erscheint ein leeres oder „OK“-Review als „Korrektur erforderlich“ (1.0.93, 1.1.0). Der
+    gespeicherte Eintrag bleibt; andere Werte („Nicht relevant“, „Klärung“ …) gelten wie eingetragen.
     ``checker`` = an die PDF gebundener Pruefer (``list_check.bind``)."""
     forced = getattr(checker, "is_forced", None)
-    if forced and values and values[0] in REVIEW_ACCEPTED and forced(tag_type, tag):
+    if forced and values and values[0] in ("", "OK") and forced(tag_type, tag):
         return [REVIEW_FAULTY[0], *values[1:]]
     return values
 
