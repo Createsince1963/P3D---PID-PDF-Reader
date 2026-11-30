@@ -1,0 +1,252 @@
+{
+ "tile_config": {
+  "schema": 3,
+  "module_version": "0.1.0",
+  "columns": [
+   {
+    "id": "c01",
+    "source_name": "🔒 PnPID",
+    "output_name": "🔒 PnPID",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 1,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c02",
+    "source_name": "🔒 Tag",
+    "output_name": "🔒 Tag",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 2,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c03",
+    "source_name": "🔒 TAG PID",
+    "output_name": "🔒 TAG PID",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 3,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c04",
+    "source_name": "🔒 Typ",
+    "output_name": "🔒 Typ",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 4,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c05",
+    "source_name": "🔒 Loop-Nummer",
+    "output_name": "🔒 Loop-Nummer",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 5,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 32,
+     "matching_values": 32,
+     "override": false
+    }
+   },
+   {
+    "id": "c06",
+    "source_name": "Beschreibung",
+    "output_name": "Beschreibung",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 6,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c07",
+    "source_name": "Service",
+    "output_name": "Service",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 7,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c08",
+    "source_name": "🔒 Nennweite",
+    "output_name": "🔒 Nennweite",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 8,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 34,
+     "matching_values": 34,
+     "override": false
+    }
+   },
+   {
+    "id": "c09",
+    "source_name": "🔒 Leitungsnummer",
+    "output_name": "🔒 Leitungsnummer",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 9,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c10",
+    "source_name": "Hersteller",
+    "output_name": "Hersteller",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 10,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c11",
+    "source_name": "Kommentar",
+    "output_name": "Kommentar",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 11,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c12",
+    "source_name": "🔒 PID Number",
+    "output_name": "🔒 PID Number",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 12,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c13",
+    "source_name": "Status",
+    "output_name": "Status",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 13,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   }
+  ],
+  "nodes": []
+ },
+ "links": {
+  "1": "🔒 PID Number",
+  "2": "🔒 TAG PID"
+ }
+}

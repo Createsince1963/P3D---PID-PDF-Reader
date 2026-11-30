@@ -1,0 +1,6628 @@
+{
+ "tile_config": {
+  "schema": 3,
+  "module_version": "0.1.0",
+  "columns": [
+   {
+    "id": "c01",
+    "source_name": "Tag -PID",
+    "output_name": "Tag -PID",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 1,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c02",
+    "source_name": "Tag",
+    "output_name": "Tag",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 3,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c03",
+    "source_name": "TAG (DCF)",
+    "output_name": "TAG (DCF)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 4,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c04",
+    "source_name": "PnPID (DCF)",
+    "output_name": "PnPID (DCF)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 5,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.545,
+     "sample_non_empty": 200,
+     "matching_values": 109,
+     "invalid_values": 91,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c05",
+    "source_name": "DWG Number (DCF)",
+    "output_name": "DWG Number (DCF)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 6,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c06",
+    "source_name": "Tag-Hinweis",
+    "output_name": "Tag-Hinweis",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 7,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 36,
+     "matching_values": 36,
+     "override": false
+    }
+   },
+   {
+    "id": "c07",
+    "source_name": "Dokument",
+    "output_name": "Dokument",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 8,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c08",
+    "source_name": "Instrumententyp",
+    "output_name": "Instrumententyp",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 9,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c09",
+    "source_name": "Scope",
+    "output_name": "Scope",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 10,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c10",
+    "source_name": "Blatt",
+    "output_name": "Blatt",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 11,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c11",
+    "source_name": "Excel-Zeile",
+    "output_name": "Excel-Zeile",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 12,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c12",
+    "source_name": "Ausgeblendet",
+    "output_name": "Ausgeblendet",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 13,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c13",
+    "source_name": "Tag in Listen",
+    "output_name": "Tag in Listen",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 14,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c14",
+    "source_name": "Item No.",
+    "output_name": "Item No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 15,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c15",
+    "source_name": "Location",
+    "output_name": "Location",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 16,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.96,
+     "sample_non_empty": 200,
+     "matching_values": 192,
+     "override": false
+    }
+   },
+   {
+    "id": "c16",
+    "source_name": "P&ID No.",
+    "output_name": "P&ID No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 17,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c17",
+    "source_name": "Remarks",
+    "output_name": "Remarks",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 18,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c18",
+    "source_name": "Serial No.",
+    "output_name": "Serial No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 19,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c19",
+    "source_name": "Service",
+    "output_name": "Service",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 20,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c20",
+    "source_name": "Fluid Name",
+    "output_name": "Fluid Name",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 21,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c21",
+    "source_name": "Fluid Phase",
+    "output_name": "Fluid Phase",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 22,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c22",
+    "source_name": "Model No.",
+    "output_name": "Model No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 23,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c23",
+    "source_name": "P&ID Rev",
+    "output_name": "P&ID Rev",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 24,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c24",
+    "source_name": "Rev. No.",
+    "output_name": "Rev. No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 25,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c25",
+    "source_name": "Pipe Thickness",
+    "output_name": "Pipe Thickness",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 26,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c26",
+    "source_name": "Process Owner",
+    "output_name": "Process Owner",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 27,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c27",
+    "source_name": "Pipe Material",
+    "output_name": "Pipe Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 28,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c28",
+    "source_name": "Installed By",
+    "output_name": "Installed By",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 29,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c29",
+    "source_name": "Line No.",
+    "output_name": "Line No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 30,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c30",
+    "source_name": "Supplied By",
+    "output_name": "Supplied By",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 31,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c31",
+    "source_name": "Design Pressure (Barg)",
+    "output_name": "Design Pressure (Barg)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 32,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.12,
+     "sample_non_empty": 200,
+     "matching_values": 24,
+     "invalid_values": 176,
+     "override": false
+    }
+   },
+   {
+    "id": "c32",
+    "source_name": "Design Temperature (°C)",
+    "output_name": "Design Temperature (°C)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 33,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.11,
+     "sample_non_empty": 200,
+     "matching_values": 22,
+     "invalid_values": 178,
+     "override": false
+    }
+   },
+   {
+    "id": "c33",
+    "source_name": "Temperature [°C] - Max",
+    "output_name": "Temperature [°C] - Max",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 34,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.96,
+     "sample_non_empty": 200,
+     "matching_values": 192,
+     "override": false
+    }
+   },
+   {
+    "id": "c34",
+    "source_name": "Temperature [°C] - Min",
+    "output_name": "Temperature [°C] - Min",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 35,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.96,
+     "sample_non_empty": 200,
+     "matching_values": 192,
+     "override": false
+    }
+   },
+   {
+    "id": "c35",
+    "source_name": "Hazardous Area Classification",
+    "output_name": "Hazardous Area Classification",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 36,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c36",
+    "source_name": "Pressure [Barg] - Max",
+    "output_name": "Pressure [Barg] - Max",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 37,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.93,
+     "sample_non_empty": 200,
+     "matching_values": 186,
+     "invalid_values": 14,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c37",
+    "source_name": "Pressure [Barg] - Min",
+    "output_name": "Pressure [Barg] - Min",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 38,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.56,
+     "sample_non_empty": 200,
+     "matching_values": 112,
+     "invalid_values": 88,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c38",
+    "source_name": "Roughness Factor",
+    "output_name": "Roughness Factor",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 39,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c39",
+    "source_name": "Temperature [°C] - Nor",
+    "output_name": "Temperature [°C] - Nor",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 40,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.92,
+     "sample_non_empty": 200,
+     "matching_values": 184,
+     "invalid_values": 16,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c40",
+    "source_name": "Vendor Package",
+    "output_name": "Vendor Package",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 41,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c41",
+    "source_name": "Pressure [Barg] - Nor",
+    "output_name": "Pressure [Barg] - Nor",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 42,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.92,
+     "sample_non_empty": 200,
+     "matching_values": 184,
+     "invalid_values": 16,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c42",
+    "source_name": "Equipment No.",
+    "output_name": "Equipment No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 43,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c43",
+    "source_name": "Line Size (in)",
+    "output_name": "Line Size (in)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 44,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c44",
+    "source_name": "Package",
+    "output_name": "Package",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 45,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 72,
+     "matching_values": 72,
+     "override": false
+    }
+   },
+   {
+    "id": "c45",
+    "source_name": "Corrosive",
+    "output_name": "Corrosive",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 46,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c46",
+    "source_name": "Density @ Oper. Cond. [kg/m3]",
+    "output_name": "Density @ Oper. Cond. [kg/m3]",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 47,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.2899,
+     "sample_non_empty": 169,
+     "matching_values": 49,
+     "invalid_values": 120,
+     "override": false
+    }
+   },
+   {
+    "id": "c47",
+    "source_name": "Body Material",
+    "output_name": "Body Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 48,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c48",
+    "source_name": "Line Size",
+    "output_name": "Line Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 49,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 87,
+     "matching_values": 87,
+     "override": false
+    }
+   },
+   {
+    "id": "c49",
+    "source_name": "Lightening Protection",
+    "output_name": "Lightening Protection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 50,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 141,
+     "matching_values": 141,
+     "override": false
+    }
+   },
+   {
+    "id": "c50",
+    "source_name": "Seat Material",
+    "output_name": "Seat Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 51,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 156,
+     "matching_values": 156,
+     "override": false
+    }
+   },
+   {
+    "id": "c51",
+    "source_name": "Disc Material",
+    "output_name": "Disc Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 52,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 46,
+     "matching_values": 46,
+     "override": false
+    }
+   },
+   {
+    "id": "c52",
+    "source_name": "Operating Viscosity (Cp)",
+    "output_name": "Operating Viscosity (Cp)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 53,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.5556,
+     "sample_non_empty": 81,
+     "matching_values": 45,
+     "invalid_values": 36,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c53",
+    "source_name": "Pipe Insulation Thickness",
+    "output_name": "Pipe Insulation Thickness",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 54,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c54",
+    "source_name": "Flow Rate - Max",
+    "output_name": "Flow Rate - Max",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 55,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.7652,
+     "sample_non_empty": 115,
+     "matching_values": 88,
+     "invalid_values": 27,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c55",
+    "source_name": "Flow Rate - Min",
+    "output_name": "Flow Rate - Min",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 56,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.8696,
+     "sample_non_empty": 115,
+     "matching_values": 100,
+     "invalid_values": 15,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c56",
+    "source_name": "Flow Rate - Nor",
+    "output_name": "Flow Rate - Nor",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 57,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.5304,
+     "sample_non_empty": 115,
+     "matching_values": 61,
+     "invalid_values": 54,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c57",
+    "source_name": "Flow Rate - Units",
+    "output_name": "Flow Rate - Units",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 58,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 115,
+     "matching_values": 115,
+     "override": false
+    }
+   },
+   {
+    "id": "c58",
+    "source_name": "Instrument Range",
+    "output_name": "Instrument Range",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 59,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 52,
+     "matching_values": 52,
+     "override": false
+    }
+   },
+   {
+    "id": "c59",
+    "source_name": "Calibrated Range",
+    "output_name": "Calibrated Range",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 60,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 41,
+     "matching_values": 41,
+     "override": false
+    }
+   },
+   {
+    "id": "c60",
+    "source_name": "Bonnet Material",
+    "output_name": "Bonnet Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 61,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 122,
+     "matching_values": 122,
+     "override": false
+    }
+   },
+   {
+    "id": "c61",
+    "source_name": "Molecular Weight",
+    "output_name": "Molecular Weight",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 62,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.2759,
+     "sample_non_empty": 29,
+     "matching_values": 8,
+     "invalid_values": 21,
+     "override": false
+    }
+   },
+   {
+    "id": "c62",
+    "source_name": "Process Connection",
+    "output_name": "Process Connection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 63,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 36,
+     "matching_values": 36,
+     "override": false
+    }
+   },
+   {
+    "id": "c63",
+    "source_name": "Transmitter Housing Material / Color",
+    "output_name": "Transmitter Housing Material / Color",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 64,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 40,
+     "matching_values": 40,
+     "override": false
+    }
+   },
+   {
+    "id": "c64",
+    "source_name": "Compressibility Factor",
+    "output_name": "Compressibility Factor",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 65,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c65",
+    "source_name": "Gasket Material",
+    "output_name": "Gasket Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 66,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 126,
+     "matching_values": 126,
+     "override": false
+    }
+   },
+   {
+    "id": "c66",
+    "source_name": "Packing Material",
+    "output_name": "Packing Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 67,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 114,
+     "matching_values": 114,
+     "override": false
+    }
+   },
+   {
+    "id": "c67",
+    "source_name": "Stem Material",
+    "output_name": "Stem Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 68,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 114,
+     "matching_values": 114,
+     "override": false
+    }
+   },
+   {
+    "id": "c68",
+    "source_name": "Temperature (°C)",
+    "output_name": "Temperature (°C)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 69,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c69",
+    "source_name": "Compressibility (Z)",
+    "output_name": "Compressibility (Z)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 70,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.2174,
+     "sample_non_empty": 23,
+     "matching_values": 5,
+     "invalid_values": 18,
+     "override": false
+    }
+   },
+   {
+    "id": "c70",
+    "source_name": "Corrosive (YES/NO)",
+    "output_name": "Corrosive (YES/NO)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 71,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 23,
+     "matching_values": 23,
+     "override": false
+    }
+   },
+   {
+    "id": "c71",
+    "source_name": "Density (Kg/m3)",
+    "output_name": "Density (Kg/m3)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 72,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c72",
+    "source_name": "Density @ Base Cond. (Kg/m3)",
+    "output_name": "Density @ Base Cond. (Kg/m3)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 73,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.5217,
+     "sample_non_empty": 23,
+     "matching_values": 12,
+     "invalid_values": 11,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c73",
+    "source_name": "Max. Shut-Off Pressure for Actuator Sizing [Bar]",
+    "output_name": "Max. Shut-Off Pressure for Actuator Sizing [Bar]",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 74,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9586,
+     "sample_non_empty": 145,
+     "matching_values": 139,
+     "override": false
+    }
+   },
+   {
+    "id": "c74",
+    "source_name": "Specific Heat Ratio (Cp/Cv)",
+    "output_name": "Specific Heat Ratio (Cp/Cv)",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 75,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c75",
+    "source_name": "Torque Min / Max (Nm)",
+    "output_name": "Torque Min / Max (Nm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 76,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 114,
+     "matching_values": 114,
+     "override": false
+    }
+   },
+   {
+    "id": "c76",
+    "source_name": "Viscosity @ Operative.Cond. (cP)",
+    "output_name": "Viscosity @ Operative.Cond. (cP)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 77,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 23,
+     "matching_values": 23,
+     "override": false
+    }
+   },
+   {
+    "id": "c77",
+    "source_name": "Air Failure Position",
+    "output_name": "Air Failure Position",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 78,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 104,
+     "matching_values": 104,
+     "override": false
+    }
+   },
+   {
+    "id": "c78",
+    "source_name": "Inputs to PCS",
+    "output_name": "Inputs to PCS",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 79,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 13,
+     "matching_values": 13,
+     "override": false
+    }
+   },
+   {
+    "id": "c79",
+    "source_name": "Molecular Weight (Kg/mol)",
+    "output_name": "Molecular Weight (Kg/mol)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 80,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c80",
+    "source_name": "Required Capacity",
+    "output_name": "Required Capacity",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 81,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c81",
+    "source_name": "Set Pressure (Barg)",
+    "output_name": "Set Pressure (Barg)",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 82,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9667,
+     "sample_non_empty": 30,
+     "matching_values": 29,
+     "override": false
+    }
+   },
+   {
+    "id": "c82",
+    "source_name": "Size",
+    "output_name": "Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 83,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 13,
+     "matching_values": 13,
+     "override": false
+    }
+   },
+   {
+    "id": "c83",
+    "source_name": "Specific Heats Ratio (Cp/Cv)",
+    "output_name": "Specific Heats Ratio (Cp/Cv)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 84,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.2143,
+     "sample_non_empty": 14,
+     "matching_values": 3,
+     "invalid_values": 11,
+     "override": false
+    }
+   },
+   {
+    "id": "c84",
+    "source_name": "Toxic (YES/NO)",
+    "output_name": "Toxic (YES/NO)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 85,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c85",
+    "source_name": "Vacuum (mm Hg)",
+    "output_name": "Vacuum (mm Hg)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 86,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c86",
+    "source_name": "Allowable Over Pressure (Barg)",
+    "output_name": "Allowable Over Pressure (Barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 87,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c87",
+    "source_name": "Back Pressure - Built up (Bar)",
+    "output_name": "Back Pressure - Built up (Bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 88,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c88",
+    "source_name": "Back Pressure - Constant Superimposed (Bar)",
+    "output_name": "Back Pressure - Constant Superimposed (Bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 89,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c89",
+    "source_name": "Back Pressure - Total (Bar)",
+    "output_name": "Back Pressure - Total (Bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 90,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c90",
+    "source_name": "Back Pressure - Variable Superimposed (Bar)",
+    "output_name": "Back Pressure - Variable Superimposed (Bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 91,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c91",
+    "source_name": "CDTP Temp Adjustment (oC)",
+    "output_name": "CDTP Temp Adjustment (oC)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 92,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 15,
+     "matching_values": 15,
+     "override": false
+    }
+   },
+   {
+    "id": "c92",
+    "source_name": "Cold Diff Test Pressure",
+    "output_name": "Cold Diff Test Pressure",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 93,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 15,
+     "matching_values": 15,
+     "override": false
+    }
+   },
+   {
+    "id": "c93",
+    "source_name": "Conventional / Bellows / Pilot",
+    "output_name": "Conventional / Bellows / Pilot",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 94,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c94",
+    "source_name": "Design Case",
+    "output_name": "Design Case",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 95,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c95",
+    "source_name": "Finish",
+    "output_name": "Finish",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 96,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c96",
+    "source_name": "Inlet Line No.",
+    "output_name": "Inlet Line No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 97,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c97",
+    "source_name": "Inlet Size & Rating",
+    "output_name": "Inlet Size & Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 98,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c98",
+    "source_name": "Outlet Line No.",
+    "output_name": "Outlet Line No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 99,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c99",
+    "source_name": "Outlet Size & Rating",
+    "output_name": "Outlet Size & Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 100,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c100",
+    "source_name": "Pressure (Barg) - Normal",
+    "output_name": "Pressure (Barg) - Normal",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 101,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 22,
+     "matching_values": 22,
+     "override": false
+    }
+   },
+   {
+    "id": "c101",
+    "source_name": "Relieving Temperature (oC)",
+    "output_name": "Relieving Temperature (oC)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 102,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c102",
+    "source_name": "Safety or Relief",
+    "output_name": "Safety or Relief",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 103,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c103",
+    "source_name": "Vent to Closed System (Yes / No)",
+    "output_name": "Vent to Closed System (Yes / No)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 104,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 30,
+     "matching_values": 30,
+     "override": false
+    }
+   },
+   {
+    "id": "c104",
+    "source_name": "Viscosity [cP]",
+    "output_name": "Viscosity [cP]",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 105,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 95,
+     "matching_values": 95,
+     "override": false
+    }
+   },
+   {
+    "id": "c105",
+    "source_name": "Wetted Parts Material",
+    "output_name": "Wetted Parts Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 106,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 27,
+     "matching_values": 27,
+     "override": false
+    }
+   },
+   {
+    "id": "c106",
+    "source_name": "End Connection",
+    "output_name": "End Connection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 107,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 82,
+     "matching_values": 82,
+     "override": false
+    }
+   },
+   {
+    "id": "c107",
+    "source_name": "Limit Switch GSO / GSC",
+    "output_name": "Limit Switch GSO / GSC",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 108,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 92,
+     "matching_values": 92,
+     "override": false
+    }
+   },
+   {
+    "id": "c108",
+    "source_name": "Nozzle Height (mm)",
+    "output_name": "Nozzle Height (mm)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 109,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.1842,
+     "sample_non_empty": 38,
+     "matching_values": 7,
+     "invalid_values": 31,
+     "override": false
+    }
+   },
+   {
+    "id": "c109",
+    "source_name": "SP Gravity @ Oper. Cond.",
+    "output_name": "SP Gravity @ Oper. Cond.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 110,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 34,
+     "matching_values": 34,
+     "override": false
+    }
+   },
+   {
+    "id": "c110",
+    "source_name": "Temperature ºC - Normal",
+    "output_name": "Temperature ºC - Normal",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 111,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 18,
+     "matching_values": 18,
+     "override": false
+    }
+   },
+   {
+    "id": "c111",
+    "source_name": "Trim Size (in)",
+    "output_name": "Trim Size (in)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 112,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 27,
+     "matching_values": 27,
+     "override": false
+    }
+   },
+   {
+    "id": "c112",
+    "source_name": "Vessel Material",
+    "output_name": "Vessel Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 113,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 37,
+     "matching_values": 37,
+     "override": false
+    }
+   },
+   {
+    "id": "c113",
+    "source_name": "Body Size (in)",
+    "output_name": "Body Size (in)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 114,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 27,
+     "matching_values": 27,
+     "override": false
+    }
+   },
+   {
+    "id": "c114",
+    "source_name": "Flow Rate (Kg/h) - Max",
+    "output_name": "Flow Rate (Kg/h) - Max",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 115,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.8214,
+     "sample_non_empty": 28,
+     "matching_values": 23,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c115",
+    "source_name": "Flow Rate (Kg/h) - Min",
+    "output_name": "Flow Rate (Kg/h) - Min",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 116,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.8214,
+     "sample_non_empty": 28,
+     "matching_values": 23,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c116",
+    "source_name": "Fluid Category",
+    "output_name": "Fluid Category",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 117,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 117,
+     "matching_values": 117,
+     "override": false
+    }
+   },
+   {
+    "id": "c117",
+    "source_name": "Meter Flow Range",
+    "output_name": "Meter Flow Range",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 118,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 22,
+     "matching_values": 22,
+     "override": false
+    }
+   },
+   {
+    "id": "c118",
+    "source_name": "Mounting",
+    "output_name": "Mounting",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 119,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 24,
+     "matching_values": 24,
+     "override": false
+    }
+   },
+   {
+    "id": "c119",
+    "source_name": "Roughness Factor (Valve)",
+    "output_name": "Roughness Factor (Valve)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 120,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 100,
+     "matching_values": 100,
+     "override": false
+    }
+   },
+   {
+    "id": "c120",
+    "source_name": "Sensor Material",
+    "output_name": "Sensor Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 121,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 43,
+     "matching_values": 43,
+     "override": false
+    }
+   },
+   {
+    "id": "c121",
+    "source_name": "Toxic",
+    "output_name": "Toxic",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 122,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 39,
+     "matching_values": 39,
+     "override": false
+    }
+   },
+   {
+    "id": "c122",
+    "source_name": "Actuator Type",
+    "output_name": "Actuator Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 123,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 35,
+     "matching_values": 35,
+     "override": false
+    }
+   },
+   {
+    "id": "c123",
+    "source_name": "Agitator Blade",
+    "output_name": "Agitator Blade",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 124,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 20,
+     "matching_values": 20,
+     "override": false
+    }
+   },
+   {
+    "id": "c124",
+    "source_name": "Ball/Disk Material",
+    "output_name": "Ball/Disk Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 125,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 22,
+     "matching_values": 22,
+     "override": false
+    }
+   },
+   {
+    "id": "c125",
+    "source_name": "Dielectric Constant",
+    "output_name": "Dielectric Constant",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 126,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.7778,
+     "sample_non_empty": 18,
+     "matching_values": 14,
+     "invalid_values": 4,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c126",
+    "source_name": "Flow Rate (Kg/h) - Normal",
+    "output_name": "Flow Rate (Kg/h) - Normal",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 127,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.8095,
+     "sample_non_empty": 21,
+     "matching_values": 17,
+     "invalid_values": 4,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c127",
+    "source_name": "Foaming",
+    "output_name": "Foaming",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 128,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 21,
+     "matching_values": 21,
+     "override": false
+    }
+   },
+   {
+    "id": "c128",
+    "source_name": "Housing Material / Color",
+    "output_name": "Housing Material / Color",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 129,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 48,
+     "matching_values": 48,
+     "override": false
+    }
+   },
+   {
+    "id": "c129",
+    "source_name": "Instrument Description",
+    "output_name": "Instrument Description",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 130,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 82,
+     "matching_values": 82,
+     "override": false
+    }
+   },
+   {
+    "id": "c130",
+    "source_name": "Instrument Range (Barg)",
+    "output_name": "Instrument Range (Barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 131,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 82,
+     "matching_values": 82,
+     "override": false
+    }
+   },
+   {
+    "id": "c131",
+    "source_name": "Insulation",
+    "output_name": "Insulation",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 132,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 24,
+     "matching_values": 24,
+     "override": false
+    }
+   },
+   {
+    "id": "c132",
+    "source_name": "Process Connection Size / Rating, Material",
+    "output_name": "Process Connection Size / Rating, Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 133,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 79,
+     "matching_values": 79,
+     "override": false
+    }
+   },
+   {
+    "id": "c133",
+    "source_name": "Process Connection Type, Size and Rating",
+    "output_name": "Process Connection Type, Size and Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 134,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 20,
+     "matching_values": 20,
+     "override": false
+    }
+   },
+   {
+    "id": "c134",
+    "source_name": "Roughness Factor (Pipe)",
+    "output_name": "Roughness Factor (Pipe)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 135,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 162,
+     "matching_values": 162,
+     "override": false
+    }
+   },
+   {
+    "id": "c135",
+    "source_name": "SP Gravity @ Operation",
+    "output_name": "SP Gravity @ Operation",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 136,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 18,
+     "matching_values": 18,
+     "override": false
+    }
+   },
+   {
+    "id": "c136",
+    "source_name": "Vapour Presence",
+    "output_name": "Vapour Presence",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 137,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 18,
+     "matching_values": 18,
+     "override": false
+    }
+   },
+   {
+    "id": "c137",
+    "source_name": "Body Size",
+    "output_name": "Body Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 138,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 87,
+     "matching_values": 87,
+     "override": false
+    }
+   },
+   {
+    "id": "c138",
+    "source_name": "Calibration Range (Barg)",
+    "output_name": "Calibration Range (Barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 139,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 72,
+     "matching_values": 72,
+     "override": false
+    }
+   },
+   {
+    "id": "c139",
+    "source_name": "Capillary Length",
+    "output_name": "Capillary Length",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 140,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 61,
+     "matching_values": 61,
+     "override": false
+    }
+   },
+   {
+    "id": "c140",
+    "source_name": "Diaphragm Seal Required YES / NO",
+    "output_name": "Diaphragm Seal Required YES / NO",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 141,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 19,
+     "matching_values": 19,
+     "override": false
+    }
+   },
+   {
+    "id": "c141",
+    "source_name": "Element Material",
+    "output_name": "Element Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 142,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 61,
+     "matching_values": 61,
+     "override": false
+    }
+   },
+   {
+    "id": "c142",
+    "source_name": "Flow Characteristics",
+    "output_name": "Flow Characteristics",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 143,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 62,
+     "matching_values": 62,
+     "override": false
+    }
+   },
+   {
+    "id": "c143",
+    "source_name": "Leakage Class",
+    "output_name": "Leakage Class",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 144,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 23,
+     "matching_values": 23,
+     "override": false
+    }
+   },
+   {
+    "id": "c144",
+    "source_name": "Material of Other Wetted Parts",
+    "output_name": "Material of Other Wetted Parts",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 145,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 20,
+     "matching_values": 20,
+     "override": false
+    }
+   },
+   {
+    "id": "c145",
+    "source_name": "Meter Casing Material",
+    "output_name": "Meter Casing Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 146,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 5,
+     "matching_values": 5,
+     "override": false
+    }
+   },
+   {
+    "id": "c146",
+    "source_name": "Meter Connection Type",
+    "output_name": "Meter Connection Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 147,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 5,
+     "matching_values": 5,
+     "override": false
+    }
+   },
+   {
+    "id": "c147",
+    "source_name": "Molecular Weight [g/mol]",
+    "output_name": "Molecular Weight [g/mol]",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 148,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.8036,
+     "sample_non_empty": 56,
+     "matching_values": 45,
+     "invalid_values": 11,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c148",
+    "source_name": "Pipe Insulation",
+    "output_name": "Pipe Insulation",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 149,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 59,
+     "matching_values": 59,
+     "override": false
+    }
+   },
+   {
+    "id": "c149",
+    "source_name": "Process Connection / Rating",
+    "output_name": "Process Connection / Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 150,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 98,
+     "matching_values": 98,
+     "override": false
+    }
+   },
+   {
+    "id": "c150",
+    "source_name": "Response Time for (Open/Close)",
+    "output_name": "Response Time for (Open/Close)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 151,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 11,
+     "matching_values": 11,
+     "override": false
+    }
+   },
+   {
+    "id": "c151",
+    "source_name": "Rev. No. (2)",
+    "output_name": "Rev. No. (2)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 152,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 15,
+     "matching_values": 15,
+     "override": false
+    }
+   },
+   {
+    "id": "c152",
+    "source_name": "Set Point",
+    "output_name": "Set Point",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 153,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c153",
+    "source_name": "Switch Type",
+    "output_name": "Switch Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 154,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 20,
+     "matching_values": 20,
+     "override": false
+    }
+   },
+   {
+    "id": "c154",
+    "source_name": "Trim Size",
+    "output_name": "Trim Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 155,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 87,
+     "matching_values": 87,
+     "override": false
+    }
+   },
+   {
+    "id": "c155",
+    "source_name": "Valve Body Type",
+    "output_name": "Valve Body Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 156,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 23,
+     "matching_values": 23,
+     "override": false
+    }
+   },
+   {
+    "id": "c156",
+    "source_name": "Vessel Height (mm)",
+    "output_name": "Vessel Height (mm)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 157,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.2258,
+     "sample_non_empty": 31,
+     "matching_values": 7,
+     "invalid_values": 24,
+     "override": false
+    }
+   },
+   {
+    "id": "c157",
+    "source_name": "Actuator Area (in2)",
+    "output_name": "Actuator Area (in2)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 158,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c158",
+    "source_name": "Actuator Size (in)",
+    "output_name": "Actuator Size (in)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 159,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c159",
+    "source_name": "Agitator Blade Yes/No",
+    "output_name": "Agitator Blade Yes/No",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 160,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c160",
+    "source_name": "Allowable Pressure Drop @ Max. Flow (bar)",
+    "output_name": "Allowable Pressure Drop @ Max. Flow (bar)",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 161,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 11,
+     "matching_values": 11,
+     "override": false
+    }
+   },
+   {
+    "id": "c161",
+    "source_name": "Antenna Length (mm)",
+    "output_name": "Antenna Length (mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 162,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 13,
+     "matching_values": 13,
+     "override": false
+    }
+   },
+   {
+    "id": "c162",
+    "source_name": "Antenna Type",
+    "output_name": "Antenna Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 163,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 13,
+     "matching_values": 13,
+     "override": false
+    }
+   },
+   {
+    "id": "c163",
+    "source_name": "Assembly Model No.",
+    "output_name": "Assembly Model No.",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 164,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 88,
+     "matching_values": 88,
+     "override": false
+    }
+   },
+   {
+    "id": "c164",
+    "source_name": "Bellow Material",
+    "output_name": "Bellow Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 165,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c165",
+    "source_name": "Calculated Pressure Drop @ Max. Flow (Bar)",
+    "output_name": "Calculated Pressure Drop @ Max. Flow (Bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 166,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c166",
+    "source_name": "Corrosive / Toxic",
+    "output_name": "Corrosive / Toxic",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 167,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c167",
+    "source_name": "Critical Pressure (barg)",
+    "output_name": "Critical Pressure (barg)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 168,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "integer",
+     "override": false
+    }
+   },
+   {
+    "id": "c168",
+    "source_name": "Density @ Operation (kg/m³)",
+    "output_name": "Density @ Operation (kg/m³)",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 169,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c169",
+    "source_name": "Design Conditions - Pressure (barg)",
+    "output_name": "Design Conditions - Pressure (barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 170,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c170",
+    "source_name": "Design Conditions - Temperature [°C]",
+    "output_name": "Design Conditions - Temperature [°C]",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 171,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c171",
+    "source_name": "Diaphragm Material",
+    "output_name": "Diaphragm Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 172,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 77,
+     "matching_values": 77,
+     "override": false
+    }
+   },
+   {
+    "id": "c172",
+    "source_name": "Diaphragm Seal / Manifold / Siphon",
+    "output_name": "Diaphragm Seal / Manifold / Siphon",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 173,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c173",
+    "source_name": "Electrical Protection",
+    "output_name": "Electrical Protection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 174,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 61,
+     "matching_values": 61,
+     "override": false
+    }
+   },
+   {
+    "id": "c174",
+    "source_name": "Estimated Travel (Valve Opening)",
+    "output_name": "Estimated Travel (Valve Opening)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 175,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c175",
+    "source_name": "Fittings Material",
+    "output_name": "Fittings Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 176,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c176",
+    "source_name": "Float Material",
+    "output_name": "Float Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 177,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c177",
+    "source_name": "Flow Action to",
+    "output_name": "Flow Action to",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 178,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c178",
+    "source_name": "Flow Coefficient (Cv)",
+    "output_name": "Flow Coefficient (Cv)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 179,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c179",
+    "source_name": "Flow Rate (m3/h) - Min",
+    "output_name": "Flow Rate (m3/h) - Min",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 180,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c180",
+    "source_name": "Flow Rate (m³/hr) - Max",
+    "output_name": "Flow Rate (m³/hr) - Max",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 181,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 3,
+     "matching_values": 3,
+     "override": false
+    }
+   },
+   {
+    "id": "c181",
+    "source_name": "Flow Rate (m³/hr) - Min",
+    "output_name": "Flow Rate (m³/hr) - Min",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 182,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 3,
+     "matching_values": 3,
+     "override": false
+    }
+   },
+   {
+    "id": "c182",
+    "source_name": "Flow Rate (m³/hr) - Nor",
+    "output_name": "Flow Rate (m³/hr) - Nor",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 183,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 3,
+     "matching_values": 3,
+     "override": false
+    }
+   },
+   {
+    "id": "c183",
+    "source_name": "Flow Rate [Nm3/h]",
+    "output_name": "Flow Rate [Nm3/h]",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 184,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c184",
+    "source_name": "Fluid Dielectric Constant",
+    "output_name": "Fluid Dielectric Constant",
+    "source_type": "text",
+    "detected_type": "date",
+    "output_type": "text",
+    "display_index": 185,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c185",
+    "source_name": "Fluid Velocity or Flow Rate (Max)",
+    "output_name": "Fluid Velocity or Flow Rate (Max)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 186,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c186",
+    "source_name": "Fluid Velocity or Flow Rate @ Max (Kg/h)",
+    "output_name": "Fluid Velocity or Flow Rate @ Max (Kg/h)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 187,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c187",
+    "source_name": "Gauge Scale Range ºC",
+    "output_name": "Gauge Scale Range ºC",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 188,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c188",
+    "source_name": "Inlet Pressure [barg]",
+    "output_name": "Inlet Pressure [barg]",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 189,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c189",
+    "source_name": "Insertion Length (U mm)",
+    "output_name": "Insertion Length (U mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 190,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c190",
+    "source_name": "Instrument Range (2)",
+    "output_name": "Instrument Range (2)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 191,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c191",
+    "source_name": "Instrument Type Description",
+    "output_name": "Instrument Type Description",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 192,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c192",
+    "source_name": "Lagging Extension Length (L mm)",
+    "output_name": "Lagging Extension Length (L mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 193,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c193",
+    "source_name": "Line Material",
+    "output_name": "Line Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 194,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c194",
+    "source_name": "Line Rating",
+    "output_name": "Line Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 195,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c195",
+    "source_name": "Liquid Filling",
+    "output_name": "Liquid Filling",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 196,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 88,
+     "matching_values": 88,
+     "override": false
+    }
+   },
+   {
+    "id": "c196",
+    "source_name": "Max. Calculated (Cv)",
+    "output_name": "Max. Calculated (Cv)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 197,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 62,
+     "matching_values": 62,
+     "override": false
+    }
+   },
+   {
+    "id": "c197",
+    "source_name": "Max. Shut-Off Pressure (Bar)",
+    "output_name": "Max. Shut-Off Pressure (Bar)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 198,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.7778,
+     "sample_non_empty": 9,
+     "matching_values": 7,
+     "invalid_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c198",
+    "source_name": "Measuring Range",
+    "output_name": "Measuring Range",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 199,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c199",
+    "source_name": "Measuring Range (mm)",
+    "output_name": "Measuring Range (mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 200,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 7,
+     "matching_values": 7,
+     "override": false
+    }
+   },
+   {
+    "id": "c200",
+    "source_name": "Meter Connection",
+    "output_name": "Meter Connection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 201,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c201",
+    "source_name": "Meter Connection Material",
+    "output_name": "Meter Connection Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 202,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c202",
+    "source_name": "Meter Connection Size",
+    "output_name": "Meter Connection Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 203,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c203",
+    "source_name": "Meter Connection Size / Rating / type",
+    "output_name": "Meter Connection Size / Rating / type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 204,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c204",
+    "source_name": "Meter Size",
+    "output_name": "Meter Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 205,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c205",
+    "source_name": "Meter Tube Material",
+    "output_name": "Meter Tube Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 206,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c206",
+    "source_name": "Meter Tube Type",
+    "output_name": "Meter Tube Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 207,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c207",
+    "source_name": "Mounting (Head / Field)",
+    "output_name": "Mounting (Head / Field)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 208,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c208",
+    "source_name": "Neck Length (N mm)",
+    "output_name": "Neck Length (N mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 209,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c209",
+    "source_name": "O-Rings Material",
+    "output_name": "O-Rings Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 210,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c210",
+    "source_name": "Operating Viscosity",
+    "output_name": "Operating Viscosity",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 211,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c211",
+    "source_name": "Operative Viscosity",
+    "output_name": "Operative Viscosity",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 212,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c212",
+    "source_name": "Outlet Pressure [barg]",
+    "output_name": "Outlet Pressure [barg]",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 213,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c213",
+    "source_name": "Plug/Ball/Disc Material",
+    "output_name": "Plug/Ball/Disc Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 214,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c214",
+    "source_name": "Positioner Air Consumption",
+    "output_name": "Positioner Air Consumption",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 215,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c215",
+    "source_name": "Pressure [Barg]",
+    "output_name": "Pressure [Barg]",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 216,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c216",
+    "source_name": "Pressure Drop [Bar] - Max",
+    "output_name": "Pressure Drop [Bar] - Max",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 217,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c217",
+    "source_name": "Pressure Drop [Bar] - Min",
+    "output_name": "Pressure Drop [Bar] - Min",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 218,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c218",
+    "source_name": "Pressure Drop [Bar] - Nor",
+    "output_name": "Pressure Drop [Bar] - Nor",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 219,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c219",
+    "source_name": "Pressure Element Material",
+    "output_name": "Pressure Element Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 220,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 88,
+     "matching_values": 88,
+     "override": false
+    }
+   },
+   {
+    "id": "c220",
+    "source_name": "Pressure Loss",
+    "output_name": "Pressure Loss",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 221,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c221",
+    "source_name": "Probe Diameter (mm)",
+    "output_name": "Probe Diameter (mm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 222,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c222",
+    "source_name": "Probe Length (mm)",
+    "output_name": "Probe Length (mm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 223,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c223",
+    "source_name": "Probe Material",
+    "output_name": "Probe Material",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 224,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c224",
+    "source_name": "Probe Type",
+    "output_name": "Probe Type",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 225,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c225",
+    "source_name": "Process Conn. Type / Size / Rating",
+    "output_name": "Process Conn. Type / Size / Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 226,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 35,
+     "matching_values": 35,
+     "override": false
+    }
+   },
+   {
+    "id": "c226",
+    "source_name": "Process Connection Size / Rating",
+    "output_name": "Process Connection Size / Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 227,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c227",
+    "source_name": "Process Connection/Type (Non-Hygienic / Hygienic)",
+    "output_name": "Process Connection/Type (Non-Hygienic / Hygienic)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 228,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c228",
+    "source_name": "Rated CV",
+    "output_name": "Rated CV",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 229,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c229",
+    "source_name": "Rated Travel",
+    "output_name": "Rated Travel",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 230,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c230",
+    "source_name": "Rating & End Connection",
+    "output_name": "Rating & End Connection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 231,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 62,
+     "matching_values": 62,
+     "override": false
+    }
+   },
+   {
+    "id": "c231",
+    "source_name": "Required Seat Tightness (ANSI B16.104)",
+    "output_name": "Required Seat Tightness (ANSI B16.104)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 232,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c232",
+    "source_name": "Scale Range (Barg)",
+    "output_name": "Scale Range (Barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 233,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 88,
+     "matching_values": 88,
+     "override": false
+    }
+   },
+   {
+    "id": "c233",
+    "source_name": "Sensor Length",
+    "output_name": "Sensor Length",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 234,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 7,
+     "matching_values": 7,
+     "override": false
+    }
+   },
+   {
+    "id": "c234",
+    "source_name": "Sensor type (Non-Hygienic / Hygienic)",
+    "output_name": "Sensor type (Non-Hygienic / Hygienic)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 235,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c235",
+    "source_name": "Specific Gravity",
+    "output_name": "Specific Gravity",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 236,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c236",
+    "source_name": "Specific Gravity @ Operation",
+    "output_name": "Specific Gravity @ Operation",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 237,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c237",
+    "source_name": "Specific Heat Ratio",
+    "output_name": "Specific Heat Ratio",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 238,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c238",
+    "source_name": "Spring Pre load",
+    "output_name": "Spring Pre load",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 239,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c239",
+    "source_name": "Stroke Time (sec)",
+    "output_name": "Stroke Time (sec)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 240,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c240",
+    "source_name": "Surge Protection",
+    "output_name": "Surge Protection",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 241,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 8,
+     "matching_values": 8,
+     "override": false
+    }
+   },
+   {
+    "id": "c241",
+    "source_name": "Thermowell Insertion Length (U mm)",
+    "output_name": "Thermowell Insertion Length (U mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 242,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c242",
+    "source_name": "Thermowell Type, Size & Rating",
+    "output_name": "Thermowell Type, Size & Rating",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 243,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c243",
+    "source_name": "Transmitter Calibration Range",
+    "output_name": "Transmitter Calibration Range",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 244,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c244",
+    "source_name": "Transmitter Housing Material",
+    "output_name": "Transmitter Housing Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 245,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 7,
+     "matching_values": 7,
+     "override": false
+    }
+   },
+   {
+    "id": "c245",
+    "source_name": "Transmitter Output",
+    "output_name": "Transmitter Output",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 246,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 17,
+     "matching_values": 17,
+     "override": false
+    }
+   },
+   {
+    "id": "c246",
+    "source_name": "Tri Clover Insertion Length (U mm)",
+    "output_name": "Tri Clover Insertion Length (U mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 247,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c247",
+    "source_name": "Tri Clover Size",
+    "output_name": "Tri Clover Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 248,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c248",
+    "source_name": "Trim Type",
+    "output_name": "Trim Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 249,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c249",
+    "source_name": "Tube Material",
+    "output_name": "Tube Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 250,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c250",
+    "source_name": "Type (Bourdon / Diaphragm)",
+    "output_name": "Type (Bourdon / Diaphragm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 251,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 13,
+     "matching_values": 13,
+     "override": false
+    }
+   },
+   {
+    "id": "c251",
+    "source_name": "Type (Buordon / Diaphragm / Siphon)",
+    "output_name": "Type (Buordon / Diaphragm / Siphon)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 252,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 87,
+     "matching_values": 87,
+     "override": false
+    }
+   },
+   {
+    "id": "c252",
+    "source_name": "Valve (Cv)",
+    "output_name": "Valve (Cv)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 253,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 62,
+     "matching_values": 62,
+     "override": false
+    }
+   },
+   {
+    "id": "c253",
+    "source_name": "Valve Body Size (in)",
+    "output_name": "Valve Body Size (in)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 254,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c254",
+    "source_name": "Vapor Pressure (barg)",
+    "output_name": "Vapor Pressure (barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 255,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c255",
+    "source_name": "Vessel Height",
+    "output_name": "Vessel Height",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 256,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 7,
+     "matching_values": 7,
+     "override": false
+    }
+   },
+   {
+    "id": "c256",
+    "source_name": "Viscosity",
+    "output_name": "Viscosity",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 257,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c257",
+    "source_name": "Viscosity (cP) - Max",
+    "output_name": "Viscosity (cP) - Max",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 258,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c258",
+    "source_name": "Viscosity (cP) - Min",
+    "output_name": "Viscosity (cP) - Min",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 259,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c259",
+    "source_name": "Viscosity (cP) - Normal",
+    "output_name": "Viscosity (cP) - Normal",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 260,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c260",
+    "source_name": "Viscosity @ Operation (cP)",
+    "output_name": "Viscosity @ Operation (cP)",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 261,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c261",
+    "source_name": "Weight (Kg)",
+    "output_name": "Weight (Kg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 262,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c262",
+    "source_name": "Allowable Pressure Drop (bar)",
+    "output_name": "Allowable Pressure Drop (bar)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 263,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c263",
+    "source_name": "Ball / Plug / Disc Material",
+    "output_name": "Ball / Plug / Disc Material",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 264,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c264",
+    "source_name": "Body & Bonnet Material",
+    "output_name": "Body & Bonnet Material",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 265,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c265",
+    "source_name": "Body Type",
+    "output_name": "Body Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 266,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c266",
+    "source_name": "Bonnet Std / Extended",
+    "output_name": "Bonnet Std / Extended",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 267,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c267",
+    "source_name": "Bourdon Tube Material",
+    "output_name": "Bourdon Tube Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 268,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c268",
+    "source_name": "Bowl Guard Material",
+    "output_name": "Bowl Guard Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 269,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c269",
+    "source_name": "Bowl Material",
+    "output_name": "Bowl Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 270,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c270",
+    "source_name": "Calculated Pressure Drop (bar)",
+    "output_name": "Calculated Pressure Drop (bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 271,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c271",
+    "source_name": "Calibrated Range (bar)",
+    "output_name": "Calibrated Range (bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 272,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c272",
+    "source_name": "Calibrated Range (Barg)",
+    "output_name": "Calibrated Range (Barg)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 273,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c273",
+    "source_name": "Calibration Range (ºC)",
+    "output_name": "Calibration Range (ºC)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 274,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c274",
+    "source_name": "Comments Process Owner",
+    "output_name": "Comments Process Owner",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 275,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 6,
+     "matching_values": 6,
+     "override": false
+    }
+   },
+   {
+    "id": "c275",
+    "source_name": "Conductivity (µS/cm)",
+    "output_name": "Conductivity (µS/cm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 276,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c276",
+    "source_name": "Connecting Plate Material",
+    "output_name": "Connecting Plate Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 277,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c277",
+    "source_name": "Critical Pressure @ Nor. (Bara)",
+    "output_name": "Critical Pressure @ Nor. (Bara)",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 278,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c278",
+    "source_name": "Critical Pressure @ Nor. (Barg)",
+    "output_name": "Critical Pressure @ Nor. (Barg)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 279,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c279",
+    "source_name": "Detection Level in Vessel (mm)",
+    "output_name": "Detection Level in Vessel (mm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 280,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c280",
+    "source_name": "Diaphragm Area Size",
+    "output_name": "Diaphragm Area Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 281,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c281",
+    "source_name": "Diaphragm Seal / Manifold / Flush Ring",
+    "output_name": "Diaphragm Seal / Manifold / Flush Ring",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 282,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 59,
+     "matching_values": 59,
+     "override": false
+    }
+   },
+   {
+    "id": "c282",
+    "source_name": "Diff Pressure ( bar) - Max",
+    "output_name": "Diff Pressure ( bar) - Max",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 283,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c283",
+    "source_name": "Diff Pressure ( bar) - Min",
+    "output_name": "Diff Pressure ( bar) - Min",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 284,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c284",
+    "source_name": "Diff Pressure ( bar) - Nor",
+    "output_name": "Diff Pressure ( bar) - Nor",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 285,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c285",
+    "source_name": "Diff. Pressure @ Max",
+    "output_name": "Diff. Pressure @ Max",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 286,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c286",
+    "source_name": "Enclosure Material / Finish",
+    "output_name": "Enclosure Material / Finish",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 287,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 7,
+     "matching_values": 7,
+     "override": false
+    }
+   },
+   {
+    "id": "c287",
+    "source_name": "Estimated Travel (%)",
+    "output_name": "Estimated Travel (%)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 288,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c288",
+    "source_name": "Fail Position",
+    "output_name": "Fail Position",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 289,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c289",
+    "source_name": "Fail safe",
+    "output_name": "Fail safe",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 290,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 10,
+     "matching_values": 10,
+     "override": false
+    }
+   },
+   {
+    "id": "c290",
+    "source_name": "Fire Case",
+    "output_name": "Fire Case",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 291,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 42,
+     "matching_values": 42,
+     "override": false
+    }
+   },
+   {
+    "id": "c291",
+    "source_name": "Fire Case (2)",
+    "output_name": "Fire Case (2)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 292,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 42,
+     "matching_values": 42,
+     "override": false
+    }
+   },
+   {
+    "id": "c292",
+    "source_name": "Fire Safe",
+    "output_name": "Fire Safe",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 293,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 11,
+     "matching_values": 11,
+     "override": false
+    }
+   },
+   {
+    "id": "c293",
+    "source_name": "Flow Rate (Kg/h) - Nor",
+    "output_name": "Flow Rate (Kg/h) - Nor",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 294,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 6,
+     "matching_values": 6,
+     "override": false
+    }
+   },
+   {
+    "id": "c294",
+    "source_name": "Flow Rate (m3/h) - Max",
+    "output_name": "Flow Rate (m3/h) - Max",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 295,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c295",
+    "source_name": "Flow Rate (m3/h) - Normal",
+    "output_name": "Flow Rate (m3/h) - Normal",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 296,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c296",
+    "source_name": "Flow Rate (m3/hr) - Units",
+    "output_name": "Flow Rate (m3/hr) - Units",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 297,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 3,
+     "matching_values": 3,
+     "override": false
+    }
+   },
+   {
+    "id": "c297",
+    "source_name": "Flow Rate (Nm3/h) - Max",
+    "output_name": "Flow Rate (Nm3/h) - Max",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 298,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c298",
+    "source_name": "Flow Rate (Nm3/h) - Min",
+    "output_name": "Flow Rate (Nm3/h) - Min",
+    "source_type": "text",
+    "detected_type": "decimal",
+    "output_type": "text",
+    "display_index": 299,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c299",
+    "source_name": "Flow Rate (Nm3/h) - Normal",
+    "output_name": "Flow Rate (Nm3/h) - Normal",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 300,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 1,
+     "matching_values": 1,
+     "override": false
+    }
+   },
+   {
+    "id": "c300",
+    "source_name": "Hysteresis",
+    "output_name": "Hysteresis",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 301,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c301",
+    "source_name": "Instrument Range (bar)",
+    "output_name": "Instrument Range (bar)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 302,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c302",
+    "source_name": "Instrument Range (ºC)",
+    "output_name": "Instrument Range (ºC)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 303,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c303",
+    "source_name": "Line / Tank Specification",
+    "output_name": "Line / Tank Specification",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 304,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 7,
+     "matching_values": 7,
+     "override": false
+    }
+   },
+   {
+    "id": "c304",
+    "source_name": "Max",
+    "output_name": "Max",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 305,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c305",
+    "source_name": "Minimum Immersion Length (mm)",
+    "output_name": "Minimum Immersion Length (mm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 306,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c306",
+    "source_name": "Mounting Style",
+    "output_name": "Mounting Style",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 307,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 59,
+     "matching_values": 59,
+     "override": false
+    }
+   },
+   {
+    "id": "c307",
+    "source_name": "Normal",
+    "output_name": "Normal",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 308,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c308",
+    "source_name": "Normal Flow Rate",
+    "output_name": "Normal Flow Rate",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 309,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c309",
+    "source_name": "Normal Flow Rate (m3/h)",
+    "output_name": "Normal Flow Rate (m3/h)",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 310,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.8824,
+     "sample_non_empty": 17,
+     "matching_values": 15,
+     "invalid_values": 2,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c310",
+    "source_name": "Nozzle Size",
+    "output_name": "Nozzle Size",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 311,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 14,
+     "matching_values": 14,
+     "override": false
+    }
+   },
+   {
+    "id": "c311",
+    "source_name": "Output Signal",
+    "output_name": "Output Signal",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 312,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 35,
+     "matching_values": 35,
+     "override": false
+    }
+   },
+   {
+    "id": "c312",
+    "source_name": "pH @ Operating Condition",
+    "output_name": "pH @ Operating Condition",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 313,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c313",
+    "source_name": "Pipe Diameter inch",
+    "output_name": "Pipe Diameter inch",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 314,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c314",
+    "source_name": "Pipe Height mm",
+    "output_name": "Pipe Height mm",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 315,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c315",
+    "source_name": "Pressure HP ( Barg) - Max",
+    "output_name": "Pressure HP ( Barg) - Max",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 316,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c316",
+    "source_name": "Pressure HP ( Barg) - Min",
+    "output_name": "Pressure HP ( Barg) - Min",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 317,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c317",
+    "source_name": "Pressure HP ( Barg) - Nor",
+    "output_name": "Pressure HP ( Barg) - Nor",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 318,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c318",
+    "source_name": "Pressure LP ( Barg) - Max",
+    "output_name": "Pressure LP ( Barg) - Max",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 319,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c319",
+    "source_name": "Pressure LP ( Barg) - Min",
+    "output_name": "Pressure LP ( Barg) - Min",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 320,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c320",
+    "source_name": "Pressure LP ( Barg) - Nor",
+    "output_name": "Pressure LP ( Barg) - Nor",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 321,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c321",
+    "source_name": "Process Connection / Rating / Material",
+    "output_name": "Process Connection / Rating / Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 322,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 2,
+     "matching_values": 2,
+     "override": false
+    }
+   },
+   {
+    "id": "c322",
+    "source_name": "Process Connection Type & Size",
+    "output_name": "Process Connection Type & Size",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 323,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c323",
+    "source_name": "Regulating Knob Material",
+    "output_name": "Regulating Knob Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 324,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c324",
+    "source_name": "Regulation",
+    "output_name": "Regulation",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 325,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c325",
+    "source_name": "Regulator Lock",
+    "output_name": "Regulator Lock",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 326,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c326",
+    "source_name": "Roughness Factor (Pipe) (For information only)",
+    "output_name": "Roughness Factor (Pipe) (For information only)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 327,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 11,
+     "matching_values": 11,
+     "override": false
+    }
+   },
+   {
+    "id": "c327",
+    "source_name": "Seal Material",
+    "output_name": "Seal Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 328,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c328",
+    "source_name": "Seat Leakage",
+    "output_name": "Seat Leakage",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 329,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 42,
+     "matching_values": 42,
+     "override": false
+    }
+   },
+   {
+    "id": "c329",
+    "source_name": "Seat Leakage (2)",
+    "output_name": "Seat Leakage (2)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 330,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 42,
+     "matching_values": 42,
+     "override": false
+    }
+   },
+   {
+    "id": "c330",
+    "source_name": "Sensing Element Material",
+    "output_name": "Sensing Element Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 331,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 3,
+     "matching_values": 3,
+     "override": false
+    }
+   },
+   {
+    "id": "c331",
+    "source_name": "Sensor Immersion Length (mm)",
+    "output_name": "Sensor Immersion Length (mm)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 332,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 35,
+     "matching_values": 35,
+     "override": false
+    }
+   },
+   {
+    "id": "c332",
+    "source_name": "Sensor Length (mm)",
+    "output_name": "Sensor Length (mm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 333,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c333",
+    "source_name": "Sensor Measuring Range",
+    "output_name": "Sensor Measuring Range",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 334,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c334",
+    "source_name": "Sensor Minimum Immersion Length (mm)",
+    "output_name": "Sensor Minimum Immersion Length (mm)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 335,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c335",
+    "source_name": "Sensor Process Connection Type & Size",
+    "output_name": "Sensor Process Connection Type & Size",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 336,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c336",
+    "source_name": "Set Pressure",
+    "output_name": "Set Pressure",
+    "source_type": "text",
+    "detected_type": "mixed",
+    "output_type": "text",
+    "display_index": 337,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 0.9,
+     "sample_non_empty": 50,
+     "matching_values": 45,
+     "invalid_values": 5,
+     "suggested_type": "decimal",
+     "override": false
+    }
+   },
+   {
+    "id": "c337",
+    "source_name": "Set Pressure UOM",
+    "output_name": "Set Pressure UOM",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 338,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 50,
+     "matching_values": 50,
+     "override": false
+    }
+   },
+   {
+    "id": "c338",
+    "source_name": "Spring Range",
+    "output_name": "Spring Range",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 339,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c339",
+    "source_name": "Temperature (oC) - Max",
+    "output_name": "Temperature (oC) - Max",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 340,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c340",
+    "source_name": "Temperature (oC) - Min",
+    "output_name": "Temperature (oC) - Min",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 341,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c341",
+    "source_name": "Temperature (oC) - Normal",
+    "output_name": "Temperature (oC) - Normal",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 342,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c342",
+    "source_name": "Thermowell Process Connection Type, Size, Rating & Finish",
+    "output_name": "Thermowell Process Connection Type, Size, Rating & Finish",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 343,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c343",
+    "source_name": "Thermowell Process Connection Type, Size, Rating & Material",
+    "output_name": "Thermowell Process Connection Type, Size, Rating & Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 344,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c344",
+    "source_name": "Thermowell Process Connection Welding",
+    "output_name": "Thermowell Process Connection Welding",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 345,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c345",
+    "source_name": "Toxic (YES/NO) (Refer General Note r)",
+    "output_name": "Toxic (YES/NO) (Refer General Note r)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 346,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c346",
+    "source_name": "Transmitter Case Material",
+    "output_name": "Transmitter Case Material",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 347,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 4,
+     "matching_values": 4,
+     "override": false
+    }
+   },
+   {
+    "id": "c347",
+    "source_name": "Type of Pilot",
+    "output_name": "Type of Pilot",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 348,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 12,
+     "matching_values": 12,
+     "override": false
+    }
+   },
+   {
+    "id": "c348",
+    "source_name": "Vapour Press. @ Nor. (Bara)",
+    "output_name": "Vapour Press. @ Nor. (Bara)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 349,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 9,
+     "matching_values": 9,
+     "override": false
+    }
+   },
+   {
+    "id": "c349",
+    "source_name": "Vapour Press. @ Nor. (Barg)",
+    "output_name": "Vapour Press. @ Nor. (Barg)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 350,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   },
+   {
+    "id": "c350",
+    "source_name": "Vessel Height (m)",
+    "output_name": "Vessel Height (m)",
+    "source_type": "text",
+    "detected_type": "unknown",
+    "output_type": "text",
+    "display_index": 351,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "none",
+     "confidence": 0.0,
+     "override": false
+    }
+   }
+  ],
+  "nodes": []
+ },
+ "links": {
+  "1": "P&ID No.",
+  "2": "Tag -PID"
+ }
+}

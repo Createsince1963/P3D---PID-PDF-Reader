@@ -1,0 +1,431 @@
+{
+ "tile_config": {
+  "schema": 3,
+  "module_version": "0.1.0",
+  "columns": [
+   {
+    "id": "c01",
+    "source_name": "DWG Name",
+    "output_name": "DWG Name",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 1,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c02",
+    "source_name": "Tag",
+    "output_name": "Tag",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 4,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c03",
+    "source_name": "Building",
+    "output_name": "Building",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 8,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c04",
+    "source_name": "System Code",
+    "output_name": "System Code",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 9,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c05",
+    "source_name": "Type",
+    "output_name": "Type",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 10,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c06",
+    "source_name": "Number",
+    "output_name": "Number",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 11,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c07",
+    "source_name": "Class Name",
+    "output_name": "Class Name",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 12,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "c08",
+    "source_name": "PnPID",
+    "output_name": "PnPID",
+    "source_type": "text",
+    "detected_type": "integer",
+    "output_type": "text",
+    "display_index": 13,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": false,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "x01",
+    "source_name": "calc_x01",
+    "output_name": "PID Number",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 2,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": true,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "x02",
+    "source_name": "calc_x02",
+    "output_name": "DWG Name (part 2)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 3,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": true,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "x03",
+    "source_name": "calc_x03",
+    "output_name": "Tag (copy)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 5,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": true,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "x04",
+    "source_name": "calc_x04",
+    "output_name": "Tag (copy) (part 1)",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 6,
+    "visible_in_editor": true,
+    "include_in_export": false,
+    "calculated": true,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   },
+   {
+    "id": "x05",
+    "source_name": "calc_x05",
+    "output_name": "PID TAG",
+    "source_type": "text",
+    "detected_type": "text",
+    "output_type": "text",
+    "display_index": 7,
+    "visible_in_editor": true,
+    "include_in_export": true,
+    "calculated": true,
+    "type_detection": {
+     "origin": "sample",
+     "confidence": 1.0,
+     "sample_non_empty": 200,
+     "matching_values": 200,
+     "override": false
+    }
+   }
+  ],
+  "nodes": [
+   {
+    "id": "n01",
+    "operation": "text_op",
+    "inputs": [
+     "c01"
+    ],
+    "parameters": {
+     "op": "split_part",
+     "find": ".",
+     "replace_with": "",
+     "whole_cell": false,
+     "match_case": false,
+     "prefix": "",
+     "suffix": "",
+     "pad_width": 0,
+     "pad_char": "0",
+     "bare_numbers": "inch",
+     "output_key": "calc_x01",
+     "source_key": "DWG Name",
+     "replaced_original": true,
+     "number": 1,
+     "start": 0,
+     "find2": "",
+     "start_row": 0,
+     "part_label": "part 1"
+    },
+    "output": {
+     "id": "x01",
+     "name": "DWG Name (part 1)",
+     "type": "text"
+    },
+    "keep_inputs": true,
+    "enabled": true
+   },
+   {
+    "id": "n02",
+    "operation": "text_op",
+    "inputs": [
+     "c01"
+    ],
+    "parameters": {
+     "op": "split_part",
+     "find": ".",
+     "replace_with": "",
+     "whole_cell": false,
+     "match_case": false,
+     "prefix": "",
+     "suffix": "",
+     "pad_width": 0,
+     "pad_char": "0",
+     "bare_numbers": "inch",
+     "output_key": "calc_x02",
+     "source_key": "DWG Name",
+     "replaced_original": true,
+     "number": 2,
+     "start": 0,
+     "find2": "",
+     "start_row": 0,
+     "part_label": "part 2"
+    },
+    "output": {
+     "id": "x02",
+     "name": "DWG Name (part 2)",
+     "type": "text"
+    },
+    "keep_inputs": true,
+    "enabled": true
+   },
+   {
+    "id": "n03",
+    "operation": "text_op",
+    "inputs": [
+     "c02"
+    ],
+    "parameters": {
+     "op": "duplicate",
+     "find": "",
+     "replace_with": "",
+     "whole_cell": false,
+     "match_case": false,
+     "prefix": "",
+     "suffix": "",
+     "pad_width": 0,
+     "pad_char": "0",
+     "bare_numbers": "inch",
+     "output_key": "calc_x03",
+     "source_key": "Tag",
+     "replaced_original": false,
+     "number": 0,
+     "start": 0,
+     "find2": "",
+     "start_row": 0,
+     "part_label": ""
+    },
+    "output": {
+     "id": "x03",
+     "name": "Tag (copy)",
+     "type": "text"
+    },
+    "keep_inputs": true,
+    "enabled": true
+   },
+   {
+    "id": "n04",
+    "operation": "text_op",
+    "inputs": [
+     "x03"
+    ],
+    "parameters": {
+     "op": "split_fixed",
+     "find": "",
+     "replace_with": "",
+     "whole_cell": false,
+     "match_case": false,
+     "prefix": "",
+     "suffix": "",
+     "pad_width": 0,
+     "pad_char": "0",
+     "bare_numbers": "inch",
+     "output_key": "calc_x04",
+     "source_key": "calc_x03",
+     "replaced_original": true,
+     "number": 11,
+     "start": 1,
+     "find2": "",
+     "start_row": 0,
+     "part_label": "part 1"
+    },
+    "output": {
+     "id": "x04",
+     "name": "Tag (copy) (part 1)",
+     "type": "text"
+    },
+    "keep_inputs": true,
+    "enabled": true
+   },
+   {
+    "id": "n05",
+    "operation": "text_op",
+    "inputs": [
+     "x03"
+    ],
+    "parameters": {
+     "op": "split_fixed",
+     "find": "",
+     "replace_with": "",
+     "whole_cell": false,
+     "match_case": false,
+     "prefix": "",
+     "suffix": "",
+     "pad_width": 0,
+     "pad_char": "0",
+     "bare_numbers": "inch",
+     "output_key": "calc_x05",
+     "source_key": "calc_x03",
+     "replaced_original": true,
+     "number": 11,
+     "start": 12,
+     "find2": "",
+     "start_row": 0,
+     "part_label": "part 2"
+    },
+    "output": {
+     "id": "x05",
+     "name": "Tag (copy) (part 2)",
+     "type": "text"
+    },
+    "keep_inputs": true,
+    "enabled": true
+   }
+  ]
+ },
+ "links": {
+  "1": "PID Number",
+  "2": "Tag"
+ }
+}
